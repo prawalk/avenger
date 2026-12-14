@@ -11,10 +11,7 @@ from urllib.parse import quote_plus
 import requests
 from PIL import Image
 
-try:
-    from ddgs import DDGS
-except ImportError:
-    from duckduckgo_search import DDGS
+from ddgs import DDGS
 
 ROOT = Path(__file__).resolve().parent.parent
 IMAGES_DIR = ROOT / "public" / "images" / "heroes"
@@ -35,72 +32,84 @@ HEROES = [
     {
         "id": "black-panther",
         "image_query": "Black Panther vibranium suit glowing purple movie scene wallpaper",
+        "keywords": ["black panther", "panther", "wakanda", "tchalla", "t'challa"],
         "audio_queries": ["wakanda forever", "black panther"],
         "yt_query": "black panther wakanda forever movie clip",
     },
     {
         "id": "iron-man",
         "image_query": "Iron Man Mark 85 Endgame suit glowing arc reactor movie still",
+        "keywords": ["iron man", "mark 85", "mark lxxxv", "stark", "endgame"],
         "audio_queries": ["i am iron man", "iron man"],
         "yt_query": "i am iron man endgame movie clip",
     },
     {
         "id": "thor",
         "image_query": "Thor Infinity War Stormbreaker lightning eyes movie scene",
+        "keywords": ["thor", "stormbreaker", "infinity war", "odinson", "lightning"],
         "audio_queries": ["bring me thanos", "thor"],
         "yt_query": "thor bring me thanos infinity war clip",
     },
     {
         "id": "captain-america",
         "image_query": "Captain America holding Mjolnir shield Endgame movie scene",
+        "keywords": ["captain america", "mjolnir", "steve rogers", "endgame", "avengers"],
         "audio_queries": ["avengers assemble", "i can do this all day"],
         "yt_query": "captain america avengers assemble endgame clip",
     },
     {
         "id": "spider-man",
         "image_query": "Spider-Man Iron Spider suit MCU movie scene HD",
+        "keywords": ["spider-man", "spiderman", "iron spider", "peter parker", "marvel"],
         "audio_queries": ["mr stark i dont feel so good", "mr stark i don't feel so good", "spider man"],
         "yt_query": "spider man mr stark i don't feel so good clip",
     },
     {
         "id": "doctor-strange",
         "image_query": "Doctor Strange multiple arms Infinity War movie scene HD",
+        "keywords": ["doctor strange", "strange", "infinity war", "cumberbatch", "marvel"],
         "audio_queries": ["dormammu ive come to bargain", "dormammu i've come to bargain", "doctor strange"],
         "yt_query": "doctor strange dormammu i've come to bargain clip",
     },
     {
         "id": "scarlet-witch",
         "image_query": "Scarlet Witch red chaos magic glowing eyes MCU movie scene",
+        "keywords": ["scarlet witch", "wanda", "maximoff", "chaos", "marvel"],
         "audio_queries": ["scarlet witch", "you took everything from me", "wanda maximoff"],
         "yt_query": "scarlet witch you took everything from me endgame clip",
     },
     {
         "id": "hulk",
         "image_query": "Hulk Avengers MCU roaring action scene HD",
+        "keywords": ["hulk", "avengers", "banner", "marvel", "ragnarok"],
         "audio_queries": ["hulk smash", "always angry hulk"],
         "yt_query": "hulk smash avengers movie clip",
     },
     {
         "id": "black-widow",
         "image_query": "Black Widow MCU suit action pose movie still",
+        "keywords": ["black widow", "natasha", "romanoff", "avengers", "scarlett"],
         "audio_queries": ["black widow", "natasha romanoff"],
         "yt_query": "black widow mcu iconic quote clip",
     },
     {
         "id": "ant-man",
         "image_query": "Ant-Man helmet glowing suit MCU movie scene",
+        "keywords": ["ant-man", "ant man", "antman", "scott lang", "marvel"],
         "audio_queries": ["ant man", "scott lang"],
         "yt_query": "ant man mcu movie quote clip",
     },
     {
         "id": "captain-marvel",
         "image_query": "Captain Marvel binary mode glowing power MCU movie scene",
+        "keywords": ["captain marvel", "carol danvers", "binary", "brie larson", "marvel"],
         "audio_queries": ["captain marvel", "higher further faster"],
         "yt_query": "captain marvel higher further faster movie clip",
     },
     {
         "id": "star-lord",
         "image_query": "Star-Lord glowing red eyes mask Guardians of the Galaxy scene",
+        "keywords": ["star-lord", "star lord", "starlord", "quill", "guardians"],
         "audio_queries": ["star lord", "guardians of the galaxy"],
         "yt_query": "star lord dance off bro guardians clip",
     },
@@ -113,8 +122,14 @@ BAD_DOMAINS = (
     "istockphoto.com",
     "dreamstime.com",
     "123rf.com",
-    "wikia.nocookie.net",  # skip fandom infobox headshots
+    "wikia.nocookie.net",
+    "toyark.com",
+    "sideshow",
+    "hottoys",
+    "wallpaperalchemy.com",
 )
+
+BAD_TERMS = ("hot toys", "action figure", "toy ", "cosplay", "lego", "funko", "anime", "deku")
 
 
 def download_image_for_hero(hero: dict) -> tuple[bool, str, float]:
@@ -123,11 +138,25 @@ def download_image_for_hero(hero: dict) -> tuple[bool, str, float]:
 
     try:
         with DDGS() as ddgs:
-            results = list(ddgs.images(query, max_results=14))
+            results = list(ddgs.images(query, max_results=20))
     except Exception as exc:
         return False, f"DDGS error: {exc}", 0.0
 
+    # Filter out irrelevant/toy results and prioritize matching hero keywords in title/url
+    filtered = []
     for item in results:
+        img_url = item.get("image") or ""
+        title = (item.get("title") or "").lower()
+        combined = f"{title} {img_url.lower()}"
+        if not img_url.startswith("http"):
+            continue
+        if any(bad in combined for bad in BAD_DOMAINS) or any(bt in title for bt in BAD_TERMS):
+            continue
+        if any(kw in combined for kw in hero["keywords"]):
+            filtered.append(item)
+
+    candidates = filtered if filtered else results
+    for item in candidates:
         img_url = item.get("image") or ""
         if not img_url.startswith("http"):
             continue
@@ -283,9 +312,13 @@ def main():
         hid = hero["id"]
         print(f"Fetching [{hid}]...", flush=True)
         img_ok, img_src, img_kb = download_image_for_hero(hero)
-        aud_ok, aud_src, aud_kb = download_from_myinstants(hero)
-        if not aud_ok:
-            aud_ok, aud_src, aud_kb = download_from_ytdlp(hero)
+        aud_dest = AUDIO_DIR / f"{hero['id']}.mp3"
+        if aud_dest.exists() and aud_dest.stat().st_size > 5120:
+            aud_ok, aud_src, aud_kb = True, "Existing MP3", round(aud_dest.stat().st_size / 1024, 1)
+        else:
+            aud_ok, aud_src, aud_kb = download_from_myinstants(hero)
+            if not aud_ok:
+                aud_ok, aud_src, aud_kb = download_from_ytdlp(hero)
 
         rows.append(
             {
