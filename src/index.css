@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Orbitron', sans-serif;
+    --font-tech: 'Rajdhani', sans-serif;
+    --font-sans: 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #04060c;
+    color: #e2e8f0;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-tech {
+  font-family: var(--font-tech);
+}
+
+.font-mono-hud {
+  font-family: var(--font-mono);
+}
+
+/* Subtle Stark / S.H.I.E.L.D. Scanlines */
+.hud-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.018) 0px,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Holographic Hex / Tactical Grid */
+.hud-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Corner Brackets Effect */
+.hud-glass {
+  background: linear-gradient(145deg, rgba(11, 17, 30, 0.84), rgba(5, 8, 16, 0.92));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Screen Shake Keyframes for Signature Moves */
+@keyframes shake-impact {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  10% { transform: translate3d(-12px, -8px, 0) rotate(-0.8deg); }
+  20% { transform: translate3d(14px, 10px, 0) rotate(0.9deg); }
+  30% { transform: translate3d(-16px, 6px, 0) rotate(-0.7deg); }
+  40% { transform: translate3d(12px, -10px, 0) rotate(0.6deg); }
+  50% { transform: translate3d(-10px, 8px, 0) rotate(-0.5deg); }
+  60% { transform: translate3d(8px, -6px, 0) rotate(0.4deg); }
+  70% { transform: translate3d(-6px, 4px, 0) rotate(-0.3deg); }
+  80% { transform: translate3d(4px, -3px, 0) rotate(0.2deg); }
+  90% { transform: translate3d(-2px, 2px, 0) rotate(0deg); }
+}
+
+@keyframes shake-seismic {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  8% { transform: translate3d(-22px, 16px, 0) scale(1.02); }
+  16% { transform: translate3d(24px, -18px, 0) scale(1.03); }
+  24% { transform: translate3d(-20px, -14px, 0) scale(1.02); }
+  32% { transform: translate3d(18px, 16px, 0) scale(1.015); }
+  42% { transform: translate3d(-14px, 10px, 0); }
+  54% { transform: translate3d(12px, -10px, 0); }
+  66% { transform: translate3d(-8px, 6px, 0); }
+  78% { transform: translate3d(6px, -4px, 0); }
+  90% { transform: translate3d(-3px, 2px, 0); }
+}
+
+@keyframes glitch-skew {
+  0%, 100% { transform: skew(0deg); filter: hue-rotate(0deg); }
+  15% { transform: skew(-4deg) scale(1.01); filter: hue-rotate(12deg) contrast(1.2); }
+  30% { transform: skew(5deg) translateX(4px); filter: hue-rotate(-15deg); }
+  45% { transform: skew(-2deg) translateX(-4px); }
+  60% { transform: skew(3deg); filter: saturate(1.5); }
+  75% { transform: skew(-1deg); }
+}
+
+.animate-shake-impact {
+  animation: shake-impact 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-shake-seismic {
+  animation: shake-seismic 0.75s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-glitch-skew {
+  animation: glitch-skew 0.45s steps(2, end) infinite;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #04060c;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
+}
