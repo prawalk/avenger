@@ -41,6 +41,7 @@ export const HEROES_DATA = [
         name: 'Vibranium Panther Habit',
         type: 'Nanotech Armor',
         icon: 'panther-mask',
+        image: '/images/weapons/black-panther-vibranium-panther-habit.jpg?v=1',
         description:
           'Woven Vibranium nanites stored within a ceremonial necklace that materialize on command and store kinetic energy for radial pulse blasts.',
         specs: 'Kinetic Absorption: 99.4% | Claw Edge: Monomolecular',
@@ -49,6 +50,7 @@ export const HEROES_DATA = [
         name: 'Kimoyo Beads',
         type: 'Wakandan Tech',
         icon: 'beads',
+        image: '/images/weapons/black-panther-kimoyo-beads.jpg?v=1',
         description:
           'Multi-purpose Vibranium bead bracelet functioning as holographic communicator, medical stabilizer, EMP disruptor, and remote vehicle interface.',
         specs: 'Bandwith: Quantum-Link | Field Range: Global',
@@ -57,6 +59,7 @@ export const HEROES_DATA = [
         name: 'Anti-Metal Vibranium Claws',
         type: 'Melee Weaponry',
         icon: 'claws',
+        image: '/images/weapons/black-panther-anti-metal-vibranium-claws.jpg?v=1',
         description:
           'Retractable Vibranium talons capable of slicing through reinforced steel alloys, titanium armor, and Captain America’s shield finish.',
         specs: 'Tensile Rating: Class-100 | Deployment: 0.08s',
@@ -101,6 +104,7 @@ export const HEROES_DATA = [
         name: 'Mark LXXXV Nanotech Armor',
         type: 'Exo-Suit',
         icon: 'helmet',
+        image: '/images/weapons/iron-man-mark-lxxxv-nanotech-armor.jpg?v=1',
         description:
           'Liquid-metal gold-titanium nanoparticle armor housed in a detachable chest RT unit, capable of instantaneous weapon formation and self-repair.',
         specs: 'Output: 8.2 GJ/s | Flight Ceiling: Orbital',
@@ -109,6 +113,7 @@ export const HEROES_DATA = [
         name: 'New-Element Arc Reactor',
         type: 'Power Core',
         icon: 'reactor',
+        image: '/images/weapons/iron-man-new-element-arc-reactor.jpg?v=1',
         description:
           'Clean-fusion palladium-free energy core synthesized from Howard Stark’s blueprint, delivering limitless repulsor power.',
         specs: 'Core Temp: 3,400 K | Stability: Nominal',
@@ -117,6 +122,7 @@ export const HEROES_DATA = [
         name: 'F.R.I.D.A.Y. Tactical HUD',
         type: 'Combat AI',
         icon: 'hud',
+        image: '/images/weapons/iron-man-f-r-i-d-a-y-tactical-hud.jpg?v=1',
         description:
           'Successor to J.A.R.V.I.S., executing real-time multi-target ballistics, biometric analysis, and fight-pattern prediction.',
         specs: 'Response Latency: 0.4ms | Targeting: 64 Locks',
@@ -161,6 +167,7 @@ export const HEROES_DATA = [
         name: 'Stormbreaker',
         type: 'Uru King-Weapon',
         icon: 'axe',
+        image: '/images/weapons/thor-stormbreaker.jpg?v=1',
         description:
           'Enchanted battleaxe forged at Nidavellir capable of summoning the Bifrost and cleaving through a full Infinity Gauntlet beam.',
         specs: 'Alloy: Dwarven Uru | Bifrost Link: Active',
@@ -169,6 +176,7 @@ export const HEROES_DATA = [
         name: 'Mjolnir',
         type: 'Enchanted Hammer',
         icon: 'hammer',
+        image: '/images/weapons/thor-mjolnir.jpg?v=1',
         description:
           'Iconic Uru hammer bound by Odin’s worthiness enchantment, channeling and focusing Thor’s lightning across realms.',
         specs: 'Worthiness Lock: Engaged | Return Velocity: Mach 4',
@@ -177,6 +185,7 @@ export const HEROES_DATA = [
         name: 'Asgardian Storm Plate',
         type: 'Battle Armor',
         icon: 'lightning',
+        image: '/images/weapons/thor-asgardian-storm-plate.jpg?v=1',
         description:
           'Conductive Asgardian war armor that manifests via lightning transformation and withstands neutron star radiation.',
         specs: 'Thermal Shielding: Stellar | Cape: Crimson',
@@ -221,6 +230,7 @@ export const HEROES_DATA = [
         name: 'Proto-Adamantium Vibranium Shield',
         type: 'Defensive / Ricochet',
         icon: 'shield',
+        image: '/images/weapons/captain-america-proto-adamantium-vibranium-shield.jpg?v=1',
         description:
           'Virtually indestructible disc crafted by Howard Stark that absorbs kinetic shock and rebounds off surfaces with pinpoint geometric precision.',
         specs: 'Diameter: 30 in | Kinetic Attenuation: 100%',
@@ -229,6 +239,7 @@ export const HEROES_DATA = [
         name: 'Scale-Mail Tactical Uniform',
         type: 'Combat Suit',
         icon: 'star',
+        image: '/images/weapons/captain-america-scale-mail-tactical-uniform.jpg?v=1',
         description:
           'Kevlar-Nomex weave reinforced with ballistic scale plating and magnetic gauntlet tethers for instant shield retrieval.',
         specs: 'Ballistic Rating: Level IV | Mobility: Max',
@@ -237,6 +248,7 @@ export const HEROES_DATA = [
         name: 'Compass & Peggy Portrait',
         type: 'Personal Relic',
         icon: 'compass',
+        image: '/images/weapons/captain-america-compass-peggy-portrait.jpg?v=1',
         description:
           'WWII brass compass housing a photograph of Peggy Carter—an anchor through time and war.',
         specs: 'Bearing: True North | Timeline: 1945–2023',
@@ -281,6 +293,7 @@ export const HEROES_DATA = [
         name: 'Dual Web-Shooters',
         type: 'Wrist Launchers',
         icon: 'web',
+        image: '/images/weapons/spider-man-dual-web-shooters.jpg?v=1',
         description:
           'Custom pressurized wrist mechanisms firing synthetic shear-thinning web fluid with 576 possible nozzle combinations.',
         specs: 'Tensile Strength: 120 lbs/mm² | Dissolve: 2 hrs',
@@ -289,6 +302,7 @@ export const HEROES_DATA = [
         name: 'Iron Spider Nanotech Suit',
         type: 'Stark Tech Suit',
         icon: 'spider',
+        image: '/images/weapons/spider-man-iron-spider-nanotech-suit.jpg?v=1',
         description:
           'High-altitude pressurized armor featuring four articulated golden waldoes and Instant-Kill combat protocol.',
         specs: 'Waldoes: 4 Articulated | HUD: Karen AI',
@@ -297,6 +311,7 @@ export const HEROES_DATA = [
         name: 'E.D.I.T.H. Tactical Glasses',
         type: 'Stark Legacy Tech',
         icon: 'glasses',
+        image: '/images/weapons/spider-man-e-d-i-t-h-tactical-glasses.jpg?v=1',
         description:
           'Augmented reality eyewear connected to Stark Industries global orbital defense satellite network.',
         specs: 'Clearance: Omega | Drone Fleet: Orbital',
@@ -341,6 +356,7 @@ export const HEROES_DATA = [
         name: 'Sling Ring',
         type: 'Mystic Artifact',
         icon: 'portal',
+        image: '/images/weapons/doctor-strange-sling-ring.jpg?v=1',
         description:
           'Two-fingered enchanted brass ring enabling instantaneous dimensional gateways across continents, planets, and realities.',
         specs: 'Range: Multiversal | Focus: Mental Anchor',
@@ -349,6 +365,7 @@ export const HEROES_DATA = [
         name: 'Cloak of Levitation',
         type: 'Sentient Relic',
         icon: 'cloak',
+        image: '/images/weapons/doctor-strange-cloak-of-levitation.jpg?v=1',
         description:
           'Ancient red mystic cloak with independent sentience that grants flight, shields Strange from ambush, and fights autonomously.',
         specs: 'Autonomy: Sentient | Flight: Unassisted',
@@ -357,6 +374,7 @@ export const HEROES_DATA = [
         name: 'Eye of Agamotto',
         type: 'Sanctum Relic',
         icon: 'eye',
+        image: '/images/weapons/doctor-strange-eye-of-agamotto.jpg?v=1',
         description:
           'Mystic containment amulet crafted by the first Sorcerer Supreme to harness and safeguard the Time Stone.',
         specs: 'Temporal Loop: Capable | Containment: Seal',
@@ -401,6 +419,7 @@ export const HEROES_DATA = [
         name: 'Chaos Magic Hex Bolts',
         type: 'Innate Eldritch Power',
         icon: 'hex',
+        image: '/images/weapons/scarlet-witch-chaos-magic-hex-bolts.jpg?v=1',
         description:
           'Crimson probability-altering energy waves capable of shattering Vibranium, erecting town-wide reality hexes, and warping matter.',
         specs: 'Class: Spontaneous Creation | Radius: Miles',
@@ -409,6 +428,7 @@ export const HEROES_DATA = [
         name: 'Crown of the Scarlet Witch',
         type: 'Mystic Manifestation',
         icon: 'crown',
+        image: '/images/weapons/scarlet-witch-crown-of-the-scarlet-witch.jpg?v=1',
         description:
           'Ethereal crimson headpiece materialized upon ascending to full Chaos Magic mastery over the Darkhold.',
         specs: 'Affinity: Chthon Prophecy | Output: Unlimited',
@@ -417,6 +437,7 @@ export const HEROES_DATA = [
         name: 'Mind-Warp Telekinesis',
         type: 'Psionic Projection',
         icon: 'psionic',
+        image: '/images/weapons/scarlet-witch-mind-warp-telekinesis.jpg?v=1',
         description:
           'Fine-grained telekinetic and telepathic control able to suspend multi-ton structures and induce nightmare visions.',
         specs: 'Lift Limit: >10,000 Tons | Neural Reach: Global',
@@ -461,6 +482,7 @@ export const HEROES_DATA = [
         name: 'Gamma-Infused Physiology',
         type: 'Bio-Mutation',
         icon: 'gamma',
+        image: '/images/weapons/hulk-gamma-infused-physiology.jpg?v=1',
         description:
           'Cellular gamma saturation granting near-instantaneous tissue regeneration, limitless strength scaling, and cosmic radiation resistance.',
         specs: 'Peak Force: Unbounded | Regen: Cellular',
@@ -469,6 +491,7 @@ export const HEROES_DATA = [
         name: 'Stark Nano-Gauntlet Interface',
         type: 'Containment Tech',
         icon: 'gauntlet',
+        image: '/images/weapons/hulk-stark-nano-gauntlet-interface.jpg?v=1',
         description:
           'Nanotech housing engineered with Tony Stark and Rocket to channel all six Infinity Stones and restore half of all life.',
         specs: 'Gamma Absorbed: 10^18 Joules | Snap: Executed',
@@ -477,6 +500,7 @@ export const HEROES_DATA = [
         name: 'Inhibitor & Lab Suit',
         type: 'Adaptive Gear',
         icon: 'atom',
+        image: '/images/weapons/hulk-inhibitor-lab-suit.jpg?v=1',
         description:
           'Unstable-molecule stretch containment weave designed to accommodate rapid biomass expansion without tearing.',
         specs: 'Elasticity: 450% | Lab Integration: Active',
@@ -521,6 +545,7 @@ export const HEROES_DATA = [
         name: "Widow's Bite Gauntlets",
         type: 'Electro-Shock Tech',
         icon: 'bite',
+        image: '/images/weapons/black-widow-widows-bite-gauntlets.jpg?v=1',
         description:
           'Wrist-mounted electrostatic dischargers delivering 30,000-volt taser darts capable of shorting out Ultron drones and vibranium joints.',
         specs: 'Discharge: 30,000 V | Reload: Rapid Cartridge',
@@ -529,6 +554,7 @@ export const HEROES_DATA = [
         name: 'Dual Shock Batons',
         type: 'Melee Weapons',
         icon: 'batons',
+        image: '/images/weapons/black-widow-dual-shock-batons.jpg?v=1',
         description:
           'Collapsible electrified combat staves that combine into a single bo-staff for close-quarters Chitauri and Outrider engagements.',
         specs: 'Core: Titanium-Carbon | Arc Tip: Active',
@@ -537,6 +563,7 @@ export const HEROES_DATA = [
         name: 'Stealth Infiltration Suit',
         type: 'Tactical Armor',
         icon: 'hourglass',
+        image: '/images/weapons/black-widow-stealth-infiltration-suit.jpg?v=1',
         description:
           'Ballistic-weave tactical bodysuit equipped with grappling micro-lines, smoke capsules, and Photostatic Veil compatibility.',
         specs: 'Signature: Hourglass | Mobility: Unrivaled',
@@ -581,6 +608,7 @@ export const HEROES_DATA = [
         name: 'Pym Particle Regulator Suit',
         type: 'Scale-Shift Armor',
         icon: 'pym',
+        image: '/images/weapons/ant-man-pym-particle-regulator-suit.jpg?v=1',
         description:
           'Pressurized suit with red/blue Pym Particle vials regulating inter-atomic distance from sub-millimeter size to colossus scale.',
         specs: 'Scale Range: 0.5mm – 65ft | Mass: Conserved',
@@ -589,6 +617,7 @@ export const HEROES_DATA = [
         name: 'EMP Ant-Control Helmet',
         type: 'Neural Interface',
         icon: 'ant-helm',
+        image: '/images/weapons/ant-man-emp-ant-control-helmet.jpg?v=1',
         description:
           'Cybernetic headgear transmitting olfactory and electromagnetic signals to command swarms of carpenter, fire, and crazy ants.',
         specs: 'Swarm Radius: 1.2 km | Optics: Quantum HUD',
@@ -597,6 +626,7 @@ export const HEROES_DATA = [
         name: 'Pym Shrink / Grow Discs',
         type: 'Thrown Munitions',
         icon: 'disc',
+        image: '/images/weapons/ant-man-pym-shrink-grow-discs.jpg?v=1',
         description:
           'Red and blue throwing discs capable of instantly shrinking buildings to pocket-size or enlarging toy trucks into battering rams.',
         specs: 'Blue: Enlarge | Red: Reduce',
@@ -641,6 +671,7 @@ export const HEROES_DATA = [
         name: 'Binary Photon Absorption',
         type: 'Cosmic Power',
         icon: 'starburst',
+        image: '/images/weapons/captain-marvel-binary-photon-absorption.jpg?v=1',
         description:
           'Cellular absorption of cosmic radiation and kinetic beams, fueling devastating photon blasts and incandescent Binary flight.',
         specs: 'Flight Speed: Faster-Than-Light | Core: Binary',
@@ -649,6 +680,7 @@ export const HEROES_DATA = [
         name: 'Kree-Modified Tactical Suit',
         type: 'Space-Grade Armor',
         icon: 'kree-suit',
+        image: '/images/weapons/captain-marvel-kree-modified-tactical-suit.jpg?v=1',
         description:
           'Color-customizable vacuum-sealed space combat armor with retractable helmet breathing apparatus for deep-space battles.',
         specs: 'Atmosphere: Vacuum Ready | Crest: Hala Star',
@@ -657,6 +689,7 @@ export const HEROES_DATA = [
         name: 'Quantum-Tuned Pager',
         type: 'Universal Beacon',
         icon: 'pager',
+        image: '/images/weapons/captain-marvel-quantum-tuned-pager.jpg?v=1',
         description:
           'Upgraded 1995 Motorola transceiver modified by Danvers to signal across multiple galaxies in extreme emergencies.',
         specs: 'Range: Intergalactic | Signal: Code Red',
@@ -701,6 +734,7 @@ export const HEROES_DATA = [
         name: 'Dual Quad Blasters',
         type: 'Cosmic Firearms',
         icon: 'blaster',
+        image: '/images/weapons/star-lord-dual-quad-blasters.jpg?v=1',
         description:
           'Twin multi-barrel energy pistols firing either lethal plasma bolts or non-lethal high-voltage stun arcs.',
         specs: 'Barrels: 4x2 | Modes: Plasma / Stun',
@@ -709,6 +743,7 @@ export const HEROES_DATA = [
         name: 'Star-Lord Retractable Helmet',
         type: 'Space Mask',
         icon: 'starlord-helm',
+        image: '/images/weapons/star-lord-star-lord-retractable-helmet.jpg?v=1',
         description:
           'Ear-piece deployed nanotech mask providing thermal HUD optics, universal translator, and vacuum oxygen supply.',
         specs: 'Deploy: 0.2s | Vacuum Seal: 100%',
@@ -717,6 +752,7 @@ export const HEROES_DATA = [
         name: 'Sony Walkman TPS-L2 & Jet Boots',
         type: 'Relic & Propulsion',
         icon: 'cassette',
+        image: '/images/weapons/star-lord-sony-walkman-tps-l2-jet-boots.jpg?v=1',
         description:
           'Classic 1979 cassette player spinning Awesome Mix Vol. 1 & 2, paired with ankle thrusters for zero-G acrobatics.',
         specs: 'Audio: Analog Stereo | Thrust: Vector Jet',

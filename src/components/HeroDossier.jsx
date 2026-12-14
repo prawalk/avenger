@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   ChevronLeft,
@@ -12,6 +12,8 @@ import {
   Activity,
   Cpu,
   Quote,
+  Maximize2,
+  X,
 } from 'lucide-react';
 import { HeroPortrait } from './HeroArtwork';
 import { soundEngine } from '../utils/soundEngine';
@@ -85,6 +87,28 @@ function GearSvgIcon({ type, primary, accent }) {
   }
 }
 
+function WeaponImage({ item, primary, accent, className = 'w-full h-full object-cover' }) {
+  const [failed, setFailed] = useState(false);
+
+  if (item.image && !failed) {
+    return (
+      <img
+        src={item.image}
+        alt={item.name}
+        loading="lazy"
+        className={className}
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+
+  return (
+    <div className="w-full h-full flex items-center justify-center bg-slate-950/90">
+      <GearSvgIcon type={item.icon} primary={primary} accent={accent} />
+    </div>
+  );
+}
+
 const STAT_LABELS = [
   { key: 'strength', label: 'Strength' },
   { key: 'speed', label: 'Speed' },
@@ -105,6 +129,7 @@ export function HeroDossier({
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [selectedGearIdx, setSelectedGearIdx] = useState(0);
+  const [inspectedGearIdx, setInspectedGearIdx] = useState(null);
 
   useEffect(() => {
     soundEngine.playDossierReveal();
@@ -112,6 +137,23 @@ export function HeroDossier({
       soundEngine.stopQuoteSpeech();
     };
   }, [hero.id]);
+
+  useEffect(() => {
+    if (inspectedGearIdx === null) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setInspectedGearIdx(null);
+      } else if (e.key === 'ArrowRight') {
+        setInspectedGearIdx((i) => (i === null ? null : (i + 1) % hero.gear.length));
+      } else if (e.key === 'ArrowLeft') {
+        setInspectedGearIdx((i) =>
+          i === null ? null : (i - 1 + hero.gear.length) % hero.gear.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [inspectedGearIdx, hero.gear.length]);
 
   const handleMouseMove = (e) => {
     const x = (e.clientX / window.innerWidth - 0.5) * 24;
@@ -455,58 +497,205 @@ export function HeroDossier({
               <motion.button
                 key={item.name}
                 type="button"
-                whileHover={{ y: -4 }}
+                whileHover={{ y: -5 }}
                 whileTap={{ scale: 0.985 }}
                 onClick={() => {
+                  soundEngine.playClick();
                   soundEngine.playHover(720 + idx * 90);
                   setSelectedGearIdx(idx);
+                  setInspectedGearIdx(idx);
                 }}
-                className="text-left rounded-2xl p-5 border transition-all cursor-pointer relative overflow-hidden"
+                className="group text-left rounded-2xl border transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col bg-[#080d1a]/90"
                 style={{
                   borderColor: isActive ? primary : 'rgba(255,255,255,0.1)',
-                  background: isActive
-                    ? `linear-gradient(155deg, ${primary}24, rgba(9,13,24,0.95))`
-                    : 'rgba(10, 15, 28, 0.65)',
-                  boxShadow: isActive ? `0 12px 32px -10px ${glow}` : 'none',
+                  boxShadow: isActive
+                    ? `0 16px 38px -12px ${glow}, 0 0 0 1px ${primary}77`
+                    : '0 8px 24px -12px rgba(0,0,0,0.75)',
                 }}
               >
-                <div className="flex items-start justify-between gap-3 mb-3">
+                {/* 16:9 Widescreen Weapon Image Showcase */}
+                <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
+                  <WeaponImage
+                    item={item}
+                    primary={primary}
+                    accent={accent}
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+
+                  {/* Dark Bottom-Gradient Fade into Stark HUD Card */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#080d1a] via-[#080d1a]/30 to-transparent pointer-events-none" />
                   <div
-                    className="p-2.5 rounded-xl border"
+                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
                     style={{
-                      borderColor: `${primary}44`,
-                      backgroundColor: `${primary}14`,
+                      boxShadow: `inset 0 0 28px ${primary}66`,
                     }}
-                  >
-                    <GearSvgIcon type={item.icon} primary={primary} accent={accent} />
-                  </div>
+                  />
+
+                  {/* Top-Right Glassmorphism Category Badge */}
                   <span
-                    className="px-2.5 py-0.5 rounded-full text-[10px] font-mono-hud tracking-wider uppercase border"
+                    className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-mono-hud font-semibold tracking-wider uppercase border backdrop-blur-md shadow-lg"
                     style={{
                       color: accent,
-                      borderColor: `${primary}44`,
-                      backgroundColor: `${primary}14`,
+                      borderColor: `${primary}66`,
+                      backgroundColor: 'rgba(4, 6, 12, 0.72)',
                     }}
                   >
                     {item.type}
                   </span>
+
+                  {/* Subtle Inspect Prompt Pill on Hover */}
+                  <span className="absolute bottom-2.5 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/75 border border-white/15 text-[10px] font-mono-hud tracking-wider text-slate-200">
+                    <Maximize2 className="w-3 h-3" style={{ color: primary }} />
+                    INSPECT
+                  </span>
                 </div>
 
-                <h3 className="font-display text-base sm:text-lg font-bold text-white mb-2">
-                  {item.name}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
-                  {item.description}
-                </p>
+                {/* Card Body */}
+                <div className="p-5 pt-3 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-display text-base sm:text-lg font-bold text-white mb-2 group-hover:text-sky-100 transition-colors">
+                      {item.name}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                      {item.description}
+                    </p>
+                  </div>
 
-                <div className="pt-3 border-t border-white/10 font-mono-hud text-[11px] text-slate-400">
-                  <span style={{ color: secondary }}>{item.specs}</span>
+                  <div className="pt-3 border-t border-white/10 font-mono-hud text-[11px] text-slate-400">
+                    <span style={{ color: secondary }}>{item.specs}</span>
+                  </div>
                 </div>
               </motion.button>
             );
           })}
         </div>
       </section>
+
+      {/* Holographic Weapon Inspection Lightbox Modal */}
+      <AnimatePresence>
+        {inspectedGearIdx !== null && hero.gear[inspectedGearIdx] && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={() => setInspectedGearIdx(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-xl"
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0, y: 16 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.94, opacity: 0, y: 12 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-3xl rounded-3xl hud-glass border overflow-hidden"
+              style={{
+                borderColor: `${primary}88`,
+                boxShadow: `0 30px 90px -15px ${glow}, inset 0 0 40px ${primary}22`,
+              }}
+            >
+              {/* Top HUD Bar */}
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-black/45">
+                <div className="flex items-center gap-2.5 font-mono-hud text-xs tracking-widest uppercase">
+                  <span
+                    className="w-2 h-2 rounded-full animate-pulse"
+                    style={{ backgroundColor: primary }}
+                  />
+                  <span className="text-slate-300">
+                    {hero.alias} // ARMORY TELEMETRY
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setInspectedGearIdx(null);
+                  }}
+                  aria-label="Close weapon inspection"
+                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Large HD Weapon Image */}
+              <div className="relative aspect-video w-full bg-slate-950 overflow-hidden">
+                <WeaponImage
+                  item={hero.gear[inspectedGearIdx]}
+                  primary={primary}
+                  accent={accent}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#060a14] via-transparent to-black/30 pointer-events-none" />
+                <span
+                  className="absolute top-4 left-4 px-3 py-1 rounded-full text-[11px] font-mono-hud font-semibold tracking-widest uppercase border backdrop-blur-md"
+                  style={{
+                    color: accent,
+                    borderColor: `${primary}77`,
+                    backgroundColor: 'rgba(4, 6, 12, 0.78)',
+                  }}
+                >
+                  {hero.gear[inspectedGearIdx].type}
+                </span>
+              </div>
+
+              {/* Full Specs & Navigation */}
+              <div className="p-6 sm:p-7 bg-[#060a14]">
+                <h3 className="font-display text-2xl sm:text-3xl font-black text-white mb-2">
+                  {hero.gear[inspectedGearIdx].name}
+                </h3>
+                <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-5">
+                  {hero.gear[inspectedGearIdx].description}
+                </p>
+
+                <div
+                  className="p-4 rounded-2xl border bg-black/40 font-mono-hud text-xs sm:text-sm mb-5"
+                  style={{ borderColor: `${primary}44` }}
+                >
+                  <div className="text-[10px] tracking-[0.25em] text-slate-400 uppercase mb-1">
+                    SPECIFICATIONS &amp; TELEMETRY
+                  </div>
+                  <div style={{ color: accent }}>
+                    {hero.gear[inspectedGearIdx].specs}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="font-mono-hud text-xs text-slate-400">
+                    MODULE {inspectedGearIdx + 1} OF {hero.gear.length}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setInspectedGearIdx(
+                          (inspectedGearIdx - 1 + hero.gear.length) % hero.gear.length
+                        );
+                      }}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-mono-hud text-slate-200 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      PREV
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setInspectedGearIdx((inspectedGearIdx + 1) % hero.gear.length);
+                      }}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-mono-hud text-slate-200 cursor-pointer"
+                    >
+                      NEXT
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

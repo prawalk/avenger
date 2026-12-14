@@ -27,7 +27,7 @@ BAD_DOMAINS = (
     "123rf.com",
     "wallpaperalchemy.com",
 )
-BAD_TERMS = ("lego", "funko", "minecraft", "roblox", "fortnite")
+BAD_TERMS = ("lego", "funko", "minecraft", "roblox", "fortnite", "kratos", "god of war")
 
 # Precision MCU queries per <hero-id>-<weapon-slug>
 CUSTOM_QUERIES = {
@@ -37,7 +37,7 @@ CUSTOM_QUERIES = {
     "iron-man-mark-lxxxv-nanotech-armor": "Mark 85 Iron Man armor Endgame close up MCU",
     "iron-man-new-element-arc-reactor": "Iron Man Arc Reactor glowing blue MCU",
     "iron-man-friday-tactical-hud": "Iron Man JARVIS FRIDAY helmet HUD display MCU",
-    "thor-stormbreaker": "Stormbreaker axe Thor MCU glowing lightning",
+    "thor-stormbreaker": "Thor Stormbreaker axe Infinity War Endgame prop close up",
     "thor-mjolnir": "Mjolnir hammer Thor MCU close up lightning",
     "thor-asgardian-storm-plate": "Thor Infinity War armor glowing lightning MCU",
     "captain-america-proto-adamantium-vibranium-shield": "Captain America Vibranium shield MCU close up",
