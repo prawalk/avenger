@@ -95,44 +95,57 @@ export function HeroCard({ hero, index, onSelect, onHoverHero }) {
           }}
         />
 
-        {/* Card Header Metadata */}
-        <div className="px-4 pt-3.5 flex items-center justify-between text-[11px] font-mono-hud">
-          <span className="text-slate-400 tracking-widest">{hero.code}</span>
-          <span
-            className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase border"
-            style={{
-              color: hero.theme.accent,
-              backgroundColor: `${primary}22`,
-              borderColor: `${primary}55`,
-            }}
-          >
-            {hero.category}
-          </span>
-        </div>
-
-        {/* Hero Portrait Showcase */}
+        {/* Hero Real Photo Showcase with Cinematic Vignette & Neon Rim-Lighting */}
         <div
-          className="relative h-52 sm:h-56 w-full flex items-center justify-center px-6 pt-2 overflow-hidden"
-          style={{ transform: 'translateZ(26px)' }}
+          className="relative h-64 sm:h-72 w-full overflow-hidden bg-slate-950"
+          style={{ transform: 'translateZ(20px)' }}
         >
-          {/* Ambient radial aura behind portrait */}
-          <div
-            className="absolute w-40 h-40 rounded-full blur-2xl transition-all duration-500 pointer-events-none"
-            style={{
-              backgroundColor: primary,
-              opacity: isHovered ? 0.32 : 0.14,
-              transform: isHovered ? 'scale(1.25)' : 'scale(0.95)',
-            }}
-          />
           <HeroPortrait
             hero={hero}
-            className="relative z-10 w-44 h-44 sm:w-48 sm:h-48 drop-shadow-[0_10px_22px_rgba(0,0,0,0.7)] transition-transform duration-300 group-hover:scale-108"
+            className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-110"
           />
+
+          {/* Cinematic Vignette Overlay */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 35%, transparent 38%, rgba(4, 6, 12, 0.72) 100%)',
+            }}
+          />
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#050811] via-[#050811]/75 to-transparent pointer-events-none" />
+
+          {/* Neon Rim-Light Border */}
+          <div
+            className="absolute inset-0 pointer-events-none transition-opacity duration-300"
+            style={{
+              boxShadow: isHovered
+                ? `inset 0 0 34px ${primary}75, inset 0 2px 18px ${secondary}55`
+                : `inset 0 0 20px ${primary}33`,
+            }}
+          />
+
+          {/* Floating Card Header Metadata */}
+          <div className="absolute top-3 left-3.5 right-3.5 z-10 flex items-center justify-between text-[11px] font-mono-hud">
+            <span className="px-2 py-0.5 rounded-md bg-black/65 backdrop-blur-md border border-white/10 text-slate-300 tracking-widest">
+              {hero.code}
+            </span>
+            <span
+              className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider uppercase border backdrop-blur-md"
+              style={{
+                color: hero.theme.accent,
+                backgroundColor: `${primary}35`,
+                borderColor: `${primary}77`,
+              }}
+            >
+              {hero.category}
+            </span>
+          </div>
         </div>
 
         {/* Card Footer Info */}
         <div
-          className="relative z-10 px-5 pb-5 pt-2 border-t border-white/5 bg-black/35"
+          className="relative z-10 px-5 pb-5 pt-3 border-t border-white/10 bg-[#050811]/95"
           style={{ transform: 'translateZ(18px)' }}
         >
           <div className="flex items-end justify-between gap-2">

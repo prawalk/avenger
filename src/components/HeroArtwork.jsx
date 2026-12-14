@@ -379,8 +379,8 @@ export function HeroArtwork({ hero, className = 'w-full h-full' }) {
 }
 
 /**
- * Renders optional portraitUrl if configured in heroesData.js,
- * cleanly falling back to HeroArtwork on empty URL or load failure.
+ * Renders local real hero photo (/images/heroes/<id>.jpg) with object-cover object-top,
+ * cleanly falling back to HeroArtwork SVG only on missing URL or load failure.
  */
 export function HeroPortrait({ hero, className = 'w-full h-full' }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -389,8 +389,8 @@ export function HeroPortrait({ hero, className = 'w-full h-full' }) {
     return (
       <img
         src={hero.portraitUrl}
-        alt={`${hero.alias} (${hero.realName})`}
-        className={`${className} object-cover`}
+        alt={`${hero.alias} — ${hero.realName}`}
+        className={`${className} object-cover object-top`}
         onError={() => setImgFailed(true)}
       />
     );

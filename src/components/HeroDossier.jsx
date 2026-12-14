@@ -218,58 +218,82 @@ export function HeroDossier({
 
       {/* Main Spotlight + Metadata Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch mb-8">
-        {/* Left: Hero Spotlight Visual with Parallax */}
+        {/* Left: Hero Spotlight Real Photo with Parallax, Vignette & Neon Rim-Light */}
         <div
-          className="lg:col-span-5 relative rounded-3xl hud-glass border overflow-hidden flex flex-col items-center justify-center p-8 min-h-[380px] sm:min-h-[440px]"
+          className="lg:col-span-5 relative rounded-3xl hud-glass border overflow-hidden flex flex-col justify-end min-h-[420px] sm:min-h-[500px] bg-slate-950"
           style={{
-            borderColor: `${primary}55`,
+            borderColor: `${primary}66`,
             boxShadow: `0 25px 60px -15px ${glow}`,
           }}
         >
-          {/* Rotating HUD Reticles */}
+          {/* Full-Bleed Parallax Portrait */}
           <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
-            className="absolute w-72 h-72 sm:w-88 sm:h-88 rounded-full border border-dashed pointer-events-none opacity-35"
-            style={{ borderColor: primary }}
-          />
-          <motion.div
-            animate={{ rotate: -360 }}
-            transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-            className="absolute w-56 h-56 sm:w-68 sm:h-68 rounded-full border pointer-events-none opacity-25"
-            style={{ borderColor: secondary }}
-          />
-
-          {/* Thematic Radial Glow */}
-          <div
-            className="absolute w-72 h-72 rounded-full blur-3xl opacity-30 pointer-events-none"
-            style={{ backgroundColor: primary }}
-          />
-
-          {/* Top Corner Telemetry */}
-          <div className="absolute top-4 left-5 right-5 flex items-center justify-between text-[11px] font-mono-hud text-slate-400">
-            <span>{hero.code} // BIOMETRIC LOCK</span>
-            <span style={{ color: accent }}>{hero.threatLevel}</span>
-          </div>
-
-          {/* Parallax Portrait */}
-          <motion.div
-            animate={{ x: parallax.x * -0.7, y: parallax.y * -0.7 }}
-            transition={{ type: 'spring', stiffness: 120, damping: 18 }}
-            className="relative z-10 w-64 h-64 sm:w-76 sm:h-76 flex items-center justify-center"
+            animate={{
+              x: parallax.x * -0.55,
+              y: parallax.y * -0.55,
+              scale: 1.07,
+            }}
+            transition={{ type: 'spring', stiffness: 110, damping: 20 }}
+            className="absolute inset-0"
           >
             <HeroPortrait
               hero={hero}
-              className="w-full h-full drop-shadow-[0_18px_36px_rgba(0,0,0,0.85)]"
+              className="w-full h-full object-cover object-top"
             />
           </motion.div>
 
+          {/* Cinematic Vignette & Bottom HUD Fade */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'radial-gradient(circle at 50% 35%, transparent 32%, rgba(4, 6, 12, 0.78) 100%)',
+            }}
+          />
+          <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#04060c] via-[#04060c]/75 to-transparent pointer-events-none" />
+
+          {/* Neon Rim-Lighting & Subtle Holographic Reticle */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              boxShadow: `inset 0 0 55px ${primary}66, inset 0 2px 24px ${secondary}44`,
+            }}
+          />
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 32, repeat: Infinity, ease: 'linear' }}
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full border border-dashed pointer-events-none opacity-20"
+            style={{ borderColor: primary }}
+          />
+
+          {/* Top Corner Telemetry */}
+          <div className="absolute top-4 left-5 right-5 z-10 flex items-center justify-between text-[11px] font-mono-hud">
+            <span className="px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-slate-300">
+              {hero.code} // BIOMETRIC LOCK
+            </span>
+            <span
+              className="px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10"
+              style={{ color: accent }}
+            >
+              {hero.threatLevel}
+            </span>
+          </div>
+
           {/* Bottom Badge */}
-          <div className="absolute bottom-4 left-5 right-5 flex items-center justify-between text-[11px] font-mono-hud">
-            <span className="px-3 py-1 rounded-full bg-black/50 border border-white/10 text-slate-300">
+          <div className="relative z-10 p-5 flex items-center justify-between text-[11px] font-mono-hud">
+            <span
+              className="px-3 py-1 rounded-full border backdrop-blur-md font-semibold tracking-wider uppercase"
+              style={{
+                color: accent,
+                backgroundColor: `${primary}33`,
+                borderColor: `${primary}66`,
+              }}
+            >
               {hero.category}
             </span>
-            <span className="text-slate-400">{hero.status}</span>
+            <span className="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-slate-300">
+              {hero.status}
+            </span>
           </div>
         </div>
 

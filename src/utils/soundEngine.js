@@ -353,54 +353,192 @@ class SoundEngine {
     });
   }
 
-  // --- QUOTE VOICE PLAYBACK (Web Speech API or Custom Audio) ---
+  // --- QUOTE VOICE PLAYBACK (Local MP3 first, Avengers Radio-Comm Web Audio + SpeechSynthesis fallback) ---
 
   stopQuoteSpeech() {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
+    if (this.quoteBedStop) {
+      this.quoteBedStop();
+      this.quoteBedStop = null;
+    }
+    if (this.activeQuoteAudio) {
+      try {
+        this.activeQuoteAudio.pause();
+        this.activeQuoteAudio.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      this.activeQuoteAudio = null;
+    }
   }
 
-  playQuote(hero, onEnd) {
+  playCommsChirp(isEnd = false) {
+    const ctx = this.ensureContext();
+    if (!ctx || this.isMuted) return;
+
+    if (!isEnd) {
+      // Opening metallic Stark helmet comms chirp + squelch
+      this.playTone({
+        type: 'sine',
+        freq: 1480,
+        endFreq: 2150,
+        duration: 0.055,
+        gain: 0.11,
+        attack: 0.002,
+        reverb: 0.35,
+      });
+      this.playTone({
+        type: 'triangle',
+        freq: 2150,
+        endFreq: 2560,
+        startTime: 0.055,
+        duration: 0.06,
+        gain: 0.08,
+        attack: 0.002,
+        reverb: 0.4,
+      });
+      this.playNoise({
+        duration: 0.09,
+        gain: 0.14,
+        filterType: 'bandpass',
+        freq: 2200,
+        endFreq: 1400,
+        q: 2.8,
+        reverb: 0.35,
+      });
+    } else {
+      // Closing metallic Avengers radio squelch
+      this.playNoise({
+        duration: 0.11,
+        gain: 0.15,
+        filterType: 'bandpass',
+        freq: 1950,
+        endFreq: 900,
+        q: 3.2,
+        reverb: 0.4,
+      });
+      this.playTone({
+        type: 'sine',
+        freq: 1840,
+        endFreq: 960,
+        startTime: 0.02,
+        duration: 0.08,
+        gain: 0.09,
+        attack: 0.002,
+        reverb: 0.35,
+      });
+    }
+  }
+
+  startRadioCommBed() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.noiseBuffer || this.isMuted) return () => {};
+
+    const now = ctx.currentTime;
+    const noiseSrc = ctx.createBufferSource();
+    noiseSrc.buffer = this.noiseBuffer;
+    noiseSrc.loop = true;
+
+    // Bandpass radio filter (380Hz - 2400Hz style tactical comms)
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1450, now);
+    bp.Q.setValueAtTime(1.8, now);
+
+    // Subtle carrier hum
+    const hum = ctx.createOscillator();
+    hum.type = 'sine';
+    hum.frequency.setValueAtTime(118, now);
+
+    const bedGain = ctx.createGain();
+    bedGain.gain.setValueAtTime(0.0001, now);
+    bedGain.gain.linearRampToValueAtTime(0.042, now + 0.08);
+
+    const humGain = ctx.createGain();
+    humGain.gain.setValueAtTime(0.025, now);
+
+    noiseSrc.connect(bp);
+    bp.connect(bedGain);
+    hum.connect(humGain);
+    humGain.connect(bedGain);
+
+    this.connectOut(bedGain, 0.45);
+    noiseSrc.start(now);
+    hum.start(now);
+
+    let stopped = false;
+    return () => {
+      if (stopped) return;
+      stopped = true;
+      try {
+        const t = ctx.currentTime;
+        bedGain.gain.cancelScheduledValues(t);
+        bedGain.gain.setTargetAtTime(0.0001, t, 0.04);
+        noiseSrc.stop(t + 0.15);
+        hum.stop(t + 0.15);
+      } catch {
+        // already stopped
+      }
+    };
+  }
+
+  async playQuote(hero, onEnd) {
+    this.stopQuoteSpeech();
     if (this.isMuted) {
       if (onEnd) onEnd();
       return;
     }
 
-    // Play a quick Stark comm-link beep before speaking
-    this.playTone({
-      type: 'sine',
-      freq: 1050,
-      endFreq: 1320,
-      duration: 0.07,
-      gain: 0.07,
-      reverb: 0.15,
-    });
-
+    // 1. Attempt local MP3 playback first (validating it is real audio, not HTML fallback)
     if (hero.customAudioUrl) {
       try {
-        const audio = new Audio(hero.customAudioUrl);
-        audio.volume = 0.9;
-        audio.onended = () => onEnd?.();
-        audio.onerror = () => this.speakText(hero, onEnd);
-        audio.play().catch(() => this.speakText(hero, onEnd));
-        return;
+        const head = await fetch(hero.customAudioUrl, { method: 'HEAD' });
+        const ct = head.headers.get('content-type') || '';
+        if (head.ok && ct.startsWith('audio/')) {
+          const audio = new Audio(hero.customAudioUrl);
+          audio.volume = 0.95;
+          this.activeQuoteAudio = audio;
+          audio.onended = () => {
+            this.activeQuoteAudio = null;
+            onEnd?.();
+          };
+          audio.onerror = () => {
+            this.activeQuoteAudio = null;
+            this.speakRadioComm(hero, onEnd);
+          };
+          await audio.play();
+          return;
+        }
       } catch {
-        // fallback to speech synthesis
+        // fall through to Avengers Radio-Comm SpeechSynthesis
       }
     }
-    this.speakText(hero, onEnd);
+
+    // 2. Cinematic Avengers Radio-Comm Web Audio + SpeechSynthesis fallback
+    this.speakRadioComm(hero, onEnd);
   }
 
-  speakText(hero, onEnd) {
+  speakRadioComm(hero, onEnd) {
+    this.playCommsChirp(false);
+    const stopBed = this.startRadioCommBed();
+    this.quoteBedStop = stopBed;
+
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      this.schedule(() => onEnd?.(), 1400);
+      this.schedule(() => {
+        stopBed();
+        this.quoteBedStop = null;
+        this.playCommsChirp(true);
+        onEnd?.();
+      }, 1600);
       return;
     }
+
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(hero.quote);
     utterance.pitch = hero.speechConfig?.pitch ?? 1.0;
-    utterance.rate = hero.speechConfig?.rate ?? 0.96;
+    utterance.rate = hero.speechConfig?.rate ?? 0.95;
     utterance.volume = 0.95;
 
     const voices = window.speechSynthesis.getVoices();
@@ -409,9 +547,20 @@ class SoundEngine {
       if (english) utterance.voice = english;
     }
 
-    utterance.onend = () => onEnd?.();
-    utterance.onerror = () => onEnd?.();
-    window.speechSynthesis.speak(utterance);
+    const finish = () => {
+      stopBed();
+      this.quoteBedStop = null;
+      this.playCommsChirp(true);
+      onEnd?.();
+    };
+
+    utterance.onend = finish;
+    utterance.onerror = finish;
+
+    // Slight delay so opening Stark comms beep finishes cleanly before voice
+    this.schedule(() => {
+      window.speechSynthesis.speak(utterance);
+    }, 130);
   }
 
   // --- 12 HERO SIGNATURE SOUND EFFECTS ---
@@ -422,10 +571,10 @@ class SoundEngine {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    // Optional drop-in custom audio file support
-    if (hero.customAudioUrl) {
+    // Optional drop-in custom signature SFX file support
+    if (hero.customSignatureAudioUrl) {
       try {
-        const audio = new Audio(hero.customAudioUrl);
+        const audio = new Audio(hero.customSignatureAudioUrl);
         audio.muted = this.isMuted;
         audio.volume = 0.95;
         this.activeAudioEl = audio;

@@ -1,20 +1,34 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { FastForward } from 'lucide-react';
+import { HeroPortrait } from './HeroArtwork';
 import { soundEngine } from '../utils/soundEngine';
 
+const JARVIS_TELEMETRY = [
+  'STARK OS v14.8 // KERNEL ACTIVE',
+  'MARK LXXXV // NANOTECH INTEGRITY: 100%',
+  'ARC REACTOR OUTPUT: 400% OVERDRIVE',
+  'TARGET ACQUISITION: LOCKED',
+  'REPULSOR CAPACITORS: CHARGED',
+  'FLIGHT STABILIZERS: NOMINAL',
+  'COUNTERMEASURES: ARMED',
+  'ORBITAL UPLINK: ENCRYPTED',
+];
+
 /**
- * Full-screen 2.5–2.9s Signature Move Animation + Sound FX overlay
- * Synchronized 60fps HTML5 Canvas particles/FX + Framer Motion SVG layers + Screen Shake
+ * Ultra-realistic movie-grade 2.6–2.9s Signature Move VFX layered over the hero's real photo.
+ * Combines additive-blended HTML5 Canvas particle physics, J.A.R.V.I.S./Wakandan/Mystic HUDs,
+ * chromatic aberration flashes, and synchronized Web Audio sound effects.
  */
 export function SignatureAnimation({ hero, onComplete }) {
   const canvasRef = useRef(null);
   const finishedRef = useRef(false);
-  const [shakeMode, setShakeMode] = useState('none'); // 'none' | 'impact' | 'seismic' | 'glitch'
+  const [shakeMode, setShakeMode] = useState('none');
   const [showTitle, setShowTitle] = useState(false);
+  const [climaxActive, setClimaxActive] = useState(false);
   const [progress, setProgress] = useState(0);
 
-  const durationMs = hero.signatureDurationMs || 2700;
+  const durationMs = hero.signatureDurationMs || 2750;
 
   const finish = useCallback(() => {
     if (finishedRef.current) return;
@@ -25,11 +39,8 @@ export function SignatureAnimation({ hero, onComplete }) {
 
   useEffect(() => {
     finishedRef.current = false;
-
-    // Trigger hero sound effect
     soundEngine.playHeroSignature(hero);
 
-    // Trigger synchronized screen shake & title flash based on hero climax timestamp
     const impactDelay =
       hero.id === 'hulk'
         ? 1140
@@ -49,11 +60,12 @@ export function SignatureAnimation({ hero, onComplete }) {
     const tImpact = setTimeout(() => {
       setShakeMode(shakeType);
       setShowTitle(true);
+      setClimaxActive(true);
     }, impactDelay);
 
     const tCalm = setTimeout(() => {
       setShakeMode('none');
-    }, impactDelay + 750);
+    }, impactDelay + 800);
 
     const tDone = setTimeout(() => {
       finish();
@@ -67,7 +79,7 @@ export function SignatureAnimation({ hero, onComplete }) {
     };
   }, [hero, durationMs, finish]);
 
-  // 60FPS HTML5 Canvas FX Engine tailored per hero
+  // High-FPS HTML5 Canvas Particle & Movie VFX Engine
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -85,51 +97,85 @@ export function SignatureAnimation({ hero, onComplete }) {
 
     const startTime = performance.now();
 
-    // Pre-generate particle pool for explosions/sparks/stars
-    const particles = Array.from({ length: 140 }, (_, i) => {
-      const angle = (i / 140) * Math.PI * 2 + Math.random() * 0.3;
-      const speed = 2.5 + Math.random() * 14;
+    // High-density physics particle pool (sparks, embers, debris, cosmic streaks)
+    const particles = Array.from({ length: 240 }, (_, i) => {
+      const angle = (i / 240) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
       return {
         angle,
-        speed,
-        radius: 1.5 + Math.random() * 3.5,
-        dist: 0,
-        life: 0.4 + Math.random() * 0.6,
-        hueOffset: Math.random() * 60 - 30,
+        speed: 2 + Math.random() * 16,
+        size: 1.2 + Math.random() * 3.2,
+        orbitOffset: Math.random() * Math.PI * 2,
+        radialJitter: (Math.random() - 0.5) * 28,
+        sparkLen: 14 + Math.random() * 38,
+        tone: Math.random(),
       };
     });
 
-    // Helper: draw jagged lightning bolt
-    const drawLightning = (x1, y1, x2, y2, displace, color, width = 3) => {
-      if (displace < 4) {
+    // Pre-computed branching lightning helper with glowing core
+    const drawRealisticLightning = (x1, y1, x2, y2, displace, color, width, depth = 0) => {
+      if (displace < 5) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
         ctx.strokeStyle = color;
-        ctx.lineWidth = width;
+        ctx.lineWidth = width * 2.4;
+        ctx.globalAlpha = 0.35;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 24;
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(0.8, width * 0.7);
+        ctx.globalAlpha = 0.95;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
         return;
       }
       const midX = (x1 + x2) / 2 + (Math.random() - 0.5) * displace;
       const midY = (y1 + y2) / 2 + (Math.random() - 0.5) * displace;
-      drawLightning(x1, y1, midX, midY, displace / 1.85, color, width);
-      drawLightning(midX, midY, x2, y2, displace / 1.85, color, width);
+      drawRealisticLightning(x1, y1, midX, midY, displace / 1.85, color, width, depth);
+      drawRealisticLightning(midX, midY, x2, y2, displace / 1.85, color, width, depth);
+
+      if (depth < 2 && Math.random() > 0.72) {
+        const bx = midX + (Math.random() - 0.5) * displace * 2.2;
+        const by = midY + Math.random() * displace * 1.8;
+        drawRealisticLightning(midX, midY, bx, by, displace / 2.2, color, width * 0.55, depth + 1);
+      }
     };
 
-    // Helper: draw glowing radial shockwave ring
-    const drawRing = (cx, cy, r, color, lineWidth = 4, alpha = 1) => {
+    const drawAdditiveRing = (cx, cy, r, color, lw, alpha) => {
       if (r <= 0 || alpha <= 0) return;
       ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
       ctx.strokeStyle = color;
-      ctx.lineWidth = lineWidth;
+      ctx.lineWidth = lw;
       ctx.shadowColor = color;
-      ctx.shadowBlur = 24;
+      ctx.shadowBlur = 28;
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     };
+
+    // Vibranium kinetic vein paths for Black Panther
+    const veins = Array.from({ length: 14 }, (_, idx) => ({
+      angle: (idx / 14) * Math.PI * 2 + 0.12,
+      zigs: Array.from({ length: 8 }, () => (Math.random() - 0.5) * 42),
+    }));
+
+    // Hulk ground/lens fracture crack network
+    const fractures = Array.from({ length: 14 }, (_, idx) => ({
+      angle: (idx / 14) * Math.PI * 2 + (Math.random() - 0.5) * 0.2,
+      offsets: Array.from({ length: 7 }, () => (Math.random() - 0.5) * 48),
+      branchAt: 2 + Math.floor(Math.random() * 3),
+      branchDir: Math.random() > 0.5 ? 0.5 : -0.5,
+    }));
 
     const renderFrame = (now) => {
       const elapsed = now - startTime;
@@ -142,171 +188,216 @@ export function SignatureAnimation({ hero, onComplete }) {
 
       ctx.clearRect(0, 0, w, h);
 
-      // ---- HERO-SPECIFIC CANVAS FX ----
-      if (hero.id === 'black-panther') {
-        // Purple kinetic energy buildup -> massive expanding Vibranium rings
-        if (elapsed < 1280) {
-          const charge = elapsed / 1280;
-          const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 180 * charge);
-          grad.addColorStop(0, 'rgba(233, 213, 255, 0.9)');
-          grad.addColorStop(0.45, 'rgba(147, 51, 234, 0.55)');
-          grad.addColorStop(1, 'rgba(147, 51, 234, 0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 180 * charge, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          const blastT = (elapsed - 1280) / (durationMs - 1280);
-          drawRing(cx, cy, blastT * maxR * 1.15, '#c084fc', 16 * (1 - blastT), 1 - blastT);
-          drawRing(cx, cy, Math.max(0, blastT - 0.12) * maxR * 1.1, '#9333ea', 10, 0.9 - blastT);
-          drawRing(cx, cy, Math.max(0, blastT - 0.24) * maxR, '#f3e8ff', 5, 0.85 - blastT);
-
-          // Kinetic purple particle burst
-          particles.forEach((p) => {
-            const d = blastT * p.speed * 55;
-            const px = cx + Math.cos(p.angle) * d;
-            const py = cy + Math.sin(p.angle) * d;
-            ctx.fillStyle = p.hueOffset > 0 ? '#e9d5ff' : '#9333ea';
-            ctx.globalAlpha = Math.max(0, 1 - blastT * 1.1);
-            ctx.beginPath();
-            ctx.arc(px, py, p.radius, 0, Math.PI * 2);
-            ctx.fill();
-          });
-          ctx.globalAlpha = 1;
-        }
-      } else if (hero.id === 'iron-man') {
-        // Arc Reactor charge -> blinding cyan Repulsor beam blast
-        const chargeT = Math.min(1, elapsed / 1300);
-        const coreR = 26 + chargeT * 42;
-        const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, coreR * 2.5);
+      if (hero.id === 'iron-man') {
+        // J.A.R.V.I.S. charge core + blinding cyan-white Repulsor blast
+        const charge = Math.min(1, elapsed / 1300);
+        const coreR = 24 + charge * 54;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, coreR * 3);
         grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.25, '#38bdf8');
-        grad.addColorStop(0.7, 'rgba(56, 189, 248, 0.25)');
+        grad.addColorStop(0.22, '#7dd3fc');
+        grad.addColorStop(0.55, 'rgba(56, 189, 248, 0.35)');
         grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.arc(cx, cy, coreR * 2.5, 0, Math.PI * 2);
+        ctx.arc(cx, cy, coreR * 3, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
 
         if (elapsed >= 1300) {
-          const blastT = (elapsed - 1300) / (durationMs - 1300);
-          // Blinding screen flash
-          if (blastT < 0.35) {
-            ctx.fillStyle = `rgba(186, 230, 253, ${(0.35 - blastT) * 1.9})`;
+          const bt = (elapsed - 1300) / (durationMs - 1300);
+          if (bt < 0.38) {
+            ctx.fillStyle = `rgba(224, 242, 254, ${(0.38 - bt) * 2.2})`;
             ctx.fillRect(0, 0, w, h);
           }
-          drawRing(cx, cy, blastT * maxR * 1.2, '#38bdf8', 14 * (1 - blastT), 1 - blastT);
-          // Radial laser streaks
+          drawAdditiveRing(cx, cy, bt * maxR * 1.25, '#38bdf8', 18 * (1 - bt), 1 - bt);
+          drawAdditiveRing(cx, cy, Math.max(0, bt - 0.08) * maxR * 1.1, '#ffffff', 6, 0.9 - bt);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
           particles.forEach((p) => {
-            const d1 = blastT * p.speed * 42;
-            const d2 = d1 + 60;
-            ctx.strokeStyle = p.hueOffset > 0 ? '#ffffff' : '#38bdf8';
-            ctx.lineWidth = 2;
-            ctx.globalAlpha = Math.max(0, 1 - blastT);
+            const d1 = bt * p.speed * 46;
+            const d2 = d1 + p.sparkLen * 1.8;
+            ctx.strokeStyle = p.tone > 0.4 ? '#ffffff' : '#38bdf8';
+            ctx.lineWidth = p.size * 0.9;
+            ctx.globalAlpha = Math.max(0, 1 - bt);
             ctx.beginPath();
             ctx.moveTo(cx + Math.cos(p.angle) * d1, cy + Math.sin(p.angle) * d1);
             ctx.lineTo(cx + Math.cos(p.angle) * d2, cy + Math.sin(p.angle) * d2);
             ctx.stroke();
           });
-          ctx.globalAlpha = 1;
+          ctx.restore();
+        }
+      } else if (hero.id === 'black-panther') {
+        // Pulsing purple kinetic energy veins radiating outward + shockwave distortion
+        const charge = Math.min(1, elapsed / 1280);
+        const blastT = elapsed >= 1280 ? (elapsed - 1280) / (durationMs - 1280) : 0;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        veins.forEach((v, idx) => {
+          const reach =
+            elapsed < 1280
+              ? charge * maxR * 0.55
+              : maxR * (0.55 + blastT * 0.6);
+          const pulse = 0.45 + 0.55 * Math.sin(elapsed * 0.015 + idx);
+          ctx.strokeStyle = idx % 2 === 0 ? '#a855f7' : '#e9d5ff';
+          ctx.shadowColor = '#9333ea';
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = elapsed >= 1280 ? 4.5 * (1 - blastT * 0.6) : 2.5;
+          ctx.globalAlpha = elapsed >= 1280 ? (1 - blastT * 0.85) : pulse * charge;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          for (let s = 1; s <= v.zigs.length; s++) {
+            const dist = (s / v.zigs.length) * reach;
+            const px = cx + Math.cos(v.angle) * dist - Math.sin(v.angle) * v.zigs[s - 1];
+            const py = cy + Math.sin(v.angle) * dist + Math.cos(v.angle) * v.zigs[s - 1];
+            ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        if (elapsed >= 1280) {
+          drawAdditiveRing(cx, cy, blastT * maxR * 1.2, '#c084fc', 22 * (1 - blastT), 1 - blastT);
+          drawAdditiveRing(cx, cy, Math.max(0, blastT - 0.1) * maxR * 1.1, '#9333ea', 12, 0.9 - blastT);
+          drawAdditiveRing(cx, cy, Math.max(0, blastT - 0.2) * maxR, '#ffffff', 5, 0.8 - blastT);
+
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          particles.forEach((p) => {
+            const d = blastT * p.speed * 56;
+            ctx.fillStyle = p.tone > 0.5 ? '#f3e8ff' : '#a855f7';
+            ctx.globalAlpha = Math.max(0, 1 - blastT * 1.05);
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(p.angle) * d, cy + Math.sin(p.angle) * d, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
         }
       } else if (hero.id === 'thor') {
-        // Storm flashes + jagged lightning strikes + Bifrost rune ring
-        if (elapsed > 300 && elapsed < 1250 && Math.random() > 0.65) {
-          ctx.fillStyle = 'rgba(14, 165, 233, 0.14)';
+        // Storm flashes + realistic branching lightning + white exposure flash + Bifrost runes
+        if (elapsed > 260 && elapsed < 1250 && Math.random() > 0.58) {
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.16)';
           ctx.fillRect(0, 0, w, h);
-          const sx = cx + (Math.random() - 0.5) * w * 0.7;
-          drawLightning(sx, 0, cx, cy, 120, '#bae6fd', 2.5);
+          const sx = cx + (Math.random() - 0.5) * w * 0.75;
+          drawRealisticLightning(sx, 0, cx, cy, 130, '#38bdf8', 2.8);
         }
+
         if (elapsed >= 1250) {
           const bt = (elapsed - 1250) / (durationMs - 1250);
-          if (bt < 0.25) {
-            ctx.fillStyle = `rgba(224, 242, 254, ${(0.25 - bt) * 2.4})`;
+          // Brief white camera exposure flash
+          if (bt < 0.22) {
+            ctx.fillStyle = `rgba(240, 249, 255, ${(0.22 - bt) * 3.6})`;
             ctx.fillRect(0, 0, w, h);
           }
-          // Multiple heavy sky-to-center lightning bolts
-          for (let b = 0; b < 4; b++) {
-            const topX = cx + (b - 1.5) * 180;
-            drawLightning(topX, 0, cx, cy, 90, b % 2 === 0 ? '#ffffff' : '#38bdf8', 4 - b * 0.5);
+          // Multi-bolt main strike from sky to center
+          for (let b = 0; b < 5; b++) {
+            const topX = cx + (b - 2) * 165;
+            drawRealisticLightning(topX, 0, cx, cy, 110, b % 2 === 0 ? '#38bdf8' : '#7dd3fc', 4.2 - b * 0.4);
           }
-          // Bifrost rainbow rune shockwaves
-          const bifrostColors = ['#ef4444', '#f59e0b', '#22c55e', '#0ea5e9', '#a855f7'];
-          bifrostColors.forEach((col, i) => {
-            drawRing(cx, cy, Math.max(0, bt * maxR * 0.9 - i * 16), col, 5, 0.9 - bt);
+          // Bifrost rainbow rune circle
+          const bifrost = ['#ef4444', '#f59e0b', '#22c55e', '#0ea5e9', '#a855f7'];
+          bifrost.forEach((col, i) => {
+            drawAdditiveRing(cx, cy, Math.max(0, bt * maxR * 0.95 - i * 16), col, 6, 0.92 - bt);
           });
         }
       } else if (hero.id === 'doctor-strange') {
-        // Spinning golden Sling Ring portal sparks opening wide
-        const portalProgress = Math.min(1, elapsed / 1700);
-        const portalRadius =
-          elapsed < 1200
-            ? 45 + (elapsed / 1200) * 140
-            : 185 + ((elapsed - 1200) / (durationMs - 1200)) * (maxR * 0.85);
+        // High-density 240-particle Sling Ring portal spinning into wide opening
+        const portalR =
+          elapsed < 1220
+            ? 38 + (elapsed / 1220) * 145
+            : 183 + ((elapsed - 1220) / (durationMs - 1220)) * (maxR * 0.85);
 
-        // Spark ring rotation
-        const sparkCount = 90;
-        for (let i = 0; i < sparkCount; i++) {
-          const ang = (i / sparkCount) * Math.PI * 2 + elapsed * 0.006;
-          const jitter = (Math.sin(i * 12.3 + elapsed * 0.02) * 8);
-          const rx = cx + Math.cos(ang) * (portalRadius + jitter);
-          const ry = cy + Math.sin(ang) * (portalRadius + jitter);
-          // Tangent spark tail
-          const tx = rx - Math.sin(ang) * (24 + portalProgress * 28);
-          const ty = ry + Math.cos(ang) * (24 + portalProgress * 28);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        // Warm mystic core glow along portal rim
+        drawAdditiveRing(cx, cy, portalR, '#f59e0b', 6, Math.max(0.2, 1 - Math.max(0, (elapsed - 2100) / 600)));
 
-          ctx.strokeStyle = i % 3 === 0 ? '#fef3c7' : '#f59e0b';
-          ctx.lineWidth = i % 4 === 0 ? 3 : 1.8;
-          ctx.globalAlpha = Math.max(0.1, 1 - Math.max(0, (elapsed - 2100) / 600));
+        particles.forEach((p, idx) => {
+          const spinSpeed = 0.0045 + (p.tone * 0.004);
+          const ang = p.orbitOffset + elapsed * spinSpeed;
+          const rad = portalR + p.radialJitter * (elapsed < 1220 ? 0.6 : 1.2);
+          const rx = cx + Math.cos(ang) * rad;
+          const ry = cy + Math.sin(ang) * rad;
+          // Tangential spark tail with radial outward drift
+          const tailLen = p.sparkLen * (elapsed < 1220 ? 0.85 : 1.35);
+          const tx = rx - Math.sin(ang) * tailLen + Math.cos(ang) * 8;
+          const ty = ry + Math.cos(ang) * tailLen + Math.sin(ang) * 8;
+
+          ctx.strokeStyle = idx % 3 === 0 ? '#fef3c7' : idx % 2 === 0 ? '#f59e0b' : '#fb923c';
+          ctx.lineWidth = idx % 5 === 0 ? 2.8 : 1.5;
+          ctx.globalAlpha = Math.max(0.12, 1 - Math.max(0, (elapsed - 2150) / 600));
           ctx.beginPath();
           ctx.moveTo(rx, ry);
           ctx.lineTo(tx, ty);
           ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
+        });
+        ctx.restore();
       } else if (hero.id === 'captain-america') {
-        // Metallic sparks on Vibranium shield ricochets
-        const impacts = [450, 850, 1280];
-        const impactPos = [
-          { x: w * 0.2, y: h * 0.28 },
-          { x: w * 0.82, y: h * 0.68 },
-          { x: cx, y: cy },
+        // Motion-blurred shield arc trail + directional metallic sparks on 3 ricochets
+        const pts = [
+          { t: 450, x: w * 0.18, y: h * 0.24 },
+          { t: 850, x: w * 0.84, y: h * 0.66 },
+          { t: 1280, x: cx, y: cy },
         ];
-        impacts.forEach((timeMs, idx) => {
-          if (elapsed >= timeMs && elapsed < timeMs + 550) {
-            const lt = (elapsed - timeMs) / 550;
-            const pt = impactPos[idx];
-            drawRing(pt.x, pt.y, lt * (idx === 2 ? maxR * 0.8 : 220), idx === 2 ? '#60a5fa' : '#f8fafc', 6 * (1 - lt), 1 - lt);
-            particles.slice(0, 40).forEach((p) => {
-              const px = pt.x + Math.cos(p.angle) * lt * p.speed * 26;
-              const py = pt.y + Math.sin(p.angle) * lt * p.speed * 26;
-              ctx.fillStyle = p.hueOffset > 0 ? '#fef08a' : '#60a5fa';
+        pts.forEach((pt, idx) => {
+          if (elapsed >= pt.t && elapsed < pt.t + 620) {
+            const lt = (elapsed - pt.t) / 620;
+            drawAdditiveRing(pt.x, pt.y, lt * (idx === 2 ? maxR * 0.9 : 250), idx === 2 ? '#60a5fa' : '#f8fafc', 8 * (1 - lt), 1 - lt);
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            particles.slice(0, 80).forEach((p) => {
+              const dist = lt * p.speed * 32;
+              const px = pt.x + Math.cos(p.angle) * dist;
+              const py = pt.y + Math.sin(p.angle) * dist;
+              ctx.strokeStyle = p.tone > 0.4 ? '#fef08a' : '#60a5fa';
+              ctx.lineWidth = 2;
               ctx.globalAlpha = 1 - lt;
-              ctx.fillRect(px, py, 4, 2);
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.lineTo(px + Math.cos(p.angle) * 14, py + Math.sin(p.angle) * 14);
+              ctx.stroke();
             });
-            ctx.globalAlpha = 1;
+            ctx.restore();
           }
         });
       } else if (hero.id === 'spider-man') {
-        // Spider-Sense concentric tingle ripples after 1.15s
-        if (elapsed >= 1150) {
-          const st = (elapsed - 1150) / (durationMs - 1150);
-          for (let r = 0; r < 4; r++) {
-            const rt = Math.max(0, st - r * 0.14);
-            drawRing(cx, cy, rt * maxR * 0.85, r % 2 === 0 ? '#ef4444' : '#38bdf8', 5 * (1 - rt), 0.9 - rt);
+        // Spider-Sense concentric distortion + dynamic Canvas web mist
+        if (elapsed >= 1120) {
+          const st = (elapsed - 1120) / (durationMs - 1120);
+          for (let r = 0; r < 5; r++) {
+            const rt = Math.max(0, st - r * 0.11);
+            drawAdditiveRing(cx, cy, rt * maxR * 0.9, r % 2 === 0 ? '#ef4444' : '#38bdf8', 7 * (1 - rt), 0.9 - rt);
           }
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          particles.slice(0, 90).forEach((p) => {
+            const d = st * p.speed * 38;
+            ctx.fillStyle = p.tone > 0.5 ? '#ffffff' : '#ef4444';
+            ctx.globalAlpha = Math.max(0, 1 - st);
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(p.angle) * d, cy + Math.sin(p.angle) * d, p.size * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
         }
       } else if (hero.id === 'scarlet-witch') {
-        // Chaos Magic crimson hex energy ripples & reality warp waves
-        const rings = 5;
-        for (let r = 0; r < rings; r++) {
-          const phase = ((elapsed * 0.0012 + r / rings) % 1);
+        // Chaos Magic crimson hex fractures + floating chaos embers
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let r = 0; r < 6; r++) {
+          const phase = (elapsed * 0.0013 + r / 6) % 1;
           const rad = phase * maxR * 0.95;
           ctx.save();
           ctx.translate(cx, cy);
-          ctx.rotate(elapsed * 0.001 + r * 0.4);
+          ctx.rotate(elapsed * 0.0012 + r * 0.45);
           ctx.strokeStyle = r % 2 === 0 ? '#e11d48' : '#fb7185';
-          ctx.lineWidth = 3.5;
-          ctx.globalAlpha = (1 - phase) * 0.85;
+          ctx.shadowColor = '#e11d48';
+          ctx.shadowBlur = 22;
+          ctx.lineWidth = 4;
+          ctx.globalAlpha = (1 - phase) * 0.9;
           ctx.beginPath();
           for (let s = 0; s <= 6; s++) {
             const ang = (s / 6) * Math.PI * 2;
@@ -318,113 +409,166 @@ export function SignatureAnimation({ hero, onComplete }) {
           ctx.stroke();
           ctx.restore();
         }
-        ctx.globalAlpha = 1;
+
+        // Chaos embers swirling
+        particles.slice(0, 140).forEach((p) => {
+          const ang = p.orbitOffset + elapsed * 0.002;
+          const rad = 60 + ((elapsed * 0.14 * p.speed * 0.15) % (maxR * 0.9));
+          ctx.fillStyle = p.tone > 0.4 ? '#fb7185' : '#e11d48';
+          ctx.globalAlpha = 0.75;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, p.size * 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
       } else if (hero.id === 'hulk') {
-        // Massive Green Gamma Ground Fractures & Seismic Shockwave at 1.15s
-        if (elapsed >= 1150) {
-          const bt = (elapsed - 1150) / (durationMs - 1150);
-          drawRing(cx, cy, bt * maxR * 1.1, '#22c55e', 18 * (1 - bt), 1 - bt);
-          drawRing(cx, cy, Math.max(0, bt - 0.1) * maxR, '#86efac', 8, 0.9 - bt);
-          // Jagged gamma fractures radiating from center
-          const crackCount = 10;
+        // Seismic Hulk Smash: Gamma fracture network + flying debris + emerald shockwave
+        if (elapsed >= 1140) {
+          const bt = (elapsed - 1140) / (durationMs - 1140);
+          if (bt < 0.2) {
+            ctx.fillStyle = `rgba(134, 239, 172, ${(0.2 - bt) * 2.5})`;
+            ctx.fillRect(0, 0, w, h);
+          }
+          drawAdditiveRing(cx, cy, bt * maxR * 1.15, '#22c55e', 24 * (1 - bt), 1 - bt);
+          drawAdditiveRing(cx, cy, Math.max(0, bt - 0.1) * maxR, '#86efac', 10, 0.9 - bt);
+
           ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
           ctx.strokeStyle = '#4ade80';
           ctx.shadowColor = '#22c55e';
-          ctx.shadowBlur = 18;
-          for (let c = 0; c < crackCount; c++) {
-            const baseAng = (c / crackCount) * Math.PI * 2 + 0.2;
-            const reach = Math.min(1, bt * 2.2) * maxR * 0.85;
-            ctx.lineWidth = 4 * (1 - bt * 0.5);
-            ctx.globalAlpha = Math.max(0, 1 - bt * 0.7);
+          ctx.shadowBlur = 24;
+          fractures.forEach((f) => {
+            const reach = Math.min(1, bt * 2.4) * maxR * 0.92;
+            ctx.lineWidth = 5 * (1 - bt * 0.5);
+            ctx.globalAlpha = Math.max(0, 1 - bt * 0.65);
             ctx.beginPath();
             ctx.moveTo(cx, cy);
-            for (let seg = 1; seg <= 5; seg++) {
-              const dist = (seg / 5) * reach;
-              const jag = Math.sin(c * 9 + seg * 5) * 28;
-              ctx.lineTo(
-                cx + Math.cos(baseAng) * dist - Math.sin(baseAng) * jag,
-                cy + Math.sin(baseAng) * dist + Math.cos(baseAng) * jag
-              );
-            }
+            let bx = cx;
+            let by = cy;
+            f.offsets.forEach((off, segIdx) => {
+              const dist = ((segIdx + 1) / f.offsets.length) * reach;
+              const px = cx + Math.cos(f.angle) * dist - Math.sin(f.angle) * off;
+              const py = cy + Math.sin(f.angle) * dist + Math.cos(f.angle) * off;
+              ctx.lineTo(px, py);
+              if (segIdx === f.branchAt) {
+                bx = px;
+                by = py;
+              }
+            });
             ctx.stroke();
-          }
+
+            // Sub-crack branch
+            ctx.lineWidth = 2.5 * (1 - bt * 0.5);
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(
+              bx + Math.cos(f.angle + f.branchDir) * reach * 0.35,
+              by + Math.sin(f.angle + f.branchDir) * reach * 0.35
+            );
+            ctx.stroke();
+          });
+
+          // Flying gamma debris particles
+          particles.slice(0, 120).forEach((p) => {
+            const d = bt * p.speed * 48;
+            ctx.fillStyle = p.tone > 0.5 ? '#bbf7d0' : '#22c55e';
+            ctx.globalAlpha = Math.max(0, 1 - bt);
+            ctx.fillRect(cx + Math.cos(p.angle) * d, cy + Math.sin(p.angle) * d, p.size * 2, p.size * 2);
+          });
           ctx.restore();
         }
       } else if (hero.id === 'black-widow') {
-        // Widow's Bite electric cyan/crimson arc bursts
+        // Widow's Bite electric arcs + particle sparks
         const zaps = [320, 520, 720, 1150];
         zaps.forEach((zt, idx) => {
-          if (elapsed >= zt && elapsed < zt + 450) {
-            const lt = (elapsed - zt) / 450;
-            drawLightning(
+          if (elapsed >= zt && elapsed < zt + 480) {
+            const lt = (elapsed - zt) / 480;
+            drawRealisticLightning(
               idx % 2 === 0 ? 0 : w,
-              cy + (idx - 1.5) * 90,
+              cy + (idx - 1.5) * 95,
               cx,
               cy,
-              85,
+              90,
               idx === 3 ? '#38bdf8' : '#ef4444',
-              idx === 3 ? 4 : 2.5
+              idx === 3 ? 4.2 : 2.6
             );
-            drawRing(cx, cy, lt * (idx === 3 ? maxR * 0.7 : 200), '#38bdf8', 4, 1 - lt);
+            drawAdditiveRing(cx, cy, lt * (idx === 3 ? maxR * 0.78 : 220), '#38bdf8', 5, 1 - lt);
           }
         });
       } else if (hero.id === 'ant-man') {
-        // Sub-atomic shrink grid collapsing then Giant-Man expansion rings
+        // Quantum tunnel shrink rings -> Giant-Man expansion shockwave + Pym particle scatter
         if (elapsed < 1280) {
-          const shrinkT = elapsed / 1280;
-          for (let r = 0; r < 6; r++) {
-            const rad = ((1 - shrinkT + r * 0.16) % 1) * maxR * 0.9;
-            drawRing(cx, cy, rad, r % 2 === 0 ? '#f43f5e' : '#38bdf8', 3, 0.7);
+          const st = elapsed / 1280;
+          for (let r = 0; r < 7; r++) {
+            const rad = ((1 - st + r * 0.14) % 1) * maxR * 0.95;
+            drawAdditiveRing(cx, cy, rad, r % 2 === 0 ? '#f43f5e' : '#38bdf8', 4, 0.75);
           }
         } else {
-          const growT = (elapsed - 1280) / (durationMs - 1280);
-          drawRing(cx, cy, growT * maxR * 1.25, '#f43f5e', 16 * (1 - growT), 1 - growT);
-          drawRing(cx, cy, Math.max(0, growT - 0.14) * maxR, '#fda4af', 8, 0.9 - growT);
+          const gt = (elapsed - 1280) / (durationMs - 1280);
+          drawAdditiveRing(cx, cy, gt * maxR * 1.25, '#f43f5e', 20 * (1 - gt), 1 - gt);
+          drawAdditiveRing(cx, cy, Math.max(0, gt - 0.12) * maxR, '#fda4af', 9, 0.9 - gt);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          particles.slice(0, 130).forEach((p) => {
+            const d = gt * p.speed * 50;
+            ctx.fillStyle = p.tone > 0.5 ? '#fda4af' : '#38bdf8';
+            ctx.globalAlpha = Math.max(0, 1 - gt);
+            ctx.beginPath();
+            ctx.arc(cx + Math.cos(p.angle) * d, cy + Math.sin(p.angle) * d, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
         }
       } else if (hero.id === 'captain-marvel') {
-        // Binary Photon Supernova rays & cosmic flare
+        // Binary Photon Supernova: warp-speed cosmic streaks + golden-blue starburst flare
         const charge = Math.min(1, elapsed / 1200);
         const blast = elapsed >= 1200 ? (elapsed - 1200) / (durationMs - 1200) : 0;
-        const rayCount = 24;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(elapsed * 0.0018);
-        for (let i = 0; i < rayCount; i++) {
-          const ang = (i / rayCount) * Math.PI * 2;
-          const len = (120 * charge + blast * maxR * 1.1);
-          ctx.strokeStyle = i % 2 === 0 ? '#eab308' : '#38bdf8';
-          ctx.lineWidth = i % 3 === 0 ? 5 : 2;
-          ctx.globalAlpha = elapsed >= 1200 ? Math.max(0, 1 - blast * 0.85) : charge * 0.7;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
-          ctx.stroke();
+
+        if (elapsed >= 1200 && blast < 0.25) {
+          ctx.fillStyle = `rgba(254, 249, 195, ${(0.25 - blast) * 2.5})`;
+          ctx.fillRect(0, 0, w, h);
         }
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        particles.forEach((p, idx) => {
+          const d1 = elapsed < 1200 ? charge * p.speed * 10 : blast * p.speed * 55;
+          const d2 = d1 + p.sparkLen * (elapsed < 1200 ? 1 : 2.5);
+          ctx.strokeStyle = idx % 2 === 0 ? '#eab308' : '#38bdf8';
+          ctx.lineWidth = idx % 4 === 0 ? 3.2 : 1.6;
+          ctx.globalAlpha = elapsed < 1200 ? charge * 0.7 : Math.max(0, 1 - blast * 0.9);
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(p.angle) * d1, cy + Math.sin(p.angle) * d1);
+          ctx.lineTo(cx + Math.cos(p.angle) * d2, cy + Math.sin(p.angle) * d2);
+          ctx.stroke();
+        });
         ctx.restore();
         if (elapsed >= 1200) {
-          drawRing(cx, cy, blast * maxR, '#fef08a', 12 * (1 - blast), 1 - blast);
+          drawAdditiveRing(cx, cy, blast * maxR, '#fef08a', 14 * (1 - blast), 1 - blast);
         }
       } else if (hero.id === 'star-lord') {
-        // Neon magenta/gold equalizer beams & Quad Blaster plasma bursts
+        // Dual Quad Blaster plasma bolts + neon ember sparks
         const shots = [1050, 1260, 1480];
         shots.forEach((st, idx) => {
-          if (elapsed >= st && elapsed < st + 500) {
-            const lt = (elapsed - st) / 500;
-            const originX = idx % 2 === 0 ? w * 0.15 : w * 0.85;
-            const originY = h * 0.82;
+          if (elapsed >= st && elapsed < st + 540) {
+            const lt = (elapsed - st) / 540;
+            const ox = idx % 2 === 0 ? w * 0.14 : w * 0.86;
+            const oy = h * 0.84;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
             ctx.strokeStyle = idx % 2 === 0 ? '#d946ef' : '#eab308';
-            ctx.lineWidth = 6 * (1 - lt);
+            ctx.lineWidth = 8 * (1 - lt);
             ctx.shadowColor = '#d946ef';
-            ctx.shadowBlur = 20;
+            ctx.shadowBlur = 28;
             ctx.beginPath();
-            ctx.moveTo(originX, originY);
+            ctx.moveTo(ox, oy);
             ctx.lineTo(
-              originX + (cx - originX) * Math.min(1, lt * 2.5),
-              originY + (cy - originY) * Math.min(1, lt * 2.5)
+              ox + (cx - ox) * Math.min(1, lt * 2.4),
+              oy + (cy - oy) * Math.min(1, lt * 2.4)
             );
             ctx.stroke();
-            ctx.shadowBlur = 0;
-            drawRing(cx, cy, lt * 260, '#f0abfc', 4, 1 - lt);
+            ctx.restore();
+            drawAdditiveRing(cx, cy, lt * 290, '#f0abfc', 5, 1 - lt);
           }
         });
       }
@@ -450,75 +594,118 @@ export function SignatureAnimation({ hero, onComplete }) {
           ? 'animate-glitch-skew'
           : '';
 
-  // Custom hero-specific SVG center visual
-  const renderCenterPiece = () => {
+  // Hero-specific movie-grade HUD / SVG overlays layered over their real photo
+  const renderMovieOverlay = () => {
     switch (hero.id) {
-      case 'black-panther':
-        return (
-          <motion.svg
-            viewBox="0 0 240 240"
-            className="w-60 h-60 sm:w-80 sm:h-80"
-            initial={{ scale: 0.7, opacity: 0 }}
-            animate={{ scale: [0.7, 1.05, 1.2], opacity: [0, 1, 0.9] }}
-            transition={{ duration: 1.4, ease: 'easeOut' }}
-          >
-            {/* Crossed Wakanda Arms Silhouette + Glowing Panther Mask */}
-            <path
-              d="M55 215 L105 140 L190 190 M185 215 L135 140 L50 190"
-              stroke="#c084fc"
-              strokeWidth="12"
-              strokeLinecap="round"
-              fill="none"
-              opacity="0.7"
-            />
-            <path
-              d="M84 68 L74 36 L102 54 L138 54 L166 36 L156 68 L170 105 L154 146 L120 162 L86 146 L70 105 Z"
-              fill="#0f0720"
-              stroke="#a855f7"
-              strokeWidth="3"
-            />
-            <path d="M88 96 L112 103 L107 112 L86 105 Z" fill="#f3e8ff" />
-            <path d="M152 96 L128 103 L133 112 L154 105 Z" fill="#f3e8ff" />
-          </motion.svg>
-        );
-
       case 'iron-man':
         return (
-          <motion.div
-            initial={{ scale: 1.4, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="relative flex items-center justify-center"
-          >
-            {/* Jarvis Targeting HUD Reticle */}
+          <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+            {/* Full-Screen Translucent Cyan J.A.R.V.I.S. Helmet HUD */}
+            <div
+              className="absolute inset-4 sm:inset-8 rounded-3xl border border-sky-400/35 pointer-events-none"
+              style={{ boxShadow: 'inset 0 0 80px rgba(56, 189, 248, 0.18)' }}
+            />
+
+            {/* Counter-Rotating Circular Telemetry Rings */}
             <motion.svg
-              viewBox="0 0 260 260"
-              className="w-72 h-72 sm:w-96 sm:h-96"
-              animate={{ rotate: [0, 90, 180] }}
-              transition={{ duration: 2.2, ease: 'easeInOut' }}
+              viewBox="0 0 400 400"
+              className="w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] opacity-85"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
             >
-              <circle cx="130" cy="130" r="108" fill="none" stroke="#38bdf8" strokeWidth="2" strokeDasharray="24 10 8 10" />
-              <circle cx="130" cy="130" r="76" fill="none" stroke="#ef4444" strokeWidth="2" strokeDasharray="12 8" />
-              <polygon points="130,86 168,112 152,162 108,162 92,112" fill="rgba(56,189,248,0.16)" stroke="#bae6fd" strokeWidth="3" />
-              <circle cx="130" cy="130" r="18" fill="#ffffff" />
+              <circle cx="200" cy="200" r="185" fill="none" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="30 12 6 12" />
+              <circle cx="200" cy="200" r="150" fill="none" stroke="#7dd3fc" strokeWidth="1" strokeDasharray="4 8" />
             </motion.svg>
-            <div className="absolute -bottom-6 font-mono-hud text-[11px] tracking-[0.3em] text-sky-300">
-              F.R.I.D.A.Y. // TARGET LOCKED
+            <motion.svg
+              viewBox="0 0 400 400"
+              className="absolute w-[250px] h-[250px] sm:w-[360px] sm:h-[360px] opacity-90"
+              animate={{ rotate: -360 }}
+              transition={{ duration: 7, repeat: Infinity, ease: 'linear' }}
+            >
+              <circle cx="200" cy="200" r="165" fill="none" stroke="#ef4444" strokeWidth="2" strokeDasharray="45 25 10 25" />
+              <circle cx="200" cy="200" r="120" fill="none" stroke="#38bdf8" strokeWidth="2.2" strokeDasharray="18 10" />
+            </motion.svg>
+
+            {/* Snapping Target Reticle */}
+            <motion.div
+              initial={{ x: -120, y: -90, scale: 1.8, opacity: 0 }}
+              animate={{ x: 0, y: 0, scale: [1.8, 1.1, 1], opacity: 1 }}
+              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute w-28 h-28 flex items-center justify-center"
+            >
+              <div className="w-24 h-24 rounded-full border-2 border-sky-300/90 shadow-[0_0_25px_#38bdf8]" />
+              <div className="absolute w-32 h-[1px] bg-sky-400/70" />
+              <div className="absolute h-32 w-[1px] bg-sky-400/70" />
+              <div className="absolute w-4 h-4 rounded-full bg-white shadow-[0_0_20px_#38bdf8]" />
+            </motion.div>
+
+            {/* Left Scrolling Diagnostics */}
+            <div className="hidden sm:flex flex-col gap-1.5 absolute left-10 top-1/2 -translate-y-1/2 font-mono-hud text-[11px] text-sky-300/90 tracking-widest bg-slate-950/55 border border-sky-400/30 rounded-xl p-3.5 backdrop-blur-sm">
+              <div className="text-rose-400 font-bold mb-1">J.A.R.V.I.S. // HUD LINK</div>
+              {JARVIS_TELEMETRY.map((line, idx) => (
+                <motion.div
+                  key={line}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: [0.3, 1, 0.75], x: 0 }}
+                  transition={{ delay: idx * 0.08, duration: 0.4 }}
+                >
+                  &gt; {line}
+                </motion.div>
+              ))}
             </div>
-          </motion.div>
+
+            {/* Right Audio Waveform Equalizer Bars */}
+            <div className="hidden sm:flex flex-col items-end gap-2 absolute right-10 top-1/2 -translate-y-1/2 bg-slate-950/55 border border-sky-400/30 rounded-xl p-3.5 backdrop-blur-sm">
+              <span className="font-mono-hud text-[10px] tracking-[0.22em] text-sky-300">
+                VOICE &amp; REPULSOR TELEMETRY
+              </span>
+              <div className="flex items-end gap-1 h-14">
+                {Array.from({ length: 16 }).map((_, i) => (
+                  <motion.div
+                    key={i}
+                    animate={{
+                      height: ['20%', `${35 + ((i * 23) % 65)}%`, '25%'],
+                    }}
+                    transition={{
+                      duration: 0.35 + (i % 4) * 0.1,
+                      repeat: Infinity,
+                      repeatType: 'reverse',
+                    }}
+                    className="w-1.5 rounded-full bg-gradient-to-t from-sky-500 to-cyan-200"
+                  />
+                ))}
+              </div>
+              <span className="font-mono-hud text-[11px] text-rose-400 font-semibold">
+                {climaxActive ? 'STATUS: REPULSOR DISCHARGED' : 'LOCKING TARGET...'}
+              </span>
+            </div>
+          </div>
+        );
+
+      case 'black-panther':
+        return (
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage:
+                'radial-gradient(rgba(168, 85, 247, 0.16) 1px, transparent 1px), radial-gradient(rgba(192, 132, 252, 0.12) 1px, transparent 1px)',
+              backgroundSize: '24px 24px',
+              backgroundPosition: '0 0, 12px 12px',
+            }}
+          />
         );
 
       case 'captain-america':
         return (
           <motion.svg
             viewBox="0 0 200 200"
-            className="w-40 h-40 sm:w-52 sm:h-52 drop-shadow-[0_0_35px_rgba(37,99,235,0.85)]"
-            initial={{ x: '-55vw', y: '-35vh', scale: 0.4, rotate: 0 }}
+            className="w-40 h-40 sm:w-52 sm:h-52 drop-shadow-[0_0_40px_rgba(37,99,235,0.95)]"
+            initial={{ x: '-55vw', y: '-35vh', scale: 0.45, rotate: 0 }}
             animate={{
               x: ['-55vw', '-30vw', '32vw', '0vw'],
               y: ['-35vh', '-22vh', '18vh', '0vh'],
-              scale: [0.45, 0.85, 0.95, 1.35],
-              rotate: [0, 360, 720, 1080],
+              scale: [0.45, 0.85, 1.0, 1.35],
+              rotate: [0, 480, 960, 1440],
             }}
             transition={{ duration: 1.35, times: [0, 0.35, 0.65, 1], ease: 'easeInOut' }}
           >
@@ -536,7 +723,6 @@ export function SignatureAnimation({ hero, onComplete }) {
       case 'spider-man':
         return (
           <svg viewBox="0 0 1000 600" className="w-full h-full absolute inset-0 pointer-events-none">
-            {/* Animated Web Strands firing from corners */}
             {[
               'M 0,0 Q 250,150 500,300',
               'M 1000,0 Q 750,150 500,300',
@@ -550,69 +736,40 @@ export function SignatureAnimation({ hero, onComplete }) {
                 key={i}
                 d={d}
                 fill="none"
-                stroke="#f8fafc"
-                strokeWidth="3.5"
+                stroke="#ffffff"
+                strokeWidth="3"
                 strokeLinecap="round"
                 initial={{ pathLength: 0, opacity: 0.95 }}
-                animate={{ pathLength: 1, opacity: [0.95, 1, 0.4] }}
-                transition={{ duration: 0.45, delay: i * 0.11, ease: 'easeOut' }}
+                animate={{ pathLength: 1, opacity: [0.95, 1, 0.35] }}
+                transition={{ duration: 0.42, delay: i * 0.1, ease: 'easeOut' }}
               />
             ))}
-            {/* Spider Crest Center */}
-            <motion.circle
-              cx="500"
-              cy="300"
-              r="58"
-              fill="rgba(220,38,38,0.28)"
-              stroke="#ef4444"
-              strokeWidth="3"
-              initial={{ scale: 0 }}
-              animate={{ scale: [0, 1.3, 1] }}
-              transition={{ delay: 0.9, duration: 0.45 }}
-            />
           </svg>
-        );
-
-      case 'doctor-strange':
-        return (
-          <motion.svg
-            viewBox="0 0 260 260"
-            className="w-72 h-72 sm:w-96 sm:h-96"
-            initial={{ scale: 0.2, rotate: 0, opacity: 0 }}
-            animate={{ scale: [0.2, 1, 2.2], rotate: 360, opacity: [0, 1, 0.25] }}
-            transition={{ duration: 2.3, ease: 'easeInOut' }}
-          >
-            <circle cx="130" cy="130" r="105" fill="none" stroke="#f59e0b" strokeWidth="4" strokeDasharray="14 6" />
-            <rect x="56" y="56" width="148" height="148" fill="none" stroke="#fbbf24" strokeWidth="2.5" />
-            <rect x="56" y="56" width="148" height="148" fill="none" stroke="#fde68a" strokeWidth="2.5" transform="rotate(45 130 130)" />
-            <circle cx="130" cy="130" r="46" fill="none" stroke="#fef3c7" strokeWidth="2" />
-          </motion.svg>
         );
 
       case 'star-lord':
         return (
           <motion.div
-            initial={{ scale: 0.7, opacity: 0 }}
-            animate={{ scale: [0.7, 1.05, 1], opacity: 1 }}
-            transition={{ duration: 0.6 }}
-            className="relative flex flex-col items-center"
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 0.92 }}
+            transition={{ duration: 0.45 }}
+            className="absolute bottom-24 sm:bottom-28 flex flex-col items-center"
           >
-            {/* Walkman Cassette Retro Neon Visual */}
-            <div className="w-64 sm:w-72 h-40 rounded-2xl border-2 border-fuchsia-400 bg-slate-950/90 p-4 shadow-[0_0_50px_rgba(217,70,239,0.55)]">
+            <div className="w-64 sm:w-72 h-32 rounded-2xl border-2 border-fuchsia-400/80 bg-slate-950/80 p-3.5 backdrop-blur-md shadow-[0_0_50px_rgba(217,70,239,0.55)]">
               <div className="text-[10px] font-mono-hud tracking-[0.25em] text-amber-300 mb-2">
                 AWESOME MIX VOL. 2 // PLAY
               </div>
-              <div className="h-20 rounded-xl bg-slate-900 border border-fuchsia-500/40 flex items-center justify-around px-6">
+              <div className="h-16 rounded-xl bg-slate-900/90 border border-fuchsia-500/40 flex items-center justify-around px-6">
                 <motion.div
                   animate={{ rotate: 360 }}
-                  transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
-                  className="w-11 h-11 rounded-full border-4 border-dashed border-fuchsia-400"
+                  transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
+                  className="w-9 h-9 rounded-full border-4 border-dashed border-fuchsia-400"
                 />
-                <div className="w-16 h-6 rounded bg-amber-400/20 border border-amber-300/40" />
+                <div className="w-14 h-5 rounded bg-amber-400/20 border border-amber-300/40" />
                 <motion.div
                   animate={{ rotate: 360 }}
-                  transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
-                  className="w-11 h-11 rounded-full border-4 border-dashed border-amber-400"
+                  transition={{ duration: 1.1, repeat: Infinity, ease: 'linear' }}
+                  className="w-9 h-9 rounded-full border-4 border-dashed border-amber-400"
                 />
               </div>
             </div>
@@ -629,7 +786,7 @@ export function SignatureAnimation({ hero, onComplete }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.28 }}
+      transition={{ duration: 0.25 }}
       className={`fixed inset-0 z-50 flex items-center justify-center bg-[#03050a] overflow-hidden select-none ${shakeClass}`}
     >
       {/* Optional Drop-In Custom Video Clip Support */}
@@ -644,28 +801,61 @@ export function SignatureAnimation({ hero, onComplete }) {
         />
       )}
 
-      {/* Ambient Theme Tint */}
+      {/* Real Hero Portrait Dramatic Atmospheric Backdrop */}
+      <motion.div
+        initial={{ scale: 1.04, opacity: 0.15, filter: 'brightness(0.45) contrast(1.15)' }}
+        animate={{
+          scale: climaxActive ? 1.18 : 1.1,
+          opacity: climaxActive ? 0.58 : 0.35,
+          filter: climaxActive
+            ? 'brightness(0.72) contrast(1.25) saturate(1.25)'
+            : 'brightness(0.42) contrast(1.15)',
+        }}
+        transition={{ duration: 2.2, ease: 'easeOut' }}
+        className="absolute inset-0 flex items-center justify-center pointer-events-none"
+      >
+        <HeroPortrait
+          hero={hero}
+          className="w-full h-full max-w-2xl mx-auto object-cover object-top"
+        />
+      </motion.div>
+
+      {/* Chromatic Aberration Split Flash on Climax */}
+      {climaxActive && (
+        <motion.div
+          initial={{ opacity: 0.55, x: -10 }}
+          animate={{ opacity: 0, x: 0 }}
+          transition={{ duration: 0.45 }}
+          className="absolute inset-0 pointer-events-none mix-blend-screen"
+          style={{
+            background: `radial-gradient(circle at center, ${hero.theme.primary}44 0%, transparent 65%)`,
+          }}
+        />
+      )}
+
+      {/* Deep Cinematic Vignette & Theme Rim */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: `radial-gradient(circle at center, ${hero.theme.primary}33 0%, rgba(3,5,10,0.94) 68%)`,
+          background: `radial-gradient(circle at center, ${hero.theme.primary}22 0%, rgba(3,5,10,0.88) 70%, #020308 100%)`,
+          boxShadow: `inset 0 0 110px ${hero.theme.primary}44`,
         }}
       />
 
       {/* 60FPS HTML5 Canvas FX Layer */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full z-10 pointer-events-none" />
 
-      {/* Hero-Specific SVG/Motion Layer */}
+      {/* Hero-Specific Movie HUD / SVG Overlay */}
       <div className="relative z-20 flex items-center justify-center w-full h-full pointer-events-none">
-        {renderCenterPiece()}
+        {renderMovieOverlay()}
       </div>
 
       {/* Climax Title Callout */}
       {showTitle && (
         <motion.div
-          initial={{ scale: 0.55, opacity: 0, y: 20 }}
+          initial={{ scale: 0.55, opacity: 0, y: 24 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+          transition={{ type: 'spring', stiffness: 280, damping: 18 }}
           className="absolute z-30 text-center px-6 pointer-events-none"
         >
           <p
@@ -677,7 +867,7 @@ export function SignatureAnimation({ hero, onComplete }) {
           <h2
             className="font-display text-3xl sm:text-5xl md:text-6xl font-black tracking-wider text-white uppercase"
             style={{
-              textShadow: `0 0 35px ${hero.theme.primary}, 0 0 70px ${hero.theme.primary}`,
+              textShadow: `0 0 38px ${hero.theme.primary}, 0 0 80px ${hero.theme.primary}`,
             }}
           >
             {hero.signatureTitle}
