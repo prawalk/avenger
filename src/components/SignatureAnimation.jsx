@@ -61,6 +61,7 @@ export function SignatureAnimation({ hero, onComplete }) {
       setShakeMode(shakeType);
       setShowTitle(true);
       setClimaxActive(true);
+      soundEngine.playSignatureDialogue(hero);
     }, impactDelay);
 
     const tCalm = setTimeout(() => {

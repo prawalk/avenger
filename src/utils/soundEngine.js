@@ -37,6 +37,9 @@ class SoundEngine {
     if (this.activeAudioEl) {
       this.activeAudioEl.muted = muted;
     }
+    if (this.activeQuoteAudio) {
+      this.activeQuoteAudio.muted = muted;
+    }
     this.notify();
   }
 
@@ -484,40 +487,61 @@ class SoundEngine {
     };
   }
 
-  async playQuote(hero, onEnd) {
+  playQuote(hero, onEnd) {
     this.stopQuoteSpeech();
     if (this.isMuted) {
       if (onEnd) onEnd();
       return;
     }
 
-    // 1. Attempt local MP3 playback first (validating it is real audio, not HTML fallback)
-    if (hero.customAudioUrl) {
-      try {
-        const head = await fetch(hero.customAudioUrl, { method: 'HEAD' });
-        const ct = head.headers.get('content-type') || '';
-        if (head.ok && ct.startsWith('audio/')) {
-          const audio = new Audio(hero.customAudioUrl);
-          audio.volume = 0.95;
-          this.activeQuoteAudio = audio;
-          audio.onended = () => {
-            this.activeQuoteAudio = null;
-            onEnd?.();
-          };
-          audio.onerror = () => {
-            this.activeQuoteAudio = null;
-            this.speakRadioComm(hero, onEnd);
-          };
-          await audio.play();
-          return;
-        }
-      } catch {
-        // fall through to Avengers Radio-Comm SpeechSynthesis
-      }
-    }
+    const mp3Path = hero.customAudioUrl || `/audio/${hero.id}.mp3`;
+    let fellBack = false;
+    const fallback = () => {
+      if (fellBack) return;
+      fellBack = true;
+      this.activeQuoteAudio = null;
+      this.speakRadioComm(hero, onEnd);
+    };
 
-    // 2. Cinematic Avengers Radio-Comm Web Audio + SpeechSynthesis fallback
-    this.speakRadioComm(hero, onEnd);
+    try {
+      const audio = new Audio(mp3Path);
+      audio.volume = 0.95;
+      audio.muted = this.isMuted;
+      this.activeQuoteAudio = audio;
+      audio.onended = () => {
+        this.activeQuoteAudio = null;
+        onEnd?.();
+      };
+      audio.onerror = fallback;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(fallback);
+      }
+      return;
+    } catch {
+      fallback();
+    }
+  }
+
+  /**
+   * Plays the hero's real MP3 dialogue clip during the climax of SignatureAnimation
+   * (no SpeechSynthesis fallback during VFX).
+   */
+  playSignatureDialogue(hero) {
+    if (this.isMuted) return;
+    const mp3Path = hero.customAudioUrl || `/audio/${hero.id}.mp3`;
+    try {
+      const audio = new Audio(mp3Path);
+      audio.volume = 0.85;
+      audio.muted = this.isMuted;
+      this.activeAudioEl = audio;
+      audio.onended = () => {
+        if (this.activeAudioEl === audio) this.activeAudioEl = null;
+      };
+      audio.play().catch(() => {});
+    } catch {
+      // ignore if missing
+    }
   }
 
   speakRadioComm(hero, onEnd) {
