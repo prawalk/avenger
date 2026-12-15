@@ -10,12 +10,16 @@ import { HeroCard } from './components/HeroCard';
 import { SignatureAnimation } from './components/SignatureAnimation';
 import { HeroDossier } from './components/HeroDossier';
 import { CompareHeroesModal } from './components/CompareHeroesModal';
+import { AssembleSquadModal } from './components/AssembleSquadModal';
+import { VoiceQuizModal } from './components/VoiceQuizModal';
 
 export function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
   const [isAmbientOn, setIsAmbientOn] = useState(false);
   const [showCompare, setShowCompare] = useState(false);
+  const [showSquad, setShowSquad] = useState(false);
+  const [showQuiz, setShowQuiz] = useState(false);
 
   // Roster filters
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -126,6 +130,16 @@ export function App() {
         )}
       </AnimatePresence>
 
+      {/* Assemble Squad 5-Hero Team Builder & Boss Battle Modal */}
+      <AnimatePresence>
+        {showSquad && <AssembleSquadModal onClose={() => setShowSquad(false)} />}
+      </AnimatePresence>
+
+      {/* Voice Quiz Real-Dialogue Mini-Game Modal */}
+      <AnimatePresence>
+        {showQuiz && <VoiceQuizModal onClose={() => setShowQuiz(false)} />}
+      </AnimatePresence>
+
       {/* Persistent Stark HUD Navbar */}
       <Navbar
         isMuted={isMuted}
@@ -133,6 +147,8 @@ export function App() {
         isAmbientOn={isAmbientOn}
         onToggleAmbient={handleToggleAmbient}
         onOpenCompare={() => setShowCompare(true)}
+        onOpenSquad={() => setShowSquad(true)}
+        onOpenQuiz={() => setShowQuiz(true)}
         onReplayIntro={() => setShowIntro(true)}
         onGoHome={() => {
           soundEngine.stopAllEffects();
@@ -156,6 +172,7 @@ export function App() {
               }}
               onPrev={() => handleNavigateAdjacent(-1)}
               onNext={() => handleNavigateAdjacent(1)}
+              onSelectHero={(target) => handleSelectHero(target, true)}
               onReplaySignature={() =>
                 handleSelectHero(activeState.hero, true)
               }

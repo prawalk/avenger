@@ -1,5 +1,14 @@
 import React from 'react';
-import { Volume2, VolumeX, RotateCcw, ShieldCheck, Music, Swords } from 'lucide-react';
+import {
+  Volume2,
+  VolumeX,
+  RotateCcw,
+  ShieldCheck,
+  Music,
+  Swords,
+  Users,
+  Mic,
+} from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
 
 export function Navbar({
@@ -8,6 +17,8 @@ export function Navbar({
   isAmbientOn,
   onToggleAmbient,
   onOpenCompare,
+  onOpenSquad,
+  onOpenQuiz,
   onReplayIntro,
   onGoHome,
   activeHero,
@@ -17,7 +28,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-[#04060c]/80 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
         {/* Left: Brand Identity */}
         <button
           type="button"
@@ -25,10 +36,10 @@ export function Navbar({
             soundEngine.playClick();
             onGoHome();
           }}
-          className="flex items-center gap-3 text-left group cursor-pointer shrink-0"
+          className="flex items-center gap-2.5 text-left group cursor-pointer shrink-0"
         >
           <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center border transition-all duration-300 group-hover:scale-105"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center border transition-all duration-300 group-hover:scale-105"
             style={{
               borderColor: `${accent}66`,
               backgroundColor: `${accent}1a`,
@@ -36,7 +47,7 @@ export function Navbar({
             }}
           >
             <span
-              className="font-display font-black text-lg"
+              className="font-display font-black text-base sm:text-lg"
               style={{ color: accent }}
             >
               A
@@ -44,47 +55,73 @@ export function Navbar({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-display text-sm sm:text-base font-extrabold tracking-wider text-white">
+              <span className="font-display text-xs sm:text-base font-extrabold tracking-wider text-white">
                 MCU ARCHIVES
               </span>
-              <span className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono-hud tracking-widest bg-sky-500/10 text-sky-300 border border-sky-400/30">
+              <span className="hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono-hud tracking-widest bg-sky-500/10 text-sky-300 border border-sky-400/30">
                 <ShieldCheck className="w-3 h-3" />
                 LEVEL 10
               </span>
             </div>
-            <p className="font-mono-hud text-[10px] sm:text-[11px] tracking-[0.22em] text-slate-400 uppercase">
+            <p className="font-mono-hud text-[9px] sm:text-[11px] tracking-[0.2em] text-slate-400 uppercase">
               AVENGERS INITIATIVE // {heroCount} FILES
             </p>
           </div>
         </button>
 
-        {/* Right: Controls */}
-        <div className="flex items-center gap-2">
+        {/* Right: Modes & Controls */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              onOpenSquad();
+            }}
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-[11px] sm:text-xs font-mono-hud tracking-wider text-amber-200 hover:text-white transition-all cursor-pointer"
+          >
+            <Users className="w-3.5 h-3.5 text-amber-300" />
+            <span className="hidden md:inline">ASSEMBLE SQUAD</span>
+            <span className="md:hidden">SQUAD</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              onOpenQuiz();
+            }}
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/45 text-[11px] sm:text-xs font-mono-hud tracking-wider text-fuchsia-200 hover:text-white transition-all cursor-pointer"
+          >
+            <Mic className="w-3.5 h-3.5 text-fuchsia-300" />
+            <span className="hidden md:inline">VOICE QUIZ</span>
+            <span className="md:hidden">QUIZ</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
               soundEngine.playClick();
               onOpenCompare();
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-xs font-mono-hud tracking-wider text-indigo-200 hover:text-white transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-[11px] sm:text-xs font-mono-hud tracking-wider text-indigo-200 hover:text-white transition-all cursor-pointer"
           >
             <Swords className="w-3.5 h-3.5 text-indigo-300" />
-            <span className="hidden sm:inline">COMPARE HEROES</span>
-            <span className="sm:hidden">VS</span>
+            <span className="hidden lg:inline">COMPARE HEROES</span>
+            <span className="lg:hidden">VS</span>
           </button>
 
           <button
             type="button"
             onClick={onToggleAmbient}
             title="Toggle Avengers Ambient Soundtrack (auto-ducks during quotes & FX)"
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono-hud tracking-wider transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-mono-hud tracking-wider transition-all cursor-pointer ${
               isAmbientOn
                 ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/25'
                 : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10'
             }`}
           >
             <Music className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">
+            <span className="hidden xl:inline">
               {isAmbientOn ? 'AMBIENT ON' : 'AMBIENT SOUNDTRACK'}
             </span>
           </button>
@@ -96,17 +133,17 @@ export function Navbar({
               onReplayIntro();
             }}
             title="Replay Stark HUD Intro"
-            className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono-hud tracking-wider text-slate-300 hover:text-white transition-all cursor-pointer"
+            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-mono-hud tracking-wider text-slate-300 hover:text-white transition-all cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>HUD INTRO</span>
+            <span>INTRO</span>
           </button>
 
           <button
             type="button"
             onClick={onToggleMute}
             aria-label={isMuted ? 'Unmute Sound Effects' : 'Mute Sound Effects'}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-mono-hud tracking-wider transition-all cursor-pointer ${
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-mono-hud tracking-wider transition-all cursor-pointer ${
               isMuted
                 ? 'bg-rose-500/10 border-rose-500/40 text-rose-300 hover:bg-rose-500/20'
                 : 'bg-sky-500/10 border-sky-400/40 text-sky-200 hover:bg-sky-500/20'
@@ -115,12 +152,12 @@ export function Navbar({
             {isMuted ? (
               <>
                 <VolumeX className="w-4 h-4" />
-                <span className="hidden sm:inline">AUDIO OFF</span>
+                <span className="hidden sm:inline">OFF</span>
               </>
             ) : (
               <>
                 <Volume2 className="w-4 h-4" />
-                <span className="hidden sm:inline">AUDIO ON</span>
+                <span className="hidden sm:inline">ON</span>
                 <span className="flex items-end gap-0.5 h-3 ml-0.5">
                   <span className="w-0.5 bg-sky-400 rounded-full animate-pulse h-2" />
                   <span className="w-0.5 bg-sky-300 rounded-full animate-pulse h-3" />

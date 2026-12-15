@@ -616,6 +616,26 @@ class SoundEngine {
         return this.fxCaptainMarvel();
       case 'star-lord':
         return this.fxStarLord();
+      case 'hawkeye':
+        return this.fxHawkeye();
+      case 'shang-chi':
+        return this.fxShangChi();
+      case 'loki':
+        return this.fxLoki();
+      case 'vision':
+        return this.fxVision();
+      case 'winter-soldier':
+        return this.fxWinterSoldier();
+      case 'sam-wilson':
+        return this.fxSamWilson();
+      case 'daredevil':
+        return this.fxDaredevil();
+      case 'moon-knight':
+        return this.fxMoonKnight();
+      case 'wolverine':
+        return this.fxWolverine();
+      case 'deadpool':
+        return this.fxDeadpool();
       default:
         return this.fxIronMan();
     }
@@ -1397,6 +1417,380 @@ class SoundEngine {
         gain: 0.22,
         attack: 0.003,
         reverb: 0.35,
+      });
+    });
+  }
+
+  // 13. Hawkeye: Bowstring twang + 3 high-speed arrow whooshes + bullseye impact
+  fxHawkeye() {
+    [0.18, 0.52, 0.92].forEach((t, idx) => {
+      this.playTone({
+        type: 'triangle',
+        freq: 360 + idx * 45,
+        endFreq: 180,
+        startTime: t,
+        duration: 0.14,
+        gain: 0.2,
+        attack: 0.002,
+        reverb: 0.25,
+      });
+      this.playNoise({
+        startTime: t + 0.02,
+        duration: 0.16,
+        gain: 0.22,
+        filterType: 'bandpass',
+        freq: 3200,
+        endFreq: 1100,
+        q: 2.5,
+        reverb: 0.3,
+      });
+      this.playTone({
+        type: 'sine',
+        freq: 160,
+        endFreq: 55,
+        startTime: t + 0.14,
+        duration: 0.12,
+        gain: 0.28,
+        attack: 0.002,
+        reverb: 0.25,
+      });
+    });
+  }
+
+  // 14. Shang-Chi: Resonant bronze rings + kinetic Ta Lo gong slam
+  fxShangChi() {
+    [520, 780, 1040, 1360, 1720].forEach((f, i) => {
+      this.playTone({
+        type: 'sine',
+        freq: f,
+        endFreq: f * 1.02,
+        startTime: i * 0.11,
+        duration: 0.85,
+        gain: 0.11,
+        attack: 0.01,
+        reverb: 0.6,
+      });
+    });
+    this.playTone({
+      type: 'sine',
+      freq: 170,
+      endFreq: 34,
+      startTime: 1.18,
+      duration: 1.15,
+      gain: 0.52,
+      attack: 0.005,
+      reverb: 0.7,
+    });
+    this.playNoise({
+      startTime: 1.18,
+      duration: 0.75,
+      gain: 0.28,
+      filterType: 'bandpass',
+      freq: 1200,
+      endFreq: 260,
+      q: 1.2,
+      reverb: 0.6,
+    });
+  }
+
+  // 15. Loki: Emerald glass illusion shatter + TVA temporal chord
+  fxLoki() {
+    [0.2, 0.36, 0.54, 1.12].forEach((t, i) => {
+      this.playNoise({
+        startTime: t,
+        duration: 0.16,
+        gain: 0.2,
+        filterType: 'highpass',
+        freq: 3400 + i * 400,
+        reverb: 0.55,
+      });
+      this.playTone({
+        type: 'sine',
+        freq: 1840 - i * 180,
+        endFreq: 980,
+        startTime: t,
+        duration: 0.24,
+        gain: 0.12,
+        reverb: 0.6,
+      });
+    });
+    [293.66, 440, 587.33, 880].forEach((f) => {
+      this.playTone({
+        type: 'triangle',
+        freq: f,
+        startTime: 1.15,
+        duration: 1.0,
+        gain: 0.09,
+        attack: 0.05,
+        reverb: 0.65,
+      });
+    });
+  }
+
+  // 16. Vision: Phase hum + Mind Stone solar laser beam
+  fxVision() {
+    this.playTone({
+      type: 'sine',
+      freq: 220,
+      endFreq: 880,
+      startTime: 0.1,
+      duration: 0.9,
+      gain: 0.15,
+      attack: 0.1,
+      reverb: 0.5,
+    });
+    this.playTone({
+      type: 'sawtooth',
+      freq: 1680,
+      endFreq: 420,
+      startTime: 1.12,
+      duration: 0.95,
+      gain: 0.25,
+      attack: 0.01,
+      filterFreq: 3400,
+      reverb: 0.55,
+    });
+    this.playNoise({
+      startTime: 1.12,
+      duration: 0.85,
+      gain: 0.22,
+      filterType: 'bandpass',
+      freq: 2400,
+      endFreq: 600,
+      q: 1.8,
+      reverb: 0.5,
+    });
+  }
+
+  // 17. Winter Soldier: Cybernetic arm servo lock + marksman rifle crack
+  fxWinterSoldier() {
+    [0.15, 0.42].forEach((t) => {
+      this.playNoise({
+        startTime: t,
+        duration: 0.12,
+        gain: 0.18,
+        filterType: 'bandpass',
+        freq: 950,
+        endFreq: 1900,
+        q: 4,
+        reverb: 0.2,
+      });
+      this.playTone({
+        type: 'triangle',
+        freq: 520,
+        endFreq: 190,
+        startTime: t + 0.06,
+        duration: 0.14,
+        gain: 0.2,
+        reverb: 0.3,
+      });
+    });
+    this.playTone({
+      type: 'sine',
+      freq: 200,
+      endFreq: 36,
+      startTime: 1.15,
+      duration: 0.55,
+      gain: 0.48,
+      attack: 0.002,
+      reverb: 0.45,
+    });
+    this.playNoise({
+      startTime: 1.15,
+      duration: 0.35,
+      gain: 0.38,
+      filterType: 'highpass',
+      freq: 1400,
+      reverb: 0.45,
+    });
+  }
+
+  // 18. Captain America (Sam Wilson): Supersonic wing flyby + Redwing chirp
+  fxSamWilson() {
+    this.playNoise({
+      startTime: 0.1,
+      duration: 0.9,
+      gain: 0.28,
+      attack: 0.18,
+      filterType: 'bandpass',
+      freq: 380,
+      endFreq: 2800,
+      q: 1.4,
+      reverb: 0.5,
+    });
+    [0.7, 0.85].forEach((t) => {
+      this.playTone({
+        type: 'sine',
+        freq: 1560,
+        endFreq: 2080,
+        startTime: t,
+        duration: 0.08,
+        gain: 0.12,
+        reverb: 0.2,
+      });
+    });
+    this.playTone({
+      type: 'triangle',
+      freq: 760,
+      endFreq: 740,
+      startTime: 1.18,
+      duration: 0.65,
+      gain: 0.22,
+      attack: 0.001,
+      reverb: 0.5,
+    });
+  }
+
+  // 19. Daredevil: Heartbeat sub-pulse + echoing red sonar pings
+  fxDaredevil() {
+    [0.1, 0.32, 0.72, 0.94].forEach((t, i) => {
+      this.playTone({
+        type: 'sine',
+        freq: i % 2 === 0 ? 95 : 75,
+        endFreq: 32,
+        startTime: t,
+        duration: 0.16,
+        gain: 0.36,
+        attack: 0.004,
+        reverb: 0.35,
+      });
+    });
+    [0.45, 0.95, 1.35].forEach((t, i) => {
+      this.playTone({
+        type: 'sine',
+        freq: 1320 - i * 110,
+        startTime: t,
+        duration: 0.48,
+        gain: 0.14,
+        attack: 0.005,
+        reverb: 0.72,
+      });
+    });
+  }
+
+  // 20. Moon Knight: Lunar wind + crescent blade slashes + Khonshu thunder
+  fxMoonKnight() {
+    this.playNoise({
+      startTime: 0.05,
+      duration: 0.9,
+      gain: 0.16,
+      attack: 0.2,
+      filterType: 'bandpass',
+      freq: 650,
+      endFreq: 1450,
+      q: 2.2,
+      reverb: 0.6,
+    });
+    [0.65, 0.92, 1.18].forEach((t) => {
+      this.playNoise({
+        startTime: t,
+        duration: 0.16,
+        gain: 0.25,
+        filterType: 'highpass',
+        freq: 3600,
+        reverb: 0.45,
+      });
+      this.playTone({
+        type: 'triangle',
+        freq: 2100,
+        endFreq: 750,
+        startTime: t,
+        duration: 0.16,
+        gain: 0.15,
+        reverb: 0.5,
+      });
+    });
+    this.playTone({
+      type: 'sine',
+      freq: 140,
+      endFreq: 28,
+      startTime: 1.2,
+      duration: 1.0,
+      gain: 0.48,
+      attack: 0.005,
+      reverb: 0.65,
+    });
+  }
+
+  // 21. Wolverine: Iconic triple metallic SNIKT! + Adamantium slash sparks
+  fxWolverine() {
+    const snikt = (t, pitch) => {
+      this.playNoise({
+        startTime: t,
+        duration: 0.14,
+        gain: 0.28,
+        filterType: 'bandpass',
+        freq: 4200 * pitch,
+        endFreq: 2100,
+        q: 3.5,
+        reverb: 0.4,
+      });
+      [2200, 3150, 4400].forEach((f, idx) => {
+        this.playTone({
+          type: 'triangle',
+          freq: f * pitch,
+          endFreq: f * pitch * 0.96,
+          startTime: t,
+          duration: 0.34 - idx * 0.06,
+          gain: 0.13 / (idx + 1),
+          attack: 0.001,
+          reverb: 0.45,
+        });
+      });
+    };
+    snikt(0.25, 1.0);
+    snikt(0.45, 1.08);
+    snikt(1.12, 0.94);
+    this.playTone({
+      type: 'sine',
+      freq: 160,
+      endFreq: 38,
+      startTime: 1.15,
+      duration: 0.5,
+      gain: 0.4,
+      attack: 0.003,
+      reverb: 0.4,
+    });
+  }
+
+  // 22. Deadpool: Playful glitch chirp + katana slice + Desert Eagle blasts
+  fxDeadpool() {
+    this.playTone({
+      type: 'square',
+      freq: 420,
+      endFreq: 980,
+      startTime: 0.1,
+      duration: 0.15,
+      gain: 0.12,
+      reverb: 0.25,
+    });
+    this.playNoise({
+      startTime: 0.48,
+      duration: 0.14,
+      gain: 0.25,
+      filterType: 'highpass',
+      freq: 3800,
+      reverb: 0.35,
+    });
+    [0.95, 1.22].forEach((t) => {
+      this.playTone({
+        type: 'sine',
+        freq: 210,
+        endFreq: 34,
+        startTime: t,
+        duration: 0.32,
+        gain: 0.48,
+        attack: 0.002,
+        reverb: 0.45,
+      });
+      this.playNoise({
+        startTime: t,
+        duration: 0.28,
+        gain: 0.42,
+        filterType: 'lowpass',
+        freq: 3400,
+        endFreq: 220,
+        reverb: 0.45,
       });
     });
   }

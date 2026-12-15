@@ -122,6 +122,96 @@ HEROES = [
             "Peter Quill I'm Star-Lord man Guardians clip",
         ],
     },
+    {
+        "id": "hawkeye",
+        "image_query": "Hawkeye Clint Barton bow arrow Avengers MCU movie scene",
+        "keywords": ["hawkeye", "clint", "barton", "avengers", "ronin"],
+        "yt_queries": [
+            "Hawkeye none of this makes sense Age of Ultron clip",
+            "Hawkeye Clint Barton Avengers movie quote clip",
+        ],
+    },
+    {
+        "id": "shang-chi",
+        "image_query": "Shang-Chi Ten Rings glowing gold dragon armor MCU movie scene",
+        "keywords": ["shang-chi", "shang chi", "ten rings", "marvel", "ta lo"],
+        "yt_queries": [
+            "Shang-Chi Ten Rings movie clip",
+            "Shang-Chi fighting Wenwu movie clip",
+        ],
+    },
+    {
+        "id": "loki",
+        "image_query": "Loki horned helmet green emerald magic MCU movie scene",
+        "keywords": ["loki", "asgard", "tva", "glorious purpose", "marvel"],
+        "yt_queries": [
+            "Loki I am burdened with glorious purpose Avengers clip",
+            "Loki glorious purpose season 2 finale clip",
+        ],
+    },
+    {
+        "id": "vision",
+        "image_query": "Vision Avengers Mind Stone glowing forehead MCU movie scene",
+        "keywords": ["vision", "avengers", "mind stone", "ultron", "wandavision"],
+        "yt_queries": [
+            "Vision A thing isn't beautiful because it lasts Age of Ultron clip",
+            "Vision Avengers Age of Ultron quote clip",
+        ],
+    },
+    {
+        "id": "winter-soldier",
+        "image_query": "Winter Soldier Bucky Barnes metal arm MCU movie scene",
+        "keywords": ["winter soldier", "bucky", "barnes", "captain america", "marvel"],
+        "yt_queries": [
+            "Who the hell is Bucky Winter Soldier clip",
+            "Bucky Barnes Winter Soldier Avengers clip",
+        ],
+    },
+    {
+        "id": "sam-wilson",
+        "image_query": "Sam Wilson Captain America wings shield MCU movie scene",
+        "keywords": ["sam wilson", "falcon", "captain america", "wings", "marvel"],
+        "yt_queries": [
+            "Cap it's Sam On your left Avengers Endgame clip",
+            "Sam Wilson Captain America speech clip",
+        ],
+    },
+    {
+        "id": "daredevil",
+        "image_query": "Daredevil Matt Murdock red suit MCU Netflix action scene",
+        "keywords": ["daredevil", "matt murdock", "hell's kitchen", "marvel"],
+        "yt_queries": [
+            "Daredevil I'm not seeking penance quote clip",
+            "Matt Murdock I'm a really good lawyer No Way Home clip",
+        ],
+    },
+    {
+        "id": "moon-knight",
+        "image_query": "Moon Knight glowing white eyes suit crescent MCU scene",
+        "keywords": ["moon knight", "marc spector", "khonshu", "marvel"],
+        "yt_queries": [
+            "Moon Knight summon the suit clip",
+            "Moon Knight Marc Spector Khonshu clip",
+        ],
+    },
+    {
+        "id": "wolverine",
+        "image_query": "Wolverine yellow suit cowl adamantium claws Deadpool and Wolverine movie scene",
+        "keywords": ["wolverine", "logan", "hugh jackman", "deadpool", "claws"],
+        "yt_queries": [
+            "Wolverine Let's f***ing go Deadpool and Wolverine clip",
+            "Logan Wolverine X-Men movie quote clip",
+        ],
+    },
+    {
+        "id": "deadpool",
+        "image_query": "Deadpool Wade Wilson red suit katanas Deadpool and Wolverine movie scene",
+        "keywords": ["deadpool", "wade wilson", "ryan reynolds", "wolverine", "marvel"],
+        "yt_queries": [
+            "Deadpool maximum effort movie clip",
+            "Deadpool I'm Marvel Jesus Deadpool and Wolverine clip",
+        ],
+    },
 ]
 
 BAD_DOMAINS = (

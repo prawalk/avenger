@@ -14,7 +14,14 @@ import {
   Quote,
   Maximize2,
   X,
+  Zap,
+  History,
+  Users,
+  Skull,
+  AlertTriangle,
+  Crosshair,
 } from 'lucide-react';
+import { HEROES_DATA } from '../data/heroesData';
 import { HeroPortrait } from './HeroArtwork';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -182,6 +189,7 @@ export function HeroDossier({
   onPrev,
   onNext,
   onReplaySignature,
+  onSelectHero,
   fxOnSwitch,
   onToggleFxOnSwitch,
 }) {
@@ -637,6 +645,227 @@ export function HeroDossier({
           })}
         </div>
       </section>
+
+      {/* S.H.I.E.L.D. Tactical Assessment + Core Superpowers & Combat Feats */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8">
+        {/* S.H.I.E.L.D. Tactical Assessment */}
+        {hero.tactical && (
+          <section className="lg:col-span-5 rounded-3xl hud-glass border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
+                THREAT EVALUATION
+              </p>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2 mt-0.5 mb-5">
+                <Crosshair className="w-5 h-5" style={{ color: primary }} />
+                S.H.I.E.L.D. TACTICAL ASSESSMENT
+              </h2>
+
+              <div className="grid grid-cols-2 gap-3 mb-5">
+                <div className="rounded-2xl bg-black/45 border border-white/10 p-4">
+                  <div className="font-mono-hud text-[10px] tracking-widest text-slate-400 uppercase mb-1">
+                    THREAT TIER
+                  </div>
+                  <div
+                    className="inline-flex items-center px-3 py-1 rounded-full font-display text-sm font-black tracking-wider border"
+                    style={{
+                      color: accent,
+                      borderColor: primary,
+                      backgroundColor: `${primary}26`,
+                      boxShadow: `0 0 18px ${primary}33`,
+                    }}
+                  >
+                    {hero.tactical.tier}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl bg-black/45 border border-white/10 p-4">
+                  <div className="font-mono-hud text-[10px] tracking-widest text-slate-400 uppercase mb-1">
+                    COMBAT ROLE
+                  </div>
+                  <div className="font-display text-base font-bold text-white">
+                    {hero.tactical.role}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              <div>
+                <div className="font-mono-hud text-[10px] tracking-widest text-amber-300 uppercase mb-0.5">
+                  KNOWN VULNERABILITY / WEAKNESS
+                </div>
+                <p className="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+                  {hero.tactical.weakness}
+                </p>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Core Superpowers & Combat Feats */}
+        {hero.powers && (
+          <section className="lg:col-span-7 rounded-3xl hud-glass border border-white/10 p-6 sm:p-7">
+            <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
+              ENHANCED CAPABILITIES
+            </p>
+            <h2 className="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2 mt-0.5 mb-5">
+              <Zap className="w-5 h-5" style={{ color: primary }} />
+              CORE SUPERPOWERS &amp; COMBAT FEATS
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {hero.powers.map((pw) => (
+                <div
+                  key={pw.name}
+                  className="rounded-2xl border p-4 bg-black/40 transition-colors hover:bg-black/60"
+                  style={{ borderColor: `${primary}44` }}
+                >
+                  <span
+                    className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono-hud font-semibold tracking-wider uppercase border mb-2"
+                    style={{
+                      color: accent,
+                      borderColor: `${primary}55`,
+                      backgroundColor: `${primary}1e`,
+                    }}
+                  >
+                    {pw.name}
+                  </span>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    {pw.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* Key MCU Timeline / Mission Log */}
+      {hero.timeline && (
+        <section className="rounded-3xl hud-glass border border-white/10 p-6 sm:p-8 mt-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <div>
+              <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
+                CHRONOLOGICAL ARCHIVE
+              </p>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2 mt-0.5">
+                <History className="w-5 h-5" style={{ color: primary }} />
+                KEY MCU TIMELINE &amp; MISSION LOG
+              </h2>
+            </div>
+            <span className="font-mono-hud text-[11px] text-slate-400">
+              {hero.timeline.length} VERIFIED DEPLOYMENTS
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {hero.timeline.map((entry, idx) => (
+              <div
+                key={`${entry.year}-${entry.event}`}
+                className="relative rounded-2xl border border-white/10 bg-black/45 p-4 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                    <span
+                      className="px-2.5 py-0.5 rounded-md font-mono-hud text-xs font-bold"
+                      style={{
+                        color: '#03050a',
+                        backgroundColor: primary,
+                      }}
+                    >
+                      {entry.year}
+                    </span>
+                    <span className="font-mono-hud text-[10px] tracking-wider text-slate-400 uppercase truncate">
+                      {entry.film}
+                    </span>
+                  </div>
+                  <h3 className="font-display text-sm sm:text-base font-bold text-white mb-1.5">
+                    {entry.event}
+                  </h3>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {entry.detail}
+                  </p>
+                </div>
+                <div className="mt-3 pt-2 border-t border-white/5 font-mono-hud text-[10px] text-slate-500">
+                  LOG #{String(idx + 1).padStart(2, '0')}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Allies & Arch-Rivals */}
+      {(hero.allies || hero.rivals) && (
+        <section className="rounded-3xl hud-glass border border-white/10 p-6 sm:p-8 mt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Clickable Allies */}
+            <div>
+              <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
+                ROSTER NETWORK
+              </p>
+              <h2 className="font-display text-lg font-bold text-white flex items-center gap-2 mt-0.5 mb-4">
+                <Users className="w-5 h-5" style={{ color: primary }} />
+                TRUSTED ALLIES (CLICK TO JUMP)
+              </h2>
+
+              <div className="flex flex-wrap gap-2.5">
+                {(hero.allies || []).map((allyId) => {
+                  const ally = HEROES_DATA.find((h) => h.id === allyId);
+                  if (!ally) return null;
+                  return (
+                    <button
+                      key={ally.id}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        onSelectHero?.(ally);
+                      }}
+                      className="group flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 rounded-full bg-black/50 hover:bg-white/10 border border-white/15 hover:border-white/40 transition-all cursor-pointer"
+                    >
+                      <div
+                        className="w-8 h-8 rounded-full overflow-hidden border"
+                        style={{ borderColor: ally.theme.primary }}
+                      >
+                        <HeroPortrait
+                          hero={ally}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </div>
+                      <span className="font-tech text-sm font-semibold text-slate-200 group-hover:text-white">
+                        {ally.alias}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Arch-Rivals */}
+            <div>
+              <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
+                HOSTILE ENTITIES
+              </p>
+              <h2 className="font-display text-lg font-bold text-white flex items-center gap-2 mt-0.5 mb-4">
+                <Skull className="w-5 h-5 text-rose-400" />
+                ARCH-RIVALS &amp; THREATS
+              </h2>
+
+              <div className="flex flex-wrap gap-2.5">
+                {(hero.rivals || []).map((rival) => (
+                  <span
+                    key={rival}
+                    className="px-3.5 py-2 rounded-xl bg-rose-500/10 border border-rose-500/35 font-mono-hud text-xs tracking-wider text-rose-200"
+                  >
+                    {rival}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Holographic Weapon Inspection Lightbox Modal */}
       <AnimatePresence>

@@ -115,9 +115,9 @@ export function SignatureAnimation({ hero, onComplete }) {
           : 1200;
 
     const shakeType =
-      hero.id === 'hulk' || hero.id === 'thor' || hero.id === 'ant-man'
+      hero.id === 'hulk' || hero.id === 'thor' || hero.id === 'ant-man' || hero.id === 'shang-chi'
         ? 'seismic'
-        : hero.id === 'scarlet-witch'
+        : hero.id === 'scarlet-witch' || hero.id === 'vision' || hero.id === 'loki' || hero.id === 'deadpool'
           ? 'glitch'
           : 'impact';
 
@@ -575,6 +575,190 @@ export function SignatureAnimation({ hero, onComplete }) {
           ctx.fill();
         });
         ctx.restore();
+      } else if (hero.id === 'hawkeye') {
+        // High-speed purple arrow streaks locking onto bullseye targets
+        const targets = [
+          { x: w * 0.25, y: h * 0.3, t: 220 },
+          { x: w * 0.76, y: h * 0.34, t: 540 },
+          { x: cx, y: cy, t: 950 },
+        ];
+        targets.forEach((tg) => {
+          if (elapsed >= tg.t) {
+            const lt = Math.min(1, (elapsed - tg.t) / 450);
+            drawAdditiveRing(tg.x, tg.y, 44 * (1.6 - lt * 0.6), '#c084fc', 3, 0.9);
+            drawAdditiveRing(tg.x, tg.y, 20, '#7e22ce', 3, 0.95);
+            if (lt < 0.7) {
+              ctx.save();
+              ctx.globalCompositeOperation = 'lighter';
+              ctx.strokeStyle = '#e9d5ff';
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.moveTo(0, tg.y + 80);
+              ctx.lineTo(tg.x * Math.min(1, lt * 2.2), tg.y + 80 * (1 - Math.min(1, lt * 2.2)));
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        });
+        const wave = (elapsed * 0.00075) % 1;
+        drawAdditiveRing(cx, cy, wave * maxR * 0.8, '#a855f7', 5 * (1 - wave), (1 - wave) * 0.75);
+      } else if (hero.id === 'shang-chi') {
+        // 10 glowing golden rings orbiting in 3D tilted ellipse then slamming forward
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const slamPhase = elapsed >= 1180;
+        const ringCount = 10;
+        for (let i = 0; i < ringCount; i++) {
+          const ang = (i / ringCount) * Math.PI * 2 + elapsed * 0.0045;
+          const orbitR = slamPhase ? 165 + Math.sin(elapsed * 0.008 + i) * 35 : 130;
+          const rx = cx + Math.cos(ang) * orbitR * 1.45;
+          const ry = cy + Math.sin(ang) * orbitR * 0.55;
+          ctx.strokeStyle = i % 2 === 0 ? '#f59e0b' : '#fef08a';
+          ctx.shadowColor = '#d97706';
+          ctx.shadowBlur = 22;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.ellipse(rx, ry, 28, 18, ang * 0.4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+        if (slamPhase) {
+          const wave = ((elapsed - 1180) * 0.0007) % 1;
+          drawAdditiveRing(cx, cy, wave * maxR * 1.15, '#fbbf24', 16 * (1 - wave), 1 - wave);
+        }
+      } else if (hero.id === 'loki') {
+        // Emerald illusion shatter + glowing golden timeline branches pulsing outward
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        fractures.forEach((f, idx) => {
+          const reach = Math.min(1, elapsed / 1300) * maxR * 0.95;
+          const pulse = 0.45 + 0.55 * Math.sin(elapsed * 0.006 + idx);
+          ctx.strokeStyle = idx % 2 === 0 ? '#10b981' : '#f59e0b';
+          ctx.shadowColor = idx % 2 === 0 ? '#10b981' : '#fbbf24';
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = 3;
+          ctx.globalAlpha = pulse * 0.85;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          f.offsets.forEach((off, segIdx) => {
+            const dist = ((segIdx + 1) / f.offsets.length) * reach;
+            ctx.lineTo(
+              cx + Math.cos(f.angle) * dist - Math.sin(f.angle) * off,
+              cy + Math.sin(f.angle) * dist + Math.cos(f.angle) * off
+            );
+          });
+          ctx.stroke();
+        });
+        ctx.restore();
+        const wave = (elapsed * 0.0007) % 1;
+        drawAdditiveRing(cx, cy, wave * maxR * 0.9, '#10b981', 8 * (1 - wave), (1 - wave) * 0.85);
+      } else if (hero.id === 'vision') {
+        // Golden Mind Stone laser beam slicing horizontally across the HUD
+        const beamAngle = Math.sin(elapsed * 0.003) * 0.28;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(cx, cy - 35);
+        ctx.rotate(beamAngle);
+        ctx.strokeStyle = '#eab308';
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 35;
+        ctx.lineWidth = elapsed >= 1100 ? 18 + Math.sin(elapsed * 0.04) * 5 : 4;
+        ctx.beginPath();
+        ctx.moveTo(-w, 0);
+        ctx.lineTo(w, 0);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-w, 0);
+        ctx.lineTo(w, 0);
+        ctx.stroke();
+        ctx.restore();
+        const wave = (elapsed * 0.0008) % 1;
+        drawAdditiveRing(cx, cy - 35, wave * maxR * 0.75, '#fde047', 6 * (1 - wave), (1 - wave) * 0.8);
+      } else if (hero.id === 'winter-soldier') {
+        // Cybernetic crosshair sweep + crimson star pulse
+        const sweepX = cx + Math.sin(elapsed * 0.0035) * (w * 0.25);
+        const sweepY = cy + Math.cos(elapsed * 0.0025) * (h * 0.16);
+        drawAdditiveRing(sweepX, sweepY, 64, '#ef4444', 3, 0.85);
+        drawAdditiveRing(sweepX, sweepY, 26, '#cbd5e1', 2, 0.9);
+        const wave = (elapsed * 0.00075) % 1;
+        drawAdditiveRing(cx, cy, wave * maxR * 0.85, '#94a3b8', 7 * (1 - wave), (1 - wave) * 0.8);
+      } else if (hero.id === 'sam-wilson') {
+        // Supersonic blue/red Vibranium wing contrails streaking across screen
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        particles.slice(0, 140).forEach((p, idx) => {
+          const pLoop = ((elapsed * 0.0012 + p.tone) % 1);
+          const sx = pLoop * w * 1.2 - w * 0.1;
+          const sy = (idx / 140) * h;
+          ctx.strokeStyle = idx % 3 === 0 ? '#ef4444' : idx % 2 === 0 ? '#2563eb' : '#f8fafc';
+          ctx.lineWidth = 2.5;
+          ctx.globalAlpha = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx - 95, sy + 18);
+          ctx.stroke();
+        });
+        ctx.restore();
+        const wave = (elapsed * 0.0008) % 1;
+        drawAdditiveRing(cx, cy, wave * maxR * 0.9, '#3b82f6', 8 * (1 - wave), (1 - wave) * 0.8);
+      } else if (hero.id === 'daredevil') {
+        // Pitch-black screen lit ONLY by pulsing red sonar soundwaves!
+        ctx.fillStyle = 'rgba(2, 2, 5, 0.72)';
+        ctx.fillRect(0, 0, w, h);
+        for (let r = 0; r < 5; r++) {
+          const rt = ((elapsed * 0.00065 + r * 0.2) % 1);
+          drawAdditiveRing(cx, cy, rt * maxR * 0.95, '#dc2626', 4.5 * (1 - rt * 0.5), (1 - rt) * 0.95);
+        }
+      } else if (hero.id === 'moon-knight') {
+        // Swirling silver crescent moon particles & lunar rings
+        const wave = (elapsed * 0.0007) % 1;
+        drawAdditiveRing(cx, cy, wave * maxR * 0.88, '#e2e8f0', 8 * (1 - wave), (1 - wave) * 0.85);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        particles.slice(0, 110).forEach((p) => {
+          const ang = p.orbitOffset + elapsed * 0.003;
+          const rad = 110 + p.radialJitter * 3;
+          ctx.fillStyle = '#f8fafc';
+          ctx.globalAlpha = 0.75;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(ang) * rad, cy + Math.sin(ang) * rad, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      } else if (hero.id === 'wolverine') {
+        // Metallic SNIKT sparks flying off 3 glowing Adamantium claw slashes
+        const wave = (elapsed * 0.00085) % 1;
+        drawAdditiveRing(cx, cy, wave * maxR * 0.85, '#eab308', 8 * (1 - wave), (1 - wave) * 0.8);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        particles.slice(0, 120).forEach((p) => {
+          const pLoop = ((elapsed * 0.001 + p.tone) % 1);
+          const d = pLoop * p.speed * 44;
+          ctx.strokeStyle = p.tone > 0.4 ? '#fef08a' : '#f8fafc';
+          ctx.lineWidth = 2;
+          ctx.globalAlpha = (1 - pLoop) * 0.85;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(p.angle) * d, cy + Math.sin(p.angle) * d);
+          ctx.lineTo(cx + Math.cos(p.angle) * (d + 18), cy + Math.sin(p.angle) * (d + 18));
+          ctx.stroke();
+        });
+        ctx.restore();
+      } else if (hero.id === 'deadpool') {
+        // Comic halftone pop bursts & chaotic crimson-white sparks
+        const wave = (elapsed * 0.00095) % 1;
+        drawAdditiveRing(cx, cy, wave * maxR * 0.9, '#dc2626', 10 * (1 - wave), (1 - wave) * 0.9);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        particles.slice(0, 100).forEach((p, i) => {
+          const pLoop = ((elapsed * 0.0009 + p.tone) % 1);
+          const d = pLoop * p.speed * 42;
+          ctx.fillStyle = i % 2 === 0 ? '#ef4444' : '#ffffff';
+          ctx.globalAlpha = (1 - pLoop) * 0.85;
+          ctx.fillRect(cx + Math.cos(p.angle) * d, cy + Math.sin(p.angle) * d, p.size * 2.2, p.size * 2.2);
+        });
+        ctx.restore();
       }
 
       if (!finishedRef.current) {
@@ -771,6 +955,72 @@ export function SignatureAnimation({ hero, onComplete }) {
               </div>
             </div>
           </motion.div>
+        );
+
+      case 'moon-knight':
+        return (
+          <motion.svg
+            viewBox="0 0 300 300"
+            className="w-64 h-64 sm:w-80 sm:h-80 drop-shadow-[0_0_40px_rgba(255,255,255,0.85)]"
+            initial={{ scale: 0.5, opacity: 0, rotate: -25 }}
+            animate={{ scale: [0.5, 1.08, 1], opacity: 1, rotate: 0 }}
+            transition={{ duration: 1.1, ease: 'easeOut' }}
+          >
+            <path
+              d="M175 45 A105 105 0 1 0 175 255 A82 82 0 1 1 175 45 Z"
+              fill="#f8fafc"
+              stroke="#94a3b8"
+              strokeWidth="2"
+            />
+          </motion.svg>
+        );
+
+      case 'wolverine':
+        return (
+          <svg viewBox="0 0 1000 600" className="w-full h-full absolute inset-0 pointer-events-none">
+            {[
+              'M 180,520 L 760,70',
+              'M 240,550 L 820,100',
+              'M 300,580 L 880,130',
+            ].map((d, i) => (
+              <motion.path
+                key={i}
+                d={d}
+                fill="none"
+                stroke="#fef08a"
+                strokeWidth="12"
+                strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0 }}
+                animate={{ pathLength: 1, opacity: [0, 1, 0.85] }}
+                transition={{ duration: 0.32, delay: 0.95 + i * 0.08, ease: 'easeOut' }}
+                style={{ filter: 'drop-shadow(0 0 16px #eab308)' }}
+              />
+            ))}
+          </svg>
+        );
+
+      case 'deadpool':
+        return (
+          <svg viewBox="0 0 1000 600" className="w-full h-full absolute inset-0 pointer-events-none">
+            <motion.path
+              d="M 160,110 L 840,490"
+              stroke="#ef4444"
+              strokeWidth="14"
+              strokeLinecap="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.35, delay: 0.45 }}
+            />
+            <motion.path
+              d="M 840,110 L 160,490"
+              stroke="#f8fafc"
+              strokeWidth="14"
+              strokeLinecap="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.35, delay: 0.6 }}
+            />
+          </svg>
         );
 
       default:
