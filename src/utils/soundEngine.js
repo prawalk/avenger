@@ -17,11 +17,11 @@ class SoundEngine {
     this.quoteSourceNode = null;
     this.quoteAnalyser = null;
 
-    // Avengers Ambient Soundtrack state
+    // Avengers Orchestral Soundtrack state
     this.isAmbientOn = false;
     this.ambientListeners = new Set();
-    this.ambientGain = null;
-    this.ambientNodes = [];
+    this.ambientAudio = null;
+    this.ambientFadeTimer = null;
     this.isDucked = false;
   }
 
@@ -58,6 +58,9 @@ class SoundEngine {
     }
     if (this.activeQuoteAudio) {
       this.activeQuoteAudio.muted = muted;
+    }
+    if (this.ambientAudio) {
+      this.ambientAudio.muted = muted;
     }
     this.notify();
   }
@@ -170,7 +173,7 @@ class SoundEngine {
     this.duckAmbient(false);
   }
 
-  // --- AVENGERS AMBIENT SOUNDTRACK (With Auto-Ducking) ---
+  // --- AVENGERS ORCHESTRAL SOUNDTRACK (With Auto-Ducking: 0.25 -> 0.05) ---
 
   toggleAmbient() {
     if (this.isAmbientOn) {
@@ -181,98 +184,79 @@ class SoundEngine {
     return this.isAmbientOn;
   }
 
+  rampAmbientVolume(targetVol, stepMs = 45) {
+    if (this.ambientFadeTimer) {
+      clearInterval(this.ambientFadeTimer);
+      this.ambientFadeTimer = null;
+    }
+    const audio = this.ambientAudio;
+    if (!audio) return;
+
+    this.ambientFadeTimer = setInterval(() => {
+      if (!this.ambientAudio) {
+        clearInterval(this.ambientFadeTimer);
+        this.ambientFadeTimer = null;
+        return;
+      }
+      const cur = this.ambientAudio.volume;
+      const diff = targetVol - cur;
+      if (Math.abs(diff) <= 0.015) {
+        this.ambientAudio.volume = targetVol;
+        clearInterval(this.ambientFadeTimer);
+        this.ambientFadeTimer = null;
+      } else {
+        this.ambientAudio.volume = Math.max(0, Math.min(1, cur + diff * 0.28));
+      }
+    }, stepMs);
+  }
+
   startAmbient() {
-    const ctx = this.ensureContext();
-    if (!ctx || this.isAmbientOn) return;
-
-    const now = ctx.currentTime;
-    const gainNode = ctx.createGain();
-    const target = this.isDucked ? 0.025 : 0.13;
-    gainNode.gain.setValueAtTime(0.0001, now);
-    gainNode.gain.linearRampToValueAtTime(target, now + 1.2);
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(520, now);
-    filter.Q.setValueAtTime(1.4, now);
-
-    // Slow LFO sweeping filter cutoff for cinematic sci-fi pulse
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(0.09, now);
-    lfoGain.gain.setValueAtTime(240, now);
-    lfo.connect(lfoGain);
-    lfoGain.connect(filter.frequency);
-
-    // Dark heroic D-minor / fifths ambient synth voices
-    const freqs = [
-      { f: 73.42, type: 'sawtooth', vol: 0.28 }, // D2 sub drone
-      { f: 110.0, type: 'triangle', vol: 0.22 }, // A2 fifth
-      { f: 146.83, type: 'sine', vol: 0.24 },    // D3 root
-      { f: 174.61, type: 'sine', vol: 0.14 },    // F3 minor color
-      { f: 220.0, type: 'triangle', vol: 0.12 }, // A3 shimmer
-    ];
-
-    const nodes = [lfo, lfoGain, filter, gainNode];
-    freqs.forEach(({ f, type, vol }) => {
-      const osc = ctx.createOscillator();
-      const voiceGain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(f, now);
-      voiceGain.gain.setValueAtTime(vol, now);
-      osc.connect(voiceGain);
-      voiceGain.connect(filter);
-      osc.start(now);
-      nodes.push(osc, voiceGain);
-    });
-
-    filter.connect(gainNode);
-    this.connectOut(gainNode, 0.55);
-    lfo.start(now);
-
-    this.ambientGain = gainNode;
-    this.ambientNodes = nodes;
-    this.isAmbientOn = true;
-    this.notifyAmbient();
+    if (typeof window === 'undefined' || this.isAmbientOn) return;
+    try {
+      if (!this.ambientAudio) {
+        const audio = new Audio('/audio/avengers-theme.mp3?v=1');
+        audio.loop = true;
+        audio.preload = 'auto';
+        this.ambientAudio = audio;
+      }
+      this.ambientAudio.muted = this.isMuted;
+      this.ambientAudio.volume = 0.01;
+      const target = this.isDucked ? 0.05 : 0.25;
+      const playPromise = this.ambientAudio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+      this.isAmbientOn = true;
+      this.rampAmbientVolume(target);
+      this.notifyAmbient();
+    } catch {
+      this.isAmbientOn = false;
+      this.notifyAmbient();
+    }
   }
 
   stopAmbient() {
     this.isAmbientOn = false;
-    const ctx = this.ctx;
-    const nodes = this.ambientNodes;
-    const gainNode = this.ambientGain;
-    this.ambientNodes = [];
-    this.ambientGain = null;
-
-    if (ctx && gainNode) {
-      const now = ctx.currentTime;
+    if (this.ambientFadeTimer) {
+      clearInterval(this.ambientFadeTimer);
+      this.ambientFadeTimer = null;
+    }
+    const audio = this.ambientAudio;
+    if (audio) {
       try {
-        gainNode.gain.cancelScheduledValues(now);
-        gainNode.gain.setTargetAtTime(0.0001, now, 0.12);
+        audio.pause();
+        audio.currentTime = 0;
       } catch {
         // ignore
       }
-      setTimeout(() => {
-        nodes.forEach((n) => {
-          try {
-            if (typeof n.stop === 'function') n.stop();
-            n.disconnect();
-          } catch {
-            // ignore
-          }
-        });
-      }, 350);
     }
     this.notifyAmbient();
   }
 
   duckAmbient(ducked) {
     this.isDucked = ducked;
-    if (!this.ambientGain || !this.ctx || !this.isAmbientOn) return;
-    const now = this.ctx.currentTime;
-    this.ambientGain.gain.cancelScheduledValues(now);
-    this.ambientGain.gain.setTargetAtTime(ducked ? 0.022 : 0.13, now, 0.15);
+    if (!this.ambientAudio || !this.isAmbientOn) return;
+    this.rampAmbientVolume(ducked ? 0.05 : 0.25, 35);
   }
 
   // Helper: route node to dry compressor + optional reverb send
@@ -1797,208 +1781,83 @@ class SoundEngine {
 
   // --- LIVE BATTLEFIELD ARENA COMBAT SFX ---
 
-  playCombatAttack(heroId) {
+  // --- INFINITY GAUNTLET & 6 STONES SFX ---
+
+  playStoneEffect(stoneId) {
     if (this.isMuted) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    if (['iron-man', 'captain-marvel', 'vision', 'star-lord'].includes(heroId)) {
-      // Laser / Repulsor / Photon bolt
-      this.playTone({
-        type: 'sawtooth',
-        freq: 1450,
-        endFreq: 280,
-        duration: 0.16,
-        gain: 0.14,
-        attack: 0.002,
-        filterFreq: 3200,
-        reverb: 0.3,
+    this.duckAmbient(true);
+    setTimeout(() => this.duckAmbient(false), 2400);
+
+    if (stoneId === 'power') {
+      // Heavy purple cosmic shockwave + crackle
+      this.playTone({ type: 'sine', freq: 185, endFreq: 26, duration: 1.35, gain: 0.55, attack: 0.005, reverb: 0.7 });
+      this.playTone({ type: 'sawtooth', freq: 110, endFreq: 55, duration: 1.1, gain: 0.2, filterFreq: 950, reverb: 0.65 });
+      this.playNoise({ duration: 0.9, gain: 0.34, filterType: 'bandpass', freq: 2400, endFreq: 210, q: 1.0, reverb: 0.65 });
+    } else if (stoneId === 'time') {
+      // Spinning Eldritch clock tick + emerald reverse swell
+      [0, 0.16, 0.32, 0.48].forEach((t, idx) => {
+        this.playTone({ type: 'triangle', freq: 1480 - idx * 140, endFreq: 760, startTime: t, duration: 0.18, gain: 0.14, attack: 0.002, reverb: 0.65 });
       });
-    } else if (['thor', 'loki', 'doctor-strange', 'scarlet-witch', 'moon-knight'].includes(heroId)) {
-      // Lightning snap / mystic chime bolt
-      this.playTone({
-        type: 'triangle',
-        freq: 980,
-        endFreq: 420,
-        duration: 0.18,
-        gain: 0.13,
-        attack: 0.003,
-        reverb: 0.45,
+      this.playTone({ type: 'sine', freq: 293.66, endFreq: 587.33, startTime: 0.35, duration: 1.4, gain: 0.24, attack: 0.25, reverb: 0.75 });
+      this.playTone({ type: 'sine', freq: 880, startTime: 0.5, duration: 1.2, gain: 0.14, attack: 0.2, reverb: 0.75 });
+    } else if (stoneId === 'space') {
+      // Tesseract cosmic dimensional warp
+      this.playTone({ type: 'sine', freq: 95, endFreq: 680, duration: 1.2, gain: 0.26, attack: 0.12, reverb: 0.75 });
+      this.playNoise({ duration: 1.1, gain: 0.24, filterType: 'bandpass', freq: 380, endFreq: 2600, q: 2.2, reverb: 0.7 });
+      this.playTone({ type: 'triangle', freq: 523.25, startTime: 0.4, duration: 1.1, gain: 0.14, reverb: 0.75 });
+    } else if (stoneId === 'reality') {
+      // Aether glitch dissonance & crimson fracture
+      [0, 0.12, 0.24, 0.38].forEach((t) => {
+        this.playTone({ type: 'sawtooth', freq: 620 + Math.random() * 500, endFreq: 190, startTime: t, duration: 0.22, gain: 0.12, filterFreq: 2200, reverb: 0.55 });
       });
-      this.playNoise({
-        duration: 0.1,
-        gain: 0.12,
-        filterType: 'highpass',
-        freq: 2600,
-        reverb: 0.3,
-      });
-    } else if (['captain-america', 'sam-wilson', 'wolverine', 'deadpool', 'black-panther'].includes(heroId)) {
-      // Metallic shield clang / Vibranium / Adamantium slash
-      this.playTone({
-        type: 'triangle',
-        freq: 1620,
-        endFreq: 860,
-        duration: 0.16,
-        gain: 0.12,
-        attack: 0.001,
-        reverb: 0.35,
-      });
-      this.playNoise({
-        duration: 0.08,
-        gain: 0.14,
-        filterType: 'bandpass',
-        freq: 3400,
-        q: 2.5,
-        reverb: 0.25,
+      this.playNoise({ duration: 0.85, gain: 0.26, filterType: 'highpass', freq: 1800, reverb: 0.6 });
+    } else if (stoneId === 'mind') {
+      // Golden crystalline psionic harmonic chord
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        this.playTone({ type: 'sine', freq: f, startTime: idx * 0.06, duration: 1.35, gain: 0.11, attack: 0.04, reverb: 0.78 });
       });
     } else {
-      // Kinetic smash / precision shot
-      this.playTone({
-        type: 'sine',
-        freq: 260,
-        endFreq: 68,
-        duration: 0.18,
-        gain: 0.22,
-        attack: 0.002,
-        reverb: 0.3,
+      // Soul Stone warm etheric Astral shimmer
+      [220, 329.63, 440, 659.25].forEach((f, idx) => {
+        this.playTone({ type: 'triangle', freq: f, startTime: idx * 0.08, duration: 1.5, gain: 0.11, attack: 0.15, reverb: 0.82 });
       });
     }
   }
 
-  playCombatHit(isCrit = false) {
+  playInfinitySnap() {
     if (this.isMuted) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    this.playTone({
-      type: 'sine',
-      freq: isCrit ? 190 : 140,
-      endFreq: isCrit ? 32 : 48,
-      duration: isCrit ? 0.32 : 0.18,
-      gain: isCrit ? 0.32 : 0.18,
-      attack: 0.002,
-      reverb: 0.4,
-    });
-    if (isCrit) {
-      this.playNoise({
-        duration: 0.18,
-        gain: 0.18,
-        filterType: 'bandpass',
-        freq: 1800,
-        endFreq: 420,
-        q: 1.5,
-        reverb: 0.4,
-      });
-    }
+    this.duckAmbient(true);
+    setTimeout(() => this.duckAmbient(false), 3200);
+
+    // Metallic Uru Gauntlet clink
+    this.playTone({ type: 'triangle', freq: 2450, endFreq: 1880, duration: 0.12, gain: 0.22, attack: 0.001, reverb: 0.45 });
+    // Crisp finger SNAP crack at 0.14s
+    this.playNoise({ startTime: 0.14, duration: 0.08, gain: 0.52, filterType: 'bandpass', freq: 3400, endFreq: 1400, q: 1.6, reverb: 0.5 });
+    this.playTone({ type: 'square', freq: 1100, endFreq: 220, startTime: 0.14, duration: 0.07, gain: 0.28, attack: 0.001, filterFreq: 3500, reverb: 0.4 });
+    // Blinding sub-bass cosmic wave + drifting ash wind
+    this.playTone({ type: 'sine', freq: 150, endFreq: 24, startTime: 0.16, duration: 1.8, gain: 0.62, attack: 0.005, reverb: 0.8 });
+    this.playNoise({ startTime: 0.24, duration: 2.2, gain: 0.24, attack: 0.18, filterType: 'bandpass', freq: 1200, endFreq: 340, q: 0.85, reverb: 0.78 });
   }
 
-  playBossAttack(bossId) {
+  playReverseSnap() {
     if (this.isMuted) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    const base =
-      bossId === 'ultron' ? 880 : bossId === 'hela' ? 520 : bossId === 'doctor-doom' ? 420 : 190;
-    this.playTone({
-      type: 'sawtooth',
-      freq: base,
-      endFreq: 54,
-      duration: 0.45,
-      gain: 0.26,
-      attack: 0.01,
-      filterFreq: 1800,
-      reverb: 0.5,
-    });
-    this.playNoise({
-      duration: 0.35,
-      gain: 0.24,
-      filterType: 'lowpass',
-      freq: 2200,
-      endFreq: 180,
-      reverb: 0.5,
-    });
-  }
+    this.duckAmbient(true);
+    setTimeout(() => this.duckAmbient(false), 2600);
 
-  playTeamUltimate() {
-    if (this.isMuted) return;
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    // Bullet-time charge dip -> massive combined convergence blast
-    this.playTone({
-      type: 'sine',
-      freq: 140,
-      endFreq: 960,
-      duration: 0.34,
-      gain: 0.22,
-      attack: 0.02,
-      reverb: 0.5,
+    // Reverse swirling suction + Eldritch restoration chord
+    this.playNoise({ startTime: 0, duration: 1.1, gain: 0.2, attack: 0.55, filterType: 'bandpass', freq: 360, endFreq: 2800, q: 1.8, reverb: 0.72 });
+    [293.66, 440.0, 587.33, 880.0, 1174.66].forEach((f, idx) => {
+      this.playTone({ type: 'sine', freq: f, startTime: 0.25 + idx * 0.09, duration: 1.35, gain: 0.12, attack: 0.06, reverb: 0.78 });
     });
-    [261.63, 392.0, 523.25, 783.99].forEach((f) => {
-      this.playTone({
-        type: 'sawtooth',
-        freq: f,
-        startTime: 0.32,
-        duration: 0.95,
-        gain: 0.1,
-        attack: 0.02,
-        filterFreq: 2800,
-        reverb: 0.65,
-      });
-    });
-    this.playTone({
-      type: 'sine',
-      freq: 175,
-      endFreq: 26,
-      startTime: 0.32,
-      duration: 1.1,
-      gain: 0.56,
-      attack: 0.004,
-      reverb: 0.7,
-    });
-    this.playNoise({
-      startTime: 0.32,
-      duration: 0.95,
-      gain: 0.34,
-      filterType: 'bandpass',
-      freq: 2400,
-      endFreq: 180,
-      q: 0.9,
-      reverb: 0.65,
-    });
-  }
-
-  playBattleOutcome(victory) {
-    if (this.isMuted) return;
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    if (victory) {
-      [293.66, 440.0, 587.33, 880.0].forEach((f, idx) => {
-        this.playTone({
-          type: 'triangle',
-          freq: f,
-          startTime: idx * 0.08,
-          duration: 0.9,
-          gain: 0.12,
-          attack: 0.02,
-          reverb: 0.6,
-        });
-      });
-    } else {
-      [220.0, 174.61, 130.81].forEach((f, idx) => {
-        this.playTone({
-          type: 'sawtooth',
-          freq: f,
-          endFreq: f * 0.85,
-          startTime: idx * 0.12,
-          duration: 0.75,
-          gain: 0.1,
-          filterFreq: 750,
-          reverb: 0.55,
-        });
-      });
-    }
   }
 }
 

@@ -1,13 +1,83 @@
 import React from 'react';
-import {
-  Volume2,
-  VolumeX,
-  RotateCcw,
-  ShieldCheck,
-  Music,
-  Mic,
-} from 'lucide-react';
+import { Volume2, VolumeX, RotateCcw, ShieldCheck } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
+
+function InfinityGauntletEmblem({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none">
+      <path
+        d="M8 21V14.5L6.2 10V6.5H8.5V9.5H10.2V4.5H12.8V9.5H14.5V5.2H17V9.5H18.5V7.8H20V14L17.5 21H8Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        fill="rgba(251,191,36,0.12)"
+      />
+      <circle cx="8.8" cy="11.2" r="1" fill="#a855f7" />
+      <circle cx="11.5" cy="10.8" r="1" fill="#38bdf8" />
+      <circle cx="14.3" cy="11" r="1" fill="#ef4444" />
+      <circle cx="17" cy="11.7" r="0.9" fill="#f97316" />
+      <circle cx="12.6" cy="14.8" r="1.6" fill="#facc15" />
+      <circle cx="7.4" cy="15.5" r="1" fill="#22c55e" />
+    </svg>
+  );
+}
+
+function ArcReactorEmblem({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none">
+      <polygon
+        points="12,2.5 20.5,7.2 17.6,18.8 6.4,18.8 3.5,7.2"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <circle cx="12" cy="11.5" r="5" stroke="currentColor" strokeWidth="1.3" strokeDasharray="2.5 1.8" />
+      <circle cx="12" cy="11.5" r="2.2" fill="currentColor" />
+      <line x1="12" y1="2.8" x2="12" y2="6.2" stroke="currentColor" strokeWidth="1.4" />
+      <line x1="4.4" y1="8.2" x2="7.5" y2="9.8" stroke="currentColor" strokeWidth="1.4" />
+      <line x1="19.6" y1="8.2" x2="16.5" y2="9.8" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+function ShieldMjolnirEmblem({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none">
+      {/* Captain America Shield */}
+      <circle cx="9.5" cy="12" r="6.5" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="9.5" cy="12" r="3.4" stroke="currentColor" strokeWidth="1.3" />
+      <circle cx="9.5" cy="12" r="1.2" fill="currentColor" />
+      {/* Mjolnir */}
+      <rect
+        x="14"
+        y="4"
+        width="7.5"
+        height="5"
+        rx="1"
+        transform="rotate(25 14 4)"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        fill="rgba(129,140,248,0.18)"
+      />
+      <line x1="15.5" y1="10" x2="11.5" y2="19.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ShieldEagleEmblem({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none">
+      <path
+        d="M12 3.5L14.5 6.5L22 5.5L18.5 10.5L21 12L15.5 14.5L12 21L8.5 14.5L3 12L5.5 10.5L2 5.5L9.5 6.5L12 3.5Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        fill="currentColor"
+        fillOpacity="0.16"
+      />
+      <circle cx="12" cy="11.5" r="2.2" stroke="currentColor" strokeWidth="1.2" />
+    </svg>
+  );
+}
 
 export function Navbar({
   isMuted,
@@ -15,12 +85,13 @@ export function Navbar({
   isAmbientOn,
   onToggleAmbient,
   onOpenCompare,
-  onOpenSquad,
+  onOpenVault,
   onOpenQuiz,
   onReplayIntro,
   onGoHome,
   activeHero,
   heroCount,
+  snappedCount = 0,
 }) {
   const accent = activeHero?.theme?.primary || '#38bdf8';
 
@@ -60,7 +131,7 @@ export function Navbar({
               </span>
             </div>
             <p className="font-mono-hud text-[9px] sm:text-[11px] tracking-[0.2em] text-slate-400 uppercase">
-              AVENGERS INITIATIVE // {heroCount} FILES
+              AVENGERS INITIATIVE // {heroCount - snappedCount}/{heroCount} ACTIVE
             </p>
           </div>
         </button>
@@ -71,16 +142,19 @@ export function Navbar({
             type="button"
             onClick={() => {
               soundEngine.playClick();
-              onOpenSquad();
+              onOpenVault();
             }}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-[11px] sm:text-xs font-mono-hud tracking-wider text-amber-200 hover:text-white transition-all cursor-pointer"
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border text-[11px] sm:text-xs font-mono-hud tracking-wider transition-all cursor-pointer ${
+              snappedCount > 0
+                ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/55 text-emerald-200 hover:text-white shadow-[0_0_16px_rgba(34,197,94,0.28)]'
+                : 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/45 text-amber-200 hover:text-white'
+            }`}
           >
-            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-amber-300" fill="none">
-              <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" strokeWidth="2" />
-              <circle cx="12" cy="12" r="2.5" fill="currentColor" />
-            </svg>
-            <span className="hidden md:inline">ASSEMBLE SQUAD</span>
-            <span className="md:hidden">SQUAD</span>
+            <InfinityGauntletEmblem className="w-4 h-4 text-amber-300" />
+            <span className="hidden md:inline">
+              {snappedCount > 0 ? 'TIME STONE // RESTORE' : 'INFINITY VAULT'}
+            </span>
+            <span className="md:hidden">VAULT</span>
           </button>
 
           <button
@@ -91,7 +165,7 @@ export function Navbar({
             }}
             className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/45 text-[11px] sm:text-xs font-mono-hud tracking-wider text-fuchsia-200 hover:text-white transition-all cursor-pointer"
           >
-            <Mic className="w-3.5 h-3.5 text-fuchsia-300" />
+            <ArcReactorEmblem className="w-4 h-4 text-sky-300" />
             <span className="hidden md:inline">VOICE QUIZ</span>
             <span className="md:hidden">QUIZ</span>
           </button>
@@ -104,11 +178,7 @@ export function Navbar({
             }}
             className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-[11px] sm:text-xs font-mono-hud tracking-wider text-indigo-200 hover:text-white transition-all cursor-pointer"
           >
-            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-indigo-300" fill="none">
-              <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2" />
-              <line x1="12" y1="2" x2="12" y2="22" stroke="currentColor" strokeWidth="1.6" />
-              <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" strokeWidth="1.6" />
-            </svg>
+            <ShieldMjolnirEmblem className="w-4 h-4 text-indigo-300" />
             <span className="hidden lg:inline">COMPARE HEROES</span>
             <span className="lg:hidden">VS</span>
           </button>
@@ -116,16 +186,18 @@ export function Navbar({
           <button
             type="button"
             onClick={onToggleAmbient}
-            title="Toggle Avengers Ambient Soundtrack (auto-ducks during quotes & FX)"
+            title="Play Alan Silvestri Avengers Main Theme (auto-ducks during quotes)"
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-mono-hud tracking-wider transition-all cursor-pointer ${
               isAmbientOn
-                ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/25'
+                ? 'bg-emerald-500/15 border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/25 shadow-[0_0_14px_rgba(16,185,129,0.22)]'
                 : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10'
             }`}
           >
-            <Music className="w-3.5 h-3.5" />
+            <ShieldEagleEmblem
+              className={`w-4 h-4 ${isAmbientOn ? 'text-emerald-300' : 'text-slate-300'}`}
+            />
             <span className="hidden xl:inline">
-              {isAmbientOn ? 'AMBIENT ON' : 'AMBIENT SOUNDTRACK'}
+              {isAmbientOn ? 'AVENGERS THEME ON' : 'SOUNDTRACK'}
             </span>
           </button>
 

@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { motion } from 'framer-motion';
 import { soundEngine } from '../utils/soundEngine';
 
 const MATERIAL_BY_HERO = {
@@ -28,670 +27,810 @@ const MATERIAL_BY_HERO = {
   deadpool: 'Twin Adamantium Blades // .50 AE Frame',
 };
 
-function createHoloMaterial(colorHex, accentHex, isWireframe) {
-  return new THREE.MeshPhongMaterial({
-    color: new THREE.Color(colorHex),
-    emissive: new THREE.Color(colorHex),
-    emissiveIntensity: isWireframe ? 0.85 : 0.45,
-    specular: new THREE.Color(accentHex),
-    shininess: 90,
-    transparent: true,
-    opacity: isWireframe ? 0.92 : 0.42,
-    wireframe: isWireframe,
-    side: THREE.DoubleSide,
-  });
-}
-
-function addPart(group, geometry, material, { pos = [0, 0, 0], rot = [0, 0, 0], explode = [0, 0, 0], label = '', spec = '' }) {
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.position.set(pos[0], pos[1], pos[2]);
-  mesh.rotation.set(rot[0], rot[1], rot[2]);
-  mesh.userData = {
-    basePos: new THREE.Vector3(pos[0], pos[1], pos[2]),
-    explodeVec: new THREE.Vector3(explode[0], explode[1], explode[2]),
-    label,
-    spec,
-  };
-  group.add(mesh);
-
-  // Add subtle glowing wireframe edge overlay in solid mode
-  const edges = new THREE.EdgesGeometry(geometry, 24);
-  const line = new THREE.LineSegments(
-    edges,
-    new THREE.LineBasicMaterial({
-      color: material.specular,
-      transparent: true,
-      opacity: 0.48,
-    })
-  );
-  mesh.add(line);
-  return mesh;
-}
-
-function buildHeroHologram(hero, mode, primaryHex, accentHex, isWireframe) {
-  const group = new THREE.Group();
-  const matPrimary = createHoloMaterial(primaryHex, accentHex, isWireframe);
-  const matAccent = createHoloMaterial(accentHex, '#ffffff', isWireframe);
-  const matSecondary = createHoloMaterial(hero.theme.secondary || accentHex, '#ffffff', isWireframe);
-
-  const id = hero.id;
-  const gearName = mode === 'suit' ? hero.gear[0]?.name || `${hero.alias} Suit` : hero.gear[1]?.name || hero.gear[0]?.name || 'Signature Weapon';
-
-  if (mode === 'weapon') {
-    if (id === 'captain-america' || id === 'sam-wilson') {
-      addPart(group, new THREE.CylinderGeometry(1.15, 1.15, 0.08, 48), matPrimary, {
-        pos: [0, 0.2, 0],
-        rot: [Math.PI / 2, 0, 0],
-        explode: [0, 0, -0.5],
-        label: 'VIBRANIUM RIM',
-        spec: '100% Kinetic Impact Attenuation',
-      });
-      addPart(group, new THREE.TorusGeometry(0.86, 0.06, 16, 48), matSecondary, {
-        pos: [0, 0.2, 0.06],
-        explode: [0, 0, 0.35],
-        label: 'DEFLECTOR RING',
-        spec: 'Ricochet Vector Stability: 99.8%',
-      });
-      addPart(group, new THREE.OctahedronGeometry(0.32, 0), matAccent, {
-        pos: [0, 0.2, 0.1],
-        explode: [0, 0, 0.85],
-        label: 'STAR CORE',
-        spec: 'Proto-Adamantium Alloy Hub',
-      });
-      addPart(group, new THREE.BoxGeometry(0.8, 0.14, 0.12), matSecondary, {
-        pos: [0, 0.2, -0.18],
-        explode: [0, 0, -0.95],
-        label: 'MAGNETIC HARNESS',
-        spec: 'Instant Gauntlet Recall Tether',
-      });
-    } else if (id === 'thor') {
-      addPart(group, new THREE.CylinderGeometry(0.065, 0.085, 2.35, 16), matSecondary, {
-        pos: [0, 0.1, 0],
-        rot: [0, 0, 0.18],
-        explode: [0, -0.5, 0],
-        label: 'GROOT HAFT',
-        spec: 'Living Flora-Fused Shaft',
-      });
-      addPart(group, new THREE.BoxGeometry(0.72, 0.56, 0.32), matPrimary, {
-        pos: [0.16, 0.95, 0],
-        rot: [0, 0, 0.18],
-        explode: [0.65, 0.45, 0],
-        label: 'URU AXE BLADE',
-        spec: 'Nidavellir Neutron-Star Forged',
-      });
-      addPart(group, new THREE.CylinderGeometry(0.24, 0.24, 0.42, 8), matAccent, {
-        pos: [-0.3, 1.02, 0],
-        rot: [0, 0, Math.PI / 2 + 0.18],
-        explode: [-0.65, 0.45, 0],
-        label: 'HAMMER POLL',
-        spec: 'Odinforce Concussive Striker',
-      });
-      addPart(group, new THREE.TorusGeometry(0.75, 0.025, 12, 48), matAccent, {
-        pos: [0, 0.95, 0],
-        rot: [Math.PI / 3, 0.4, 0],
-        explode: [0, 0.8, 0.4],
-        label: 'BIFROST CONDUIT',
-        spec: 'Inter-Realm Portal Summoner',
-      });
-    } else if (id === 'doctor-strange') {
-      addPart(group, new THREE.TorusGeometry(1.05, 0.035, 16, 64), matPrimary, {
-        pos: [0, 0.2, 0],
-        explode: [0, 0, 0.5],
-        label: 'OUTER MANDALA',
-        spec: 'Eldritch Dimensional Seal',
-      });
-      addPart(group, new THREE.BoxGeometry(1.42, 1.42, 0.04), matSecondary, {
-        pos: [0, 0.2, 0],
-        rot: [0, 0, Math.PI / 4],
-        explode: [0.55, 0.35, -0.3],
-        label: 'ASTRAL SQUARE',
-        spec: 'Mirror Dimension Anchor',
-      });
-      addPart(group, new THREE.OctahedronGeometry(0.32, 1), matAccent, {
-        pos: [0, 0.2, 0.08],
-        explode: [0, 0, 0.95],
-        label: 'EYE OF AGAMOTTO',
-        spec: 'Temporal Singularity Core',
-      });
-      addPart(group, new THREE.TorusGeometry(0.55, 0.025, 12, 48), matAccent, {
-        pos: [0, 0.2, -0.08],
-        explode: [-0.55, -0.35, -0.6],
-        label: 'SLING RING',
-        spec: 'Multiversal Gateway Focus',
-      });
-    } else if (id === 'shang-chi') {
-      for (let i = 0; i < 10; i++) {
-        const ang = (i / 10) * Math.PI * 2;
-        addPart(group, new THREE.TorusGeometry(0.28, 0.05, 12, 32), i % 2 === 0 ? matPrimary : matAccent, {
-          pos: [Math.cos(ang) * 0.95, 0.2 + Math.sin(ang) * 0.45, Math.sin(ang) * 0.65],
-          rot: [ang, ang * 0.5, 0],
-          explode: [Math.cos(ang) * 0.8, Math.sin(ang) * 0.6, Math.sin(ang) * 0.7],
-          label: i === 0 ? 'TEN RINGS ARRAY' : i === 3 ? 'KINETIC ORBIT' : i === 6 ? 'DRAGON RESONANCE' : '',
-          spec: i === 0 ? 'Cosmic Longevity & Blast Conduit' : i === 3 ? 'Telekinetic Range: 120m' : 'Ta Lo Mystic Frequency',
-        });
-      }
-    } else if (id === 'wolverine' || id === 'black-panther' || id === 'deadpool') {
-      [-0.26, 0, 0.26].forEach((offset, idx) => {
-        addPart(group, new THREE.ConeGeometry(0.055, 1.85, 6), idx === 1 ? matAccent : matPrimary, {
-          pos: [offset, 0.35, 0],
-          rot: [0.18, 0, 0],
-          explode: [offset * 1.9, 0.55, 0.4],
-          label: idx === 0 ? 'OUTER BLADE' : idx === 1 ? 'PRIMARY EDGE' : 'INNER BLADE',
-          spec: id === 'black-panther' ? 'Anti-Metal Vibranium Talon' : 'Pure Indestructible Adamantium',
-        });
-      });
-      addPart(group, new THREE.BoxGeometry(0.85, 0.36, 0.48), matSecondary, {
-        pos: [0, -0.55, 0.06],
-        explode: [0, -0.7, -0.35],
-        label: 'GAUNTLET HOUSING',
-        spec: 'Sub-Dermal Actuator Mount',
-      });
-    } else {
-      // High-tech Reactor / Blaster / Mystic Artifact Core Assembly
-      addPart(group, new THREE.TorusGeometry(0.88, 0.08, 16, 48), matPrimary, {
-        pos: [0, 0.2, 0],
-        explode: [0, 0, 0.55],
-        label: 'PRIMARY EMITTER',
-        spec: `${gearName} Output Ring`,
-      });
-      addPart(group, new THREE.IcosahedronGeometry(0.42, 1), matAccent, {
-        pos: [0, 0.2, 0],
-        explode: [0, 0.65, 0],
-        label: 'ENERGY CORE',
-        spec: 'Zero-Point Containment Node',
-      });
-      addPart(group, new THREE.TorusGeometry(0.55, 0.04, 12, 36), matSecondary, {
-        pos: [0, 0.2, 0],
-        rot: [Math.PI / 2, 0, 0],
-        explode: [0.6, -0.4, 0],
-        label: 'STABILIZER COIL',
-        spec: 'Harmonic Field Regulator',
-      });
-      addPart(group, new THREE.CylinderGeometry(0.28, 0.38, 0.7, 12), matPrimary, {
-        pos: [0, -0.45, 0],
-        explode: [0, -0.75, 0],
-        label: 'POWER CHASSIS',
-        spec: 'Thermal Dissipation Base',
-      });
-    }
-  } else {
-    // SUIT / HELMET / UNIFORM HOLOGRAPHIC ASSEMBLY
-    addPart(group, new THREE.DodecahedronGeometry(0.68, 1), matPrimary, {
-      pos: [0, 0.45, 0],
-      explode: [0, 0.75, 0],
-      label: 'CRANIAL SHELL',
-      spec: `${MATERIAL_BY_HERO[id] || 'Stark Tactical Alloy'}`,
-    });
-    addPart(group, new THREE.BoxGeometry(0.76, 0.22, 0.52), matAccent, {
-      pos: [0, 0.52, 0.44],
-      explode: [0, 0.25, 0.9],
-      label: 'OPTIC VISOR / HUD',
-      spec: 'Biometric Target Tracking Array',
-    });
-    addPart(group, new THREE.CylinderGeometry(0.54, 0.78, 0.85, 8), matSecondary, {
-      pos: [0, -0.35, 0],
-      explode: [0, -0.65, 0],
-      label: 'TORSO CHASSIS',
-      spec: 'Reinforced Kinetic Armor Plate',
-    });
-    addPart(group, new THREE.TorusGeometry(0.32, 0.055, 14, 32), matAccent, {
-      pos: [0, -0.25, 0.58],
-      explode: [0, -0.1, 1.05],
-      label: 'CHEST CORE NODE',
-      spec: 'Primary Suit Power Conduit',
-    });
-    addPart(group, new THREE.BoxGeometry(0.32, 0.58, 0.44), matPrimary, {
-      pos: [-0.82, -0.15, 0],
-      rot: [0, 0, 0.22],
-      explode: [-0.9, 0.15, 0],
-      label: 'LEFT PAULDRON',
-      spec: 'Articulated Shoulder Guard',
-    });
-    addPart(group, new THREE.BoxGeometry(0.32, 0.58, 0.44), matPrimary, {
-      pos: [0.82, -0.15, 0],
-      rot: [0, 0, -0.22],
-      explode: [0.9, 0.15, 0],
-      label: 'RIGHT PAULDRON',
-      spec: 'Articulated Shoulder Guard',
-    });
+function getCallouts(hero, projectionType, gearItem) {
+  const alloy = MATERIAL_BY_HERO[hero.id] || 'Stark Adaptive Composite';
+  if (projectionType === 'suit') {
+    return [
+      {
+        id: 'chassis',
+        side: 'left-top',
+        anchor: { x: 34, y: 28 },
+        title: 'CRANIAL / OPTIC MATRIX',
+        metric: 'MK-IX HUD LOCK',
+        detail: `${hero.alias} tactical visor & neural link calibration at 99.8% coherence.`,
+      },
+      {
+        id: 'armor',
+        side: 'left-bottom',
+        anchor: { x: 38, y: 66 },
+        title: 'CHASSIS ALLOY',
+        metric: alloy.split('//')[0].trim().slice(0, 24).toUpperCase(),
+        detail: `Structural lattice verified: ${alloy}. Zero micro-fractures under Mach stress.`,
+      },
+      {
+        id: 'core',
+        side: 'right-top',
+        anchor: { x: 56, y: 38 },
+        title: 'ENERGY CONDUIT',
+        metric: `OUTPUT ${hero.stats.energy}%`,
+        detail: `Sub-surface power distribution routing kinetic & directed energy across suit nodes.`,
+      },
+      {
+        id: 'telemetry',
+        side: 'right-bottom',
+        anchor: { x: 64, y: 70 },
+        title: 'COMBAT TELEMETRY',
+        metric: `${hero.threatLevel}`,
+        detail: `Field survivability rating ${hero.stats.combat}/100 with active inertial dampening.`,
+      },
+    ];
   }
 
-  return group;
+  return [
+    {
+      id: 'emitter',
+      side: 'left-top',
+      anchor: { x: 36, y: 30 },
+      title: 'PRIMARY EMITTER',
+      metric: gearItem?.type?.toUpperCase() || 'WEAPON MODULE',
+      detail: gearItem?.description || `${hero.alias} offensive focal array at peak discharge.`,
+    },
+    {
+      id: 'lattice',
+      side: 'left-bottom',
+      anchor: { x: 40, y: 66 },
+      title: 'MOLECULAR MATRIX',
+      metric: alloy.split('//')[0].trim().slice(0, 24).toUpperCase(),
+      detail: `Reinforced molecular core forged from ${alloy} for sustained combat output.`,
+    },
+    {
+      id: 'harmonic',
+      side: 'right-top',
+      anchor: { x: 60, y: 34 },
+      title: 'KINETIC VECTOR',
+      metric: `STR ${hero.stats.strength} // CMB ${hero.stats.combat}`,
+      detail: `Stabilized recoil & trajectory guidance calibrated for ${hero.alias}'s strike profile.`,
+    },
+    {
+      id: 'signature',
+      side: 'right-bottom',
+      anchor: { x: 64, y: 68 },
+      title: 'OUTPUT SIGNATURE',
+      metric: `ENERGY ${hero.stats.energy}%`,
+      detail: `Harmonic signature locked to ${hero.code} combat frequency with zero drift.`,
+    },
+  ];
+}
+
+// Sobel edge-detection blueprint canvas for STARK BLUEPRINT mode
+function BlueprintEdgeCanvas({ imageSrc, primaryColor }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const canvas = canvasRef.current;
+    if (!canvas || !imageSrc) return;
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (cancelled || !canvasRef.current) return;
+      const w = 480;
+      const h = 270;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Cover-crop draw to match aspect-video center framing
+      const scale = Math.max(w / img.width, h / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      const dx = (w - dw) / 2;
+      const dy = (h - dh) / 2;
+      ctx.drawImage(img, dx, dy, dw, dh);
+
+      try {
+        const src = ctx.getImageData(0, 0, w, h);
+        const d = src.data;
+        const gray = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) {
+          const idx = i * 4;
+          gray[i] = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
+        }
+
+        const out = ctx.createImageData(w, h);
+        const od = out.data;
+
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const p = y * w + x;
+            const gx =
+              -gray[p - w - 1] +
+              gray[p - w + 1] -
+              2 * gray[p - 1] +
+              2 * gray[p + 1] -
+              gray[p + w - 1] +
+              gray[p + w + 1];
+            const gy =
+              -gray[p - w - 1] -
+              2 * gray[p - w] -
+              gray[p - w + 1] +
+              gray[p + w - 1] +
+              2 * gray[p + w] +
+              gray[p + w + 1];
+            const mag = Math.min(255, Math.sqrt(gx * gx + gy * gy) * 1.15);
+            const oidx = p * 4;
+            const lum = gray[p];
+            if (mag > 42) {
+              od[oidx] = 110;
+              od[oidx + 1] = Math.min(255, 195 + mag * 0.24);
+              od[oidx + 2] = 255;
+              od[oidx + 3] = Math.min(255, Math.round(mag * 1.2));
+            } else {
+              // Deep CAD blueprint tint
+              od[oidx] = 6;
+              od[oidx + 1] = Math.round(18 + lum * 0.16);
+              od[oidx + 2] = Math.round(42 + lum * 0.28);
+              od[oidx + 3] = 215;
+            }
+          }
+        }
+        ctx.putImageData(out, 0, 0);
+      } catch {
+        // Ignore CORS canvas taint errors gracefully
+      }
+    };
+    img.src = imageSrc;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [imageSrc, primaryColor]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 w-full h-full object-cover pointer-events-none mix-blend-screen opacity-95"
+    />
+  );
+}
+
+// Rising volumetric projector rays beneath the floating hologram plane
+function ProjectorBeamsCanvas({ primaryColor }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let animId;
+
+    const particles = Array.from({ length: 38 }, () => ({
+      x: 0.16 + Math.random() * 0.68,
+      y: Math.random(),
+      speed: 0.002 + Math.random() * 0.004,
+      size: 1 + Math.random() * 2,
+      alpha: 0.2 + Math.random() * 0.6,
+    }));
+
+    const render = () => {
+      const w = canvas.clientWidth || 640;
+      const h = canvas.clientHeight || 420;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.clearRect(0, 0, w, h);
+
+      // Rising volumetric trapezoid cone from emitter base at bottom
+      const grad = ctx.createLinearGradient(0, h, 0, h * 0.15);
+      grad.addColorStop(0, `${primaryColor}55`);
+      grad.addColorStop(0.45, `${primaryColor}18`);
+      grad.addColorStop(1, 'transparent');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.34, h);
+      ctx.lineTo(w * 0.66, h);
+      ctx.lineTo(w * 0.9, h * 0.16);
+      ctx.lineTo(w * 0.1, h * 0.16);
+      ctx.closePath();
+      ctx.fill();
+
+      // Floating holographic motes rising upward
+      particles.forEach((p) => {
+        p.y -= p.speed;
+        if (p.y < 0.12) {
+          p.y = 0.98;
+          p.x = 0.2 + Math.random() * 0.6;
+        }
+        const px = p.x * w;
+        const py = p.y * h;
+        ctx.fillStyle = primaryColor;
+        ctx.globalAlpha = p.alpha * (p.y > 0.2 ? 0.75 : (p.y - 0.12) * 8);
+        ctx.beginPath();
+        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      animId = requestAnimationFrame(render);
+    };
+
+    animId = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(animId);
+  }, [primaryColor]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      aria-hidden="true"
+    />
+  );
 }
 
 export function HologramInspector({ hero }) {
-  const mountRef = useRef(null);
-  const [inspectMode, setInspectMode] = useState('suit'); // 'suit' | 'weapon'
-  const [isExploded, setIsExploded] = useState(false);
-  const [isWireframe, setIsWireframe] = useState(false);
-  const [isScanning, setIsScanning] = useState(false);
-  const [activePin, setActivePin] = useState(null);
-  const [projectedPins, setProjectedPins] = useState([]);
+  const [projectionType, setProjectionType] = useState('suit'); // 'suit' | 'weapon'
+  const [weaponIndex, setWeaponIndex] = useState(0);
+  const [visualMode, setVisualMode] = useState('hologram'); // 'hologram' | 'xray' | 'blueprint'
+  const [activeCalloutId, setActiveCalloutId] = useState('chassis');
+  const [rot, setRot] = useState({ x: 5, y: -7 });
+  const [zoom, setZoom] = useState(1);
+  const [fallbackLevel, setFallbackLevel] = useState(0);
 
-  const stateRef = useRef({ isExploded: false, isWireframe: false, isScanning: false });
-  useEffect(() => {
-    stateRef.current = { isExploded, isWireframe, isScanning };
-  }, [isExploded, isWireframe, isScanning]);
+  const stageRef = useRef(null);
+  const dragRef = useRef({ active: false, startX: 0, startY: 0, baseX: 5, baseY: -7 });
 
-  const primary = hero.theme.primary;
-  const accent = hero.theme.accent;
-  const materialLabel = useMemo(
-    () => MATERIAL_BY_HERO[hero.id] || 'Stark Industries Nanotech Composite',
-    [hero.id]
+  const { primary, secondary, accent, glow } = hero.theme;
+  const gearList = hero.gear || [];
+  const safeWeaponIdx = gearList.length ? weaponIndex % gearList.length : 0;
+  const activeGear = gearList[safeWeaponIdx] || gearList[0];
+
+  const primarySuitPath = `/images/suits/${hero.id}-suit.jpg?v=1`;
+  const primaryWeaponPath = activeGear?.image || hero.portraitUrl;
+
+  const currentImgSrc = useMemo(() => {
+    if (projectionType === 'suit') {
+      if (fallbackLevel === 0) return primarySuitPath;
+      if (fallbackLevel === 1 && hero.gallery?.[0]) return hero.gallery[0];
+      return hero.portraitUrl;
+    }
+    if (fallbackLevel === 0) return primaryWeaponPath;
+    if (fallbackLevel === 1 && hero.gallery?.[1]) return hero.gallery[1];
+    return hero.portraitUrl;
+  }, [projectionType, fallbackLevel, primarySuitPath, primaryWeaponPath, hero]);
+
+  const callouts = useMemo(
+    () => getCallouts(hero, projectionType, activeGear),
+    [hero, projectionType, activeGear]
   );
 
-  useEffect(() => {
-    const container = mountRef.current;
-    if (!container) return;
+  const selectedCallout =
+    callouts.find((c) => c.id === activeCalloutId) || callouts[0];
 
-    const width = container.clientWidth || 720;
-    const height = container.clientHeight || 420;
+  const leftCallouts = callouts.filter((c) => c.side.startsWith('left'));
+  const rightCallouts = callouts.filter((c) => c.side.startsWith('right'));
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 1.1, 4.4);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.enablePan = false;
-    controls.minDistance = 2.4;
-    controls.maxDistance = 7.2;
-    controls.autoRotate = true;
-    controls.autoRotateSpeed = 1.25;
-
-    // Lighting
-    scene.add(new THREE.AmbientLight('#ffffff', 0.65));
-    const keyLight = new THREE.DirectionalLight(primary, 2.4);
-    keyLight.position.set(3, 5, 4);
-    scene.add(keyLight);
-    const rimLight = new THREE.PointLight(accent, 2.2, 12);
-    rimLight.position.set(-3, 2, -2);
-    scene.add(rimLight);
-
-    // Stark Projector Base Pedestal & Concentric Telemetry Rings
-    const baseGroup = new THREE.Group();
-    baseGroup.position.y = -1.35;
-
-    const baseDisc = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.65, 1.85, 0.14, 48),
-      new THREE.MeshBasicMaterial({
-        color: primary,
-        transparent: true,
-        opacity: 0.18,
-        wireframe: true,
-      })
-    );
-    baseGroup.add(baseDisc);
-
-    const ring1 = new THREE.Mesh(
-      new THREE.RingGeometry(1.2, 1.26, 64),
-      new THREE.MeshBasicMaterial({ color: primary, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
-    );
-    ring1.rotation.x = -Math.PI / 2;
-    ring1.position.y = 0.08;
-    baseGroup.add(ring1);
-
-    const ring2 = new THREE.Mesh(
-      new THREE.RingGeometry(1.52, 1.56, 64),
-      new THREE.MeshBasicMaterial({ color: accent, side: THREE.DoubleSide, transparent: true, opacity: 0.5 })
-    );
-    ring2.rotation.x = -Math.PI / 2;
-    ring2.position.y = 0.08;
-    baseGroup.add(ring2);
-
-    // Volumetric Light Cone
-    const cone = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.15, 1.25, 2.8, 36, 1, true),
-      new THREE.MeshBasicMaterial({
-        color: primary,
-        transparent: true,
-        opacity: 0.06,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      })
-    );
-    cone.position.y = 1.45;
-    baseGroup.add(cone);
-    scene.add(baseGroup);
-
-    // Hero Hologram Model
-    const holoModel = buildHeroHologram(hero, inspectMode, primary, accent, isWireframe);
-    scene.add(holoModel);
-
-    // X-Ray Laser Scan Plane
-    const scanPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.4, 3.4),
-      new THREE.MeshBasicMaterial({
-        color: '#38bdf8',
-        transparent: true,
-        opacity: 0.0,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      })
-    );
-    scanPlane.rotation.x = Math.PI / 2;
-    scene.add(scanPlane);
-
-    // Orbiting Volumetric Dust Particles
-    const dustCount = 90;
-    const dustPos = new Float32Array(dustCount * 3);
-    for (let i = 0; i < dustCount; i++) {
-      dustPos[i * 3] = (Math.random() - 0.5) * 3.8;
-      dustPos[i * 3 + 1] = -1.2 + Math.random() * 2.8;
-      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 3.8;
-    }
-    const dustGeo = new THREE.BufferGeometry();
-    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
-    const dustPts = new THREE.Points(
-      dustGeo,
-      new THREE.PointsMaterial({
-        color: accent,
-        size: 0.045,
-        transparent: true,
-        opacity: 0.65,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    scene.add(dustPts);
-
-    const onResize = () => {
-      if (!container) return;
-      const nw = container.clientWidth || 720;
-      const nh = container.clientHeight || 420;
-      camera.aspect = nw / nh;
-      camera.updateProjectionMatrix();
-      renderer.setSize(nw, nh);
+  // Interactive 3D drag-to-orbit + subtle mouse tilt
+  const handlePointerDown = (e) => {
+    dragRef.current = {
+      active: true,
+      startX: e.clientX,
+      startY: e.clientY,
+      baseX: rot.x,
+      baseY: rot.y,
     };
-    window.addEventListener('resize', onResize);
-
-    let animId;
-    let lastPinSync = 0;
-    const tempVec = new THREE.Vector3();
-
-    const animate = (now) => {
-      const { isExploded: exp, isScanning: scan } = stateRef.current;
-
-      // Gentle float & pedestal spin
-      holoModel.position.y = Math.sin(now * 0.002) * 0.08;
-      ring1.rotation.z = now * 0.0008;
-      ring2.rotation.z = -now * 0.0005;
-      dustPts.rotation.y = now * 0.0003;
-
-      // Explode View smooth 3D interpolation
-      holoModel.children.forEach((mesh) => {
-        if (!mesh.userData?.basePos) return;
-        const target = exp
-          ? mesh.userData.basePos.clone().add(mesh.userData.explodeVec)
-          : mesh.userData.basePos;
-        mesh.position.lerp(target, 0.1);
-      });
-
-      // X-Ray Laser Sweep
-      if (scan) {
-        scanPlane.material.opacity = 0.34;
-        scanPlane.position.y = Math.sin(now * 0.004) * 1.35;
-      } else {
-        scanPlane.material.opacity = THREE.MathUtils.lerp(scanPlane.material.opacity, 0, 0.15);
-      }
-
-      controls.update();
-      renderer.render(scene, camera);
-
-      // Project 3D callout pin coordinates to 2D overlay at ~20fps
-      if (now - lastPinSync > 48) {
-        lastPinSync = now;
-        const w = container.clientWidth || 720;
-        const h = container.clientHeight || 420;
-        const pins = [];
-        holoModel.children.forEach((mesh, idx) => {
-          if (!mesh.userData?.label) return;
-          mesh.getWorldPosition(tempVec);
-          tempVec.project(camera);
-          if (tempVec.z < 1) {
-            const x = (tempVec.x * 0.5 + 0.5) * w;
-            const y = (-tempVec.y * 0.5 + 0.5) * h;
-            if (x > 24 && x < w - 24 && y > 24 && y < h - 24) {
-              pins.push({
-                id: `${idx}-${mesh.userData.label}`,
-                label: mesh.userData.label,
-                spec: mesh.userData.spec,
-                x,
-                y,
-              });
-            }
-          }
-        });
-        setProjectedPins(pins.slice(0, 4));
-      }
-
-      animId = requestAnimationFrame(animate);
-    };
-
-    animId = requestAnimationFrame(animate);
-
-    return () => {
-      cancelAnimationFrame(animId);
-      window.removeEventListener('resize', onResize);
-      controls.dispose();
-      renderer.dispose();
-    };
-  }, [hero, inspectMode, isWireframe, primary, accent]);
-
-  const handleToggleScan = () => {
-    soundEngine.playClick();
-    setIsScanning((prev) => !prev);
   };
+
+  const handlePointerMove = (e) => {
+    if (dragRef.current.active) {
+      const dx = e.clientX - dragRef.current.startX;
+      const dy = e.clientY - dragRef.current.startY;
+      setRot({
+        x: Math.max(-22, Math.min(22, dragRef.current.baseX - dy * 0.14)),
+        y: Math.max(-34, Math.min(34, dragRef.current.baseY + dx * 0.18)),
+      });
+      return;
+    }
+
+    if (!stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setRot({
+      x: Number((-ny * 14).toFixed(2)),
+      y: Number((nx * 18).toFixed(2)),
+    });
+  };
+
+  const handlePointerUp = () => {
+    dragRef.current.active = false;
+  };
+
+  const handlePointerLeave = () => {
+    dragRef.current.active = false;
+    setRot({ x: 5, y: -7 });
+  };
+
+  // Visual shader filters for the 3 authentic projection modes
+  const imageFilterStyle = useMemo(() => {
+    if (visualMode === 'xray') {
+      return {
+        filter: 'invert(0.92) hue-rotate(175deg) contrast(1.55) saturate(1.9) brightness(1.04)',
+      };
+    }
+    if (visualMode === 'blueprint') {
+      return {
+        filter: 'grayscale(1) contrast(1.65) brightness(0.65)',
+      };
+    }
+    return {
+      filter: 'contrast(1.08) saturate(1.14) brightness(1.03)',
+    };
+  }, [visualMode]);
+
+  const alloySpec = MATERIAL_BY_HERO[hero.id] || 'Stark Adaptive Composite';
 
   return (
     <section
-      className="rounded-3xl hud-glass border p-5 sm:p-8 mt-6 overflow-hidden relative"
+      className="rounded-3xl hud-glass border overflow-hidden mt-6"
       style={{
         borderColor: `${primary}44`,
-        boxShadow: `0 20px 55px -20px ${hero.theme.glow}`,
+        boxShadow: `0 25px 75px -25px ${glow}`,
       }}
     >
-      {/* Header + Suit/Weapon Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+      {/* Top Workshop Bar */}
+      <div className="px-5 sm:px-7 py-4 border-b border-white/10 bg-black/55 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
-            TONY STARK WORKSHOP // INTERACTIVE 3D LAB
+          <p className="font-mono-hud text-[11px] tracking-[0.28em] text-sky-300 uppercase">
+            STARK INDUSTRIES // PHOTOREALISTIC HOLOGRAM LAB
           </p>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-white mt-0.5 flex items-center gap-2.5">
+          <h2 className="font-display text-lg sm:text-xl font-bold text-white mt-0.5 flex items-center gap-2.5">
             <span
               className="w-2.5 h-2.5 rounded-full animate-pulse"
-              style={{ backgroundColor: primary }}
+              style={{ backgroundColor: primary, boxShadow: `0 0 12px ${primary}` }}
             />
-            STARK HOLOGRAPHIC PROJECTION LAB
+            SUIT &amp; WEAPON PROJECTION STAGE
           </h2>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playClick();
-              setInspectMode('suit');
-              setActivePin(null);
-            }}
-            className={`px-3.5 py-2 rounded-xl border font-mono-hud text-xs tracking-wider uppercase cursor-pointer transition-all ${
-              inspectMode === 'suit'
-                ? 'text-slate-950 font-bold'
-                : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
-            }`}
-            style={
-              inspectMode === 'suit'
-                ? { backgroundColor: primary, borderColor: primary }
-                : undefined
-            }
-          >
-            SUIT / UNIFORM
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playClick();
-              setInspectMode('weapon');
-              setActivePin(null);
-            }}
-            className={`px-3.5 py-2 rounded-xl border font-mono-hud text-xs tracking-wider uppercase cursor-pointer transition-all ${
-              inspectMode === 'weapon'
-                ? 'text-slate-950 font-bold'
-                : 'bg-white/5 border-white/10 text-slate-300 hover:bg-white/10'
-            }`}
-            style={
-              inspectMode === 'weapon'
-                ? { backgroundColor: primary, borderColor: primary }
-                : undefined
-            }
-          >
-            SIGNATURE WEAPON
-          </button>
+        {/* Target Switcher + Mode Controls */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center p-1 rounded-xl bg-black/70 border border-white/15">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setProjectionType('suit');
+                setFallbackLevel(0);
+                setActiveCalloutId('chassis');
+              }}
+              className={`px-3 py-1.5 rounded-lg font-mono-hud text-[11px] tracking-wider transition-all cursor-pointer ${
+                projectionType === 'suit'
+                  ? 'text-slate-950 font-bold'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+              style={
+                projectionType === 'suit'
+                  ? { backgroundColor: primary, boxShadow: `0 0 14px ${primary}77` }
+                  : undefined
+              }
+            >
+              SUIT / UNIFORM
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setProjectionType('weapon');
+                setFallbackLevel(0);
+                setActiveCalloutId('emitter');
+              }}
+              className={`px-3 py-1.5 rounded-lg font-mono-hud text-[11px] tracking-wider transition-all cursor-pointer ${
+                projectionType === 'weapon'
+                  ? 'text-slate-950 font-bold'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+              style={
+                projectionType === 'weapon'
+                  ? { backgroundColor: primary, boxShadow: `0 0 14px ${primary}77` }
+                  : undefined
+              }
+            >
+              SIGNATURE WEAPON
+            </button>
+          </div>
+
+          {/* 3 Photorealistic Visual Modes */}
+          <div className="flex flex-wrap items-center gap-1.5 font-mono-hud text-[11px]">
+            {[
+              { id: 'hologram', label: '[ HOLOGRAM ]' },
+              { id: 'xray', label: '[ X-RAY / THERMAL ]' },
+              { id: 'blueprint', label: '[ STARK BLUEPRINT ]' },
+            ].map((m) => {
+              const active = visualMode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setVisualMode(m.id);
+                  }}
+                  className={`px-2.5 py-1.5 rounded-lg border transition-all cursor-pointer ${
+                    active
+                      ? 'text-white border-sky-400/70 bg-sky-500/20 shadow-[0_0_14px_rgba(56,189,248,0.28)]'
+                      : 'text-slate-300 border-white/15 bg-white/5 hover:bg-white/10'
+                  }`}
+                  style={
+                    active
+                      ? { borderColor: primary, backgroundColor: `${primary}28` }
+                      : undefined
+                  }
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* 3D WebGL Hologram Viewport */}
-      <div className="relative h-[380px] sm:h-[440px] w-full rounded-2xl border border-white/10 bg-[#02050c] overflow-hidden">
-        {/* Radial Projector Floor Glow */}
+      {/* Main Photorealistic 3D Stage + Non-Overlapping Outer Callout Columns */}
+      <div className="relative bg-[#03060d] p-4 sm:p-6 overflow-hidden">
+        {/* Radial Depth Backdrop & volumetric rays */}
         <div
-          className="absolute inset-0 pointer-events-none"
+          className="absolute inset-0 pointer-events-none opacity-45"
           style={{
-            background: `radial-gradient(circle at 50% 82%, ${primary}2e 0%, transparent 62%)`,
+            background: `radial-gradient(circle at 50% 45%, ${primary}22 0%, transparent 64%)`,
           }}
         />
+        <ProjectorBeamsCanvas primaryColor={primary} />
 
-        {/* Three.js Canvas Mount */}
-        <div
-          ref={mountRef}
-          className="w-full h-full cursor-grab active:cursor-grabbing"
-        />
-
-        {/* Floating Clickable 3D Callout Pins */}
-        <div className="absolute inset-0 pointer-events-none">
-          {projectedPins.map((pin) => {
-            const selected = activePin?.label === pin.label;
-            return (
-              <button
-                key={pin.id}
-                type="button"
-                onClick={() => {
-                  soundEngine.playHover(840);
-                  setActivePin(selected ? null : pin);
-                }}
-                style={{ left: `${pin.x}px`, top: `${pin.y}px` }}
-                className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 group flex items-center gap-1.5 cursor-pointer"
-              >
-                <span
-                  className="w-3 h-3 rounded-full border-2 border-white shadow-[0_0_12px_currentColor] transition-transform group-hover:scale-125"
-                  style={{ backgroundColor: primary, color: primary }}
-                />
-                <span
-                  className={`px-2 py-0.5 rounded bg-black/80 border font-mono-hud text-[9px] tracking-widest uppercase backdrop-blur-md whitespace-nowrap transition-colors ${
-                    selected ? 'text-white' : 'text-slate-300 group-hover:text-white'
+        {/* Weapon Selector Pills when inspecting Signature Weapon */}
+        {projectionType === 'weapon' && gearList.length > 1 && (
+          <div className="relative z-20 flex flex-wrap items-center justify-center gap-2 mb-4">
+            {gearList.map((g, i) => {
+              const isSel = i === safeWeaponIdx;
+              return (
+                <button
+                  key={g.name}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setWeaponIndex(i);
+                    setFallbackLevel(0);
+                  }}
+                  className={`px-3 py-1 rounded-full font-mono-hud text-[10px] tracking-wider uppercase border transition-all cursor-pointer ${
+                    isSel ? 'text-slate-950 font-bold' : 'text-slate-300 border-white/15 bg-black/60 hover:text-white'
                   }`}
-                  style={{ borderColor: selected ? primary : 'rgba(255,255,255,0.2)' }}
+                  style={isSel ? { backgroundColor: primary, borderColor: primary } : undefined}
                 >
-                  {pin.label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Top-Left Drag/Zoom Hint + Active Material Telemetry */}
-        <div className="absolute top-3.5 left-4 pointer-events-none space-y-1">
-          <div className="font-mono-hud text-[10px] tracking-[0.22em] text-slate-400">
-            DRAG TO ROTATE 360° // SCROLL TO ZOOM
-          </div>
-          {isScanning && (
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-sky-500/20 border border-sky-400/50 font-mono-hud text-[10px] text-sky-200 animate-pulse">
-              X-RAY SCAN ACTIVE // {materialLabel.toUpperCase()}
-            </div>
-          )}
-        </div>
-
-        {/* Selected Callout Telemetry Card */}
-        {activePin && (
-          <div
-            className="absolute bottom-4 left-4 right-4 sm:right-auto sm:w-80 rounded-xl border bg-black/85 backdrop-blur-md p-3.5"
-            style={{ borderColor: primary }}
-          >
-            <div className="flex items-center justify-between mb-1">
-              <span
-                className="font-mono-hud text-[10px] tracking-widest uppercase font-bold"
-                style={{ color: accent }}
-              >
-                COMPONENT TELEMETRY // {activePin.label}
-              </span>
-              <button
-                type="button"
-                onClick={() => setActivePin(null)}
-                className="font-mono-hud text-[10px] text-slate-400 hover:text-white cursor-pointer"
-              >
-                [X]
-              </button>
-            </div>
-            <p className="text-xs text-slate-200">{activePin.spec}</p>
+                  {g.name}
+                </button>
+              );
+            })}
           </div>
         )}
+
+        {/* 12-Column Responsive Layout: Left Callouts | Center 3D Photo Stage | Right Callouts */}
+        <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-5 items-center">
+          {/* Left Outer Callout Stack (Never Overlaps Image) */}
+          <div className="xl:col-span-3 flex flex-col gap-3 order-2 xl:order-1">
+            {leftCallouts.map((c) => {
+              const isSelected = c.id === selectedCallout.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setActiveCalloutId(c.id);
+                  }}
+                  className="relative text-left p-3.5 rounded-2xl border backdrop-blur-md transition-all cursor-pointer"
+                  style={{
+                    borderColor: isSelected ? primary : 'rgba(255,255,255,0.12)',
+                    backgroundColor: isSelected ? `${primary}22` : 'rgba(6, 10, 20, 0.85)',
+                    boxShadow: isSelected ? `0 0 22px ${primary}35` : 'none',
+                  }}
+                >
+                  {/* Angled Stark Connector Indicator */}
+                  <span
+                    className="hidden xl:block absolute -right-5 top-1/2 -translate-y-1/2 w-5 h-[2px]"
+                    style={{
+                      background: isSelected
+                        ? `linear-gradient(90deg, ${primary}, #ffffff)`
+                        : 'rgba(255,255,255,0.22)',
+                    }}
+                  />
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-mono-hud text-[10px] tracking-widest text-slate-400">
+                      {c.title}
+                    </span>
+                    <span
+                      className="w-2 h-2 rounded-full"
+                      style={{
+                        backgroundColor: isSelected ? primary : '#475569',
+                        boxShadow: isSelected ? `0 0 8px ${primary}` : 'none',
+                      }}
+                    />
+                  </div>
+                  <div className="font-display text-xs font-bold truncate" style={{ color: accent }}>
+                    {c.metric}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Center 3D Mouse-Tilting Photorealistic Holographic Glass Plane */}
+          <div
+            ref={stageRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerLeave={handlePointerLeave}
+            className="xl:col-span-6 order-1 xl:order-2 flex flex-col items-center justify-center py-2 select-none cursor-grab active:cursor-grabbing"
+            style={{ perspective: 1200 }}
+          >
+            <div
+              className="relative w-full max-w-2xl aspect-video transition-transform duration-150 ease-out"
+              style={{
+                transformStyle: 'preserve-3d',
+                transform: `rotateX(${rot.x}deg) rotateY(${rot.y}deg) scale(${zoom})`,
+              }}
+            >
+              {/* Back Depth Telemetry Frame */}
+              <div
+                className="absolute -inset-2 rounded-2xl border pointer-events-none"
+                style={{
+                  transform: 'translateZ(-28px)',
+                  borderColor: `${primary}40`,
+                  background: `linear-gradient(135deg, ${primary}12, transparent)`,
+                }}
+              />
+
+              {/* Main Photorealistic Glass Plane */}
+              <div
+                className="relative w-full h-full rounded-2xl overflow-hidden border bg-slate-950 shadow-2xl"
+                style={{
+                  transform: 'translateZ(10px)',
+                  borderColor: `${primary}99`,
+                  boxShadow: `0 20px 60px -15px ${glow}, 0 0 28px ${primary}44, inset 0 0 24px ${primary}44`,
+                }}
+              >
+                <img
+                  src={currentImgSrc}
+                  alt={
+                    projectionType === 'suit'
+                      ? `${hero.alias} MCU Suit`
+                      : activeGear?.name || `${hero.alias} Weapon`
+                  }
+                  crossOrigin="anonymous"
+                  onError={() => setFallbackLevel((l) => Math.min(l + 1, 2))}
+                  style={imageFilterStyle}
+                  className="w-full h-full object-cover object-center transition-all duration-500"
+                />
+
+                {/* STARK BLUEPRINT Sobel Edge Shader Overlay */}
+                {visualMode === 'blueprint' && (
+                  <BlueprintEdgeCanvas
+                    imageSrc={currentImgSrc}
+                    primaryColor={primary}
+                  />
+                )}
+
+                {/* X-RAY Thermal Heatmap Hotspot Pulse */}
+                {visualMode === 'xray' && (
+                  <div
+                    className="absolute inset-0 pointer-events-none mix-blend-screen opacity-75"
+                    style={{
+                      background: `radial-gradient(circle at ${selectedCallout.anchor.x}% ${selectedCallout.anchor.y}%, rgba(255,95,40,0.65) 0%, rgba(56,189,248,0.22) 28%, transparent 62%)`,
+                    }}
+                  />
+                )}
+
+                {/* HOLOGRAM Micro-Scanlines & Chromatic Edge Sheen */}
+                <div
+                  className="absolute inset-0 pointer-events-none opacity-45"
+                  style={{
+                    backgroundImage: `repeating-linear-gradient(0deg, transparent 0px, transparent 2px, ${primary}18 3px)`,
+                  }}
+                />
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(125deg, rgba(255,255,255,0.12) 0%, transparent 32%, transparent 72%, rgba(56,189,248,0.12) 100%)',
+                    boxShadow: `inset 0 0 38px ${secondary}55`,
+                  }}
+                />
+
+                {/* Sweeping Vertical Laser Scanner Beam (Blueprint / X-Ray) */}
+                {(visualMode === 'blueprint' || visualMode === 'xray') && (
+                  <motion.div
+                    initial={{ left: '-8%' }}
+                    animate={{ left: ['-8%', '108%'] }}
+                    transition={{ duration: 2.6, repeat: Infinity, ease: 'linear' }}
+                    className="absolute inset-y-0 w-10 pointer-events-none"
+                    style={{
+                      background: `linear-gradient(90deg, transparent, ${
+                        visualMode === 'xray' ? '#fb7185' : '#38bdf8'
+                      }, transparent)`,
+                      opacity: 0.75,
+                    }}
+                  />
+                )}
+
+                {/* Single Active Pinpoint Target Reticle on Photo */}
+                <div
+                  className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-300"
+                  style={{
+                    left: `${selectedCallout.anchor.x}%`,
+                    top: `${selectedCallout.anchor.y}%`,
+                    transform: 'translate(-50%, -50%) translateZ(22px)',
+                  }}
+                >
+                  <div
+                    className="w-8 h-8 rounded-full border-2 animate-ping opacity-55"
+                    style={{ borderColor: accent }}
+                  />
+                  <div
+                    className="absolute inset-1.5 rounded-full border"
+                    style={{
+                      borderColor: '#ffffff',
+                      backgroundColor: `${primary}55`,
+                      boxShadow: `0 0 14px ${primary}`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Front Floating HUD Bracket Layer */}
+              <div
+                className="absolute inset-2 rounded-xl border border-dashed pointer-events-none opacity-45"
+                style={{
+                  transform: 'translateZ(30px)',
+                  borderColor: primary,
+                }}
+              >
+                <div className="absolute top-2.5 left-3 font-mono-hud text-[9px] tracking-[0.22em] text-sky-200 bg-black/70 px-2 py-0.5 rounded border border-white/10">
+                  {visualMode.toUpperCase()} // DRAG 3D STAGE
+                </div>
+                <div className="absolute bottom-2.5 right-3 font-mono-hud text-[9px] tracking-[0.2em] text-slate-200 bg-black/70 px-2 py-0.5 rounded border border-white/10">
+                  {projectionType === 'suit' ? `${hero.alias.toUpperCase()} UNIFORM` : activeGear?.name?.toUpperCase()}
+                </div>
+              </div>
+            </div>
+
+            {/* Glowing Circular Stark Projector Ring Base Underneath */}
+            <div className="relative w-72 sm:w-96 h-11 mt-5 flex items-center justify-center pointer-events-none">
+              <div
+                className="absolute inset-x-4 h-7 rounded-full border-2 opacity-75"
+                style={{
+                  borderColor: primary,
+                  boxShadow: `0 0 28px ${primary}88, inset 0 0 20px ${primary}66`,
+                  transform: 'rotateX(70deg)',
+                }}
+              />
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
+                className="w-48 sm:w-64 h-12 rounded-full border border-dashed opacity-70"
+                style={{
+                  borderColor: accent,
+                  transform: 'rotateX(72deg)',
+                }}
+              />
+              <div
+                className="w-24 h-2 rounded-full blur-sm opacity-90"
+                style={{ backgroundColor: primary }}
+              />
+            </div>
+
+            {/* Quick Zoom Controls */}
+            <div className="mt-1 flex items-center gap-2 font-mono-hud text-[10px]">
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setZoom((z) => Math.max(0.88, Number((z - 0.1).toFixed(2))));
+                }}
+                className="px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer"
+              >
+                - ZOOM
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setZoom(1);
+                  setRot({ x: 5, y: -7 });
+                }}
+                className="px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-sky-300 cursor-pointer"
+              >
+                RESET {Math.round(zoom * 100)}%
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setZoom((z) => Math.min(1.18, Number((z + 0.1).toFixed(2))));
+                }}
+                className="px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer"
+              >
+                + ZOOM
+              </button>
+            </div>
+          </div>
+
+          {/* Right Outer Callout Stack (Never Overlaps Image) */}
+          <div className="xl:col-span-3 flex flex-col gap-3 order-3">
+            {rightCallouts.map((c) => {
+              const isSelected = c.id === selectedCallout.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setActiveCalloutId(c.id);
+                  }}
+                  className="relative text-left p-3.5 rounded-2xl border backdrop-blur-md transition-all cursor-pointer"
+                  style={{
+                    borderColor: isSelected ? primary : 'rgba(255,255,255,0.12)',
+                    backgroundColor: isSelected ? `${primary}22` : 'rgba(6, 10, 20, 0.85)',
+                    boxShadow: isSelected ? `0 0 22px ${primary}35` : 'none',
+                  }}
+                >
+                  <span
+                    className="hidden xl:block absolute -left-5 top-1/2 -translate-y-1/2 w-5 h-[2px]"
+                    style={{
+                      background: isSelected
+                        ? `linear-gradient(90deg, #ffffff, ${primary})`
+                        : 'rgba(255,255,255,0.22)',
+                    }}
+                  />
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-mono-hud text-[10px] tracking-widest text-slate-400">
+                      {c.title}
+                    </span>
+                    <span
+                      className="w-2 h-2 rounded-full"
+                      style={{
+                        backgroundColor: isSelected ? primary : '#475569',
+                        boxShadow: isSelected ? `0 0 8px ${primary}` : 'none',
+                      }}
+                    />
+                  </div>
+                  <div className="font-display text-xs font-bold truncate" style={{ color: accent }}>
+                    {c.metric}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
 
-      {/* Tony Stark Workshop Control Strip */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playClick();
-              setIsExploded((v) => !v);
-            }}
-            className={`px-4 py-2 rounded-xl border font-mono-hud text-xs tracking-widest uppercase cursor-pointer transition-all ${
-              isExploded
-                ? 'bg-sky-500/25 border-sky-400 text-sky-100'
-                : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
-            }`}
-          >
-            [ {isExploded ? 'ASSEMBLE PARTS' : 'EXPLODE VIEW'} ]
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playClick();
-              setIsWireframe((v) => !v);
-            }}
-            className={`px-4 py-2 rounded-xl border font-mono-hud text-xs tracking-widest uppercase cursor-pointer transition-all ${
-              isWireframe
-                ? 'bg-amber-500/20 border-amber-400 text-amber-100'
-                : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
-            }`}
-          >
-            [ {isWireframe ? 'SOLID HOLO' : 'WIREFRAME'} ]
-          </button>
-
-          <button
-            type="button"
-            onClick={handleToggleScan}
-            className={`px-4 py-2 rounded-xl border font-mono-hud text-xs tracking-widest uppercase cursor-pointer transition-all ${
-              isScanning
-                ? 'bg-cyan-500/25 border-cyan-300 text-cyan-100 shadow-[0_0_20px_rgba(34,211,238,0.4)]'
-                : 'bg-white/5 border-white/15 text-slate-300 hover:bg-white/10'
-            }`}
-          >
-            [ X-RAY SCAN ]
-          </button>
+      {/* Bottom Selected Callout Spec + Material Telemetry */}
+      <div className="px-5 sm:px-7 py-4 border-t border-white/10 bg-black/75 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="text-xs">
+          <div className="flex items-center gap-2 font-mono-hud text-[10px] tracking-widest uppercase mb-0.5">
+            <span style={{ color: primary }}>{selectedCallout.title}</span>
+            <span className="text-slate-600">//</span>
+            <span className="text-slate-400">{selectedCallout.metric}</span>
+          </div>
+          <p className="text-slate-200">{selectedCallout.detail}</p>
         </div>
 
-        <div className="font-mono-hud text-[11px] text-slate-400">
-          ALLOY: <span style={{ color: accent }}>{materialLabel}</span>
+        <div className="shrink-0 font-mono-hud text-[10px] tracking-widest text-slate-400 uppercase md:text-right">
+          <div>COMPOSITION: {alloySpec}</div>
+          <div className="text-slate-500 mt-0.5">
+            ANCHOR NODE [{selectedCallout.anchor.x}%, {selectedCallout.anchor.y}%]
+          </div>
         </div>
       </div>
     </section>
