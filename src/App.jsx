@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Search, X, Sparkles, Radar, Layers } from 'lucide-react';
 import { HEROES_DATA, HERO_CATEGORIES } from './data/heroesData';
@@ -10,8 +10,7 @@ import { HeroCard } from './components/HeroCard';
 import { SignatureAnimation } from './components/SignatureAnimation';
 import { HeroDossier } from './components/HeroDossier';
 import { CompareHeroesModal } from './components/CompareHeroesModal';
-import { InfinityVaultModal } from './components/InfinityVaultModal';
-import { InfinityStoneFXOverlay } from './components/InfinityStoneFXOverlay';
+import { GlobalIntelModal } from './components/GlobalIntelModal';
 import { VoiceQuizModal } from './components/VoiceQuizModal';
 
 export function App() {
@@ -19,83 +18,12 @@ export function App() {
   const [isMuted, setIsMuted] = useState(false);
   const [isAmbientOn, setIsAmbientOn] = useState(false);
   const [showCompare, setShowCompare] = useState(false);
-  const [showVault, setShowVault] = useState(false);
+  const [showIntel, setShowIntel] = useState(false);
   const [showQuiz, setShowQuiz] = useState(false);
-  const [stoneFX, setStoneFX] = useState(null);
-  const [snapMap, setSnapMap] = useState({});
   // Active state: null = Roster Grid | { hero, stage: 'animating' | 'dossier' }
   const [activeState, setActiveState] = useState(null);
   const [hoveredHero, setHoveredHero] = useState(null);
   const [fxOnSwitch, setFxOnSwitch] = useState(true);
-  const fxTimerRef = useRef(null);
-  const snapTimerRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (fxTimerRef.current) clearTimeout(fxTimerRef.current);
-      if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
-    };
-  }, []);
-
-  const triggerStoneFX = useCallback((effectId, durationMs = 2600) => {
-    if (fxTimerRef.current) clearTimeout(fxTimerRef.current);
-    setStoneFX(effectId);
-    fxTimerRef.current = setTimeout(() => {
-      setStoneFX(null);
-    }, durationMs);
-  }, []);
-
-  const handleInitiateSnap = useCallback(() => {
-    if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
-    setShowVault(false);
-    setActiveState(null);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    triggerStoneFX('snap-flash', 2300);
-
-    const shuffled = [...HEROES_DATA].sort(() => Math.random() - 0.5);
-    const half = shuffled.slice(0, Math.floor(HEROES_DATA.length / 2));
-
-    const dusting = {};
-    half.forEach((h) => {
-      dusting[h.id] = 'dusting';
-    });
-    setSnapMap(dusting);
-
-    snapTimerRef.current = setTimeout(() => {
-      const dusted = {};
-      half.forEach((h) => {
-        dusted[h.id] = 'dusted';
-      });
-      setSnapMap(dusted);
-    }, 2150);
-  }, [triggerStoneFX]);
-
-  const handleReverseSnap = useCallback(() => {
-    if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
-    setShowVault(false);
-    setActiveState(null);
-    triggerStoneFX('reverse-snap', 2400);
-
-    setSnapMap((prev) => {
-      const restoring = {};
-      Object.keys(prev).forEach((id) => {
-        restoring[id] = 'restoring';
-      });
-      return restoring;
-    });
-
-    snapTimerRef.current = setTimeout(() => {
-      setSnapMap({});
-    }, 1500);
-  }, [triggerStoneFX]);
-
-  const snappedCount = useMemo(
-    () =>
-      Object.values(snapMap).filter(
-        (v) => v === 'dusted' || v === 'dusting'
-      ).length,
-    [snapMap]
-  );
 
   // Roster filters
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -201,21 +129,15 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Full-Screen Infinity Stone & Snap VFX Overlay */}
+      {/* S.H.I.E.L.D. Global Incident Archive Modal */}
       <AnimatePresence>
-        {stoneFX && <InfinityStoneFXOverlay key={`fx-${stoneFX}`} effectId={stoneFX} />}
-      </AnimatePresence>
-
-      {/* Infinity Vault: 6 Interactive Stones & Thanos Snap Modal */}
-      <AnimatePresence>
-        {showVault && (
-          <InfinityVaultModal
-            onClose={() => setShowVault(false)}
-            onTriggerStoneFX={triggerStoneFX}
-            onInitiateSnap={handleInitiateSnap}
-            onReverseSnap={handleReverseSnap}
-            snappedCount={snappedCount}
-            totalHeroes={HEROES_DATA.length}
+        {showIntel && (
+          <GlobalIntelModal
+            onClose={() => setShowIntel(false)}
+            onSelectHero={(hero) => {
+              setShowIntel(false);
+              handleSelectHero(hero, true);
+            }}
           />
         )}
       </AnimatePresence>
@@ -232,7 +154,7 @@ export function App() {
         isAmbientOn={isAmbientOn}
         onToggleAmbient={handleToggleAmbient}
         onOpenCompare={() => setShowCompare(true)}
-        onOpenVault={() => setShowVault(true)}
+        onOpenIntel={() => setShowIntel(true)}
         onOpenQuiz={() => setShowQuiz(true)}
         onReplayIntro={() => setShowIntro(true)}
         onGoHome={() => {
@@ -242,7 +164,6 @@ export function App() {
         }}
         activeHero={activeState?.hero}
         heroCount={HEROES_DATA.length}
-        snappedCount={snappedCount}
       />
 
       {/* Main Content */}
@@ -382,40 +303,6 @@ export function App() {
                 </div>
               </div>
 
-              {/* Floating Time Stone Reversal Banner during The Blip */}
-              <AnimatePresence>
-                {snappedCount > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    className="mb-6 rounded-2xl border border-emerald-400/50 bg-emerald-950/45 backdrop-blur-xl px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_0_32px_rgba(34,197,94,0.22)]"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="w-3 h-3 rounded-full bg-emerald-400 animate-ping" />
-                      <div>
-                        <div className="font-mono-hud text-[10px] tracking-[0.24em] text-emerald-300 uppercase">
-                          INFINITY SNAP EXECUTED // {snappedCount} AVENGERS BLIPPED
-                        </div>
-                        <div className="font-display text-sm sm:text-base font-bold text-white">
-                          50% of the archive has turned to cosmic ash.
-                        </div>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playReverseSnap();
-                        handleReverseSnap();
-                      }}
-                      className="shrink-0 px-5 py-2.5 rounded-xl font-display text-xs font-black tracking-[0.16em] text-slate-950 bg-gradient-to-r from-emerald-300 via-green-400 to-teal-300 hover:brightness-110 shadow-[0_0_24px_rgba(34,197,94,0.5)] cursor-pointer transition-all"
-                    >
-                      [ USE TIME STONE: REVERSE SNAP ]
-                    </button>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
               {/* Hero Roster Grid */}
               {filteredHeroes.length > 0 ? (
                 <motion.div
@@ -430,7 +317,6 @@ export function App() {
                         index={idx}
                         onSelect={(h) => handleSelectHero(h, true)}
                         onHoverHero={setHoveredHero}
-                        snapStatus={snapMap[hero.id] || 'normal'}
                       />
                     ))}
                   </AnimatePresence>

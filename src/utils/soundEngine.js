@@ -504,7 +504,7 @@ class SoundEngine {
     }
 
     const ctx = this.ensureContext();
-    const mp3Path = hero.customAudioUrl || `/audio/${hero.id}.mp3?v=3`;
+    const mp3Path = hero.customAudioUrl || `/audio/${hero.id}.mp3?v=5`;
     this.duckAmbient(true);
 
     try {
@@ -1779,84 +1779,61 @@ class SoundEngine {
     });
   }
 
-  // --- LIVE BATTLEFIELD ARENA COMBAT SFX ---
+  // --- STARK DIAGNOSTIC SCANNER & S.H.I.E.L.D. DECRYPTION SFX ---
 
-  // --- INFINITY GAUNTLET & 6 STONES SFX ---
-
-  playStoneEffect(stoneId) {
+  playDiagnosticScan() {
     if (this.isMuted) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    this.duckAmbient(true);
-    setTimeout(() => this.duckAmbient(false), 2400);
-
-    if (stoneId === 'power') {
-      // Heavy purple cosmic shockwave + crackle
-      this.playTone({ type: 'sine', freq: 185, endFreq: 26, duration: 1.35, gain: 0.55, attack: 0.005, reverb: 0.7 });
-      this.playTone({ type: 'sawtooth', freq: 110, endFreq: 55, duration: 1.1, gain: 0.2, filterFreq: 950, reverb: 0.65 });
-      this.playNoise({ duration: 0.9, gain: 0.34, filterType: 'bandpass', freq: 2400, endFreq: 210, q: 1.0, reverb: 0.65 });
-    } else if (stoneId === 'time') {
-      // Spinning Eldritch clock tick + emerald reverse swell
-      [0, 0.16, 0.32, 0.48].forEach((t, idx) => {
-        this.playTone({ type: 'triangle', freq: 1480 - idx * 140, endFreq: 760, startTime: t, duration: 0.18, gain: 0.14, attack: 0.002, reverb: 0.65 });
+    // Sweeping laser diagnostic hum + crisp verification ticks
+    this.playTone({
+      type: 'sine',
+      freq: 220,
+      endFreq: 860,
+      duration: 1.4,
+      gain: 0.11,
+      attack: 0.12,
+      reverb: 0.45,
+    });
+    this.playTone({
+      type: 'sine',
+      freq: 860,
+      endFreq: 240,
+      startTime: 1.4,
+      duration: 1.4,
+      gain: 0.1,
+      attack: 0.08,
+      reverb: 0.45,
+    });
+    [0.15, 0.95, 1.85, 2.85].forEach((t, idx) => {
+      this.playTone({
+        type: 'triangle',
+        freq: idx === 3 ? 1760 : 1120 + idx * 180,
+        startTime: t,
+        duration: 0.09,
+        gain: 0.09,
+        attack: 0.002,
+        reverb: 0.28,
       });
-      this.playTone({ type: 'sine', freq: 293.66, endFreq: 587.33, startTime: 0.35, duration: 1.4, gain: 0.24, attack: 0.25, reverb: 0.75 });
-      this.playTone({ type: 'sine', freq: 880, startTime: 0.5, duration: 1.2, gain: 0.14, attack: 0.2, reverb: 0.75 });
-    } else if (stoneId === 'space') {
-      // Tesseract cosmic dimensional warp
-      this.playTone({ type: 'sine', freq: 95, endFreq: 680, duration: 1.2, gain: 0.26, attack: 0.12, reverb: 0.75 });
-      this.playNoise({ duration: 1.1, gain: 0.24, filterType: 'bandpass', freq: 380, endFreq: 2600, q: 2.2, reverb: 0.7 });
-      this.playTone({ type: 'triangle', freq: 523.25, startTime: 0.4, duration: 1.1, gain: 0.14, reverb: 0.75 });
-    } else if (stoneId === 'reality') {
-      // Aether glitch dissonance & crimson fracture
-      [0, 0.12, 0.24, 0.38].forEach((t) => {
-        this.playTone({ type: 'sawtooth', freq: 620 + Math.random() * 500, endFreq: 190, startTime: t, duration: 0.22, gain: 0.12, filterFreq: 2200, reverb: 0.55 });
-      });
-      this.playNoise({ duration: 0.85, gain: 0.26, filterType: 'highpass', freq: 1800, reverb: 0.6 });
-    } else if (stoneId === 'mind') {
-      // Golden crystalline psionic harmonic chord
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-        this.playTone({ type: 'sine', freq: f, startTime: idx * 0.06, duration: 1.35, gain: 0.11, attack: 0.04, reverb: 0.78 });
-      });
-    } else {
-      // Soul Stone warm etheric Astral shimmer
-      [220, 329.63, 440, 659.25].forEach((f, idx) => {
-        this.playTone({ type: 'triangle', freq: f, startTime: idx * 0.08, duration: 1.5, gain: 0.11, attack: 0.15, reverb: 0.82 });
-      });
-    }
+    });
   }
 
-  playInfinitySnap() {
+  playDecrypt() {
     if (this.isMuted) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    this.duckAmbient(true);
-    setTimeout(() => this.duckAmbient(false), 3200);
-
-    // Metallic Uru Gauntlet clink
-    this.playTone({ type: 'triangle', freq: 2450, endFreq: 1880, duration: 0.12, gain: 0.22, attack: 0.001, reverb: 0.45 });
-    // Crisp finger SNAP crack at 0.14s
-    this.playNoise({ startTime: 0.14, duration: 0.08, gain: 0.52, filterType: 'bandpass', freq: 3400, endFreq: 1400, q: 1.6, reverb: 0.5 });
-    this.playTone({ type: 'square', freq: 1100, endFreq: 220, startTime: 0.14, duration: 0.07, gain: 0.28, attack: 0.001, filterFreq: 3500, reverb: 0.4 });
-    // Blinding sub-bass cosmic wave + drifting ash wind
-    this.playTone({ type: 'sine', freq: 150, endFreq: 24, startTime: 0.16, duration: 1.8, gain: 0.62, attack: 0.005, reverb: 0.8 });
-    this.playNoise({ startTime: 0.24, duration: 2.2, gain: 0.24, attack: 0.18, filterType: 'bandpass', freq: 1200, endFreq: 340, q: 0.85, reverb: 0.78 });
-  }
-
-  playReverseSnap() {
-    if (this.isMuted) return;
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    this.duckAmbient(true);
-    setTimeout(() => this.duckAmbient(false), 2600);
-
-    // Reverse swirling suction + Eldritch restoration chord
-    this.playNoise({ startTime: 0, duration: 1.1, gain: 0.2, attack: 0.55, filterType: 'bandpass', freq: 360, endFreq: 2800, q: 1.8, reverb: 0.72 });
-    [293.66, 440.0, 587.33, 880.0, 1174.66].forEach((f, idx) => {
-      this.playTone({ type: 'sine', freq: f, startTime: 0.25 + idx * 0.09, duration: 1.35, gain: 0.12, attack: 0.06, reverb: 0.78 });
+    [0, 0.055, 0.11, 0.17].forEach((t, idx) => {
+      this.playTone({
+        type: 'triangle',
+        freq: 920 + idx * 240,
+        startTime: t,
+        duration: 0.05,
+        gain: 0.09,
+        attack: 0.002,
+        reverb: 0.2,
+      });
     });
   }
 }

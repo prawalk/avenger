@@ -68,7 +68,7 @@ export function VoiceQuizModal({ onClose }) {
       stopQuizAudio();
       if (soundEngine.isMuted) return;
 
-      const mp3 = hero.customAudioUrl || `/audio/${hero.id}.mp3?v=3`;
+      const mp3 = hero.customAudioUrl || `/audio/${hero.id}.mp3?v=5`;
       soundEngine.duckAmbient(true);
 
       try {
