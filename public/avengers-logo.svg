@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="avg-metal" x1="15" y1="10" x2="105" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="45%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="avg-ring" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="50%" stop-color="#7dd3fc" />
+      <stop offset="100%" stop-color="#0ea5e9" />
+    </linearGradient>
+    <filter id="avg-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Broken Outer Avengers Circle (open on top-right & bottom-left for the A legs) -->
+  <path
+    d="M 88 24 A 46 46 0 1 0 105 64"
+    stroke="url(#avg-ring)"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    filter="url(#avg-glow)"
+  />
+  <path
+    d="M 96 34 A 46 46 0 0 1 106 54"
+    stroke="url(#avg-ring)"
+    stroke-width="6.5"
+    stroke-linecap="round"
+    opacity="0.85"
+  />
+
+  <!-- Stylized Avengers 'A' with extended left leg & arrow crossbar -->
+  <path
+    d="M 24 106 L 61 14 L 74 14 L 74 68 L 62 68 L 62 38 L 41 90 L 34 106 Z"
+    fill="url(#avg-metal)"
+    filter="url(#avg-glow)"
+  />
+  <!-- Right pillar of 'A' with sharp right-pointing arrow crossbar -->
+  <path
+    d="M 46 66 L 76 66 L 76 58 L 94 72 L 76 86 L 76 78 L 42 78 Z"
+    fill="#f8fafc"
+    filter="url(#avg-glow)"
+  />
+  <path
+    d="M 62 78 L 74 78 L 74 96 L 62 96 Z"
+    fill="url(#avg-metal)"
+  />
+</svg>

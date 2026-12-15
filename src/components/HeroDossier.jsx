@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -197,13 +197,61 @@ export function HeroDossier({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [selectedGearIdx, setSelectedGearIdx] = useState(0);
   const [inspectedGearIdx, setInspectedGearIdx] = useState(null);
+  const [activeMissionIdx, setActiveMissionIdx] = useState(null);
+  const wasAmbientOnRef = useRef(false);
+
+  const openMissionModal = (idx) => {
+    soundEngine.playClick();
+    soundEngine.stopQuoteSpeech();
+    setIsSpeaking(false);
+    if (soundEngine.isAmbientOn) {
+      wasAmbientOnRef.current = true;
+      soundEngine.stopAmbient();
+    } else {
+      wasAmbientOnRef.current = false;
+    }
+    setActiveMissionIdx(idx);
+  };
+
+  const closeMissionModal = () => {
+    setActiveMissionIdx(null);
+    if (wasAmbientOnRef.current) {
+      wasAmbientOnRef.current = false;
+      soundEngine.startAmbient();
+    }
+  };
 
   useEffect(() => {
     soundEngine.playDossierReveal();
     return () => {
       soundEngine.stopQuoteSpeech();
+      if (wasAmbientOnRef.current) {
+        wasAmbientOnRef.current = false;
+        soundEngine.startAmbient();
+      }
     };
   }, [hero.id]);
+
+  useEffect(() => {
+    if (activeMissionIdx === null || !hero.timeline?.length) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setActiveMissionIdx(null);
+        if (wasAmbientOnRef.current) {
+          wasAmbientOnRef.current = false;
+          soundEngine.startAmbient();
+        }
+      } else if (e.key === 'ArrowRight') {
+        setActiveMissionIdx((i) => (i === null ? null : (i + 1) % hero.timeline.length));
+      } else if (e.key === 'ArrowLeft') {
+        setActiveMissionIdx((i) =>
+          i === null ? null : (i - 1 + hero.timeline.length) % hero.timeline.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeMissionIdx, hero.timeline]);
 
   useEffect(() => {
     if (inspectedGearIdx === null) return;
@@ -594,10 +642,17 @@ export function HeroDossier({
                     item={item}
                     primary={primary}
                     accent={accent}
-                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                   />
 
-                  {/* Dark Bottom-Gradient Fade into Stark HUD Card */}
+                  {/* Subtle Dark Radial Vignette & Bottom Fade */}
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      background:
+                        'radial-gradient(circle at center, transparent 48%, rgba(4, 6, 12, 0.72) 100%)',
+                    }}
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#080d1a] via-[#080d1a]/30 to-transparent pointer-events-none" />
                   <div
                     className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
@@ -741,13 +796,13 @@ export function HeroDossier({
         )}
       </div>
 
-      {/* Key MCU Timeline / Mission Log */}
+      {/* Key MCU Timeline / Mission Footage Archive */}
       {hero.timeline && (
         <section className="rounded-3xl hud-glass border border-white/10 p-6 sm:p-8 mt-6">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
             <div>
               <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
-                CHRONOLOGICAL ARCHIVE
+                S.H.I.E.L.D. ARCHIVAL FOOTAGE
               </p>
               <h2 className="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2 mt-0.5">
                 <History className="w-5 h-5" style={{ color: primary }} />
@@ -755,43 +810,120 @@ export function HeroDossier({
               </h2>
             </div>
             <span className="font-mono-hud text-[11px] text-slate-400">
-              {hero.timeline.length} VERIFIED DEPLOYMENTS
+              CLICK ANY DEPLOYMENT TO WATCH FOOTAGE
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {hero.timeline.map((entry, idx) => (
-              <div
-                key={`${entry.year}-${entry.event}`}
-                className="relative rounded-2xl border border-white/10 bg-black/45 p-4 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span
-                      className="px-2.5 py-0.5 rounded-md font-mono-hud text-xs font-bold"
-                      style={{
-                        color: '#03050a',
-                        backgroundColor: primary,
-                      }}
-                    >
-                      {entry.year}
-                    </span>
-                    <span className="font-mono-hud text-[10px] tracking-wider text-slate-400 uppercase truncate">
-                      {entry.film}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-sm sm:text-base font-bold text-white mb-1.5">
-                    {entry.event}
-                  </h3>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    {entry.detail}
-                  </p>
-                </div>
-                <div className="mt-3 pt-2 border-t border-white/5 font-mono-hud text-[10px] text-slate-500">
-                  LOG #{String(idx + 1).padStart(2, '0')}
-                </div>
-              </div>
-            ))}
+          <div className="relative">
+            {/* Animated Neon Timeline Track behind cards on desktop */}
+            <div
+              className="hidden lg:block absolute top-[48px] left-6 right-6 h-0.5 rounded-full pointer-events-none opacity-65"
+              style={{
+                background: `linear-gradient(90deg, ${primary}22, ${primary}, ${secondary}, ${primary}22)`,
+                boxShadow: `0 0 14px ${primary}`,
+              }}
+            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
+              {hero.timeline.map((entry, idx) => {
+                const thumbSrc =
+                  entry.thumbnail ||
+                  (entry.youtubeId
+                    ? `https://i.ytimg.com/vi/${entry.youtubeId}/hqdefault.jpg`
+                    : hero.portraitUrl);
+                return (
+                  <motion.button
+                    key={`${entry.year}-${entry.event}`}
+                    type="button"
+                    whileHover={{ y: -5 }}
+                    whileTap={{ scale: 0.985 }}
+                    onClick={() => openMissionModal(idx)}
+                    className="group relative text-left rounded-2xl border border-white/15 hover:border-white/40 bg-[#070b15]/95 overflow-hidden flex flex-col justify-between transition-all cursor-pointer"
+                    style={{
+                      boxShadow: `0 10px 28px -12px rgba(0,0,0,0.85)`,
+                    }}
+                  >
+                    {/* 16:9 Widescreen Holographic Video Card Thumbnail */}
+                    <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
+                      <motion.img
+                        src={thumbSrc}
+                        alt={`${entry.event} (${entry.film})`}
+                        loading="lazy"
+                        animate={{ scale: [1, 1.08, 1] }}
+                        transition={{
+                          duration: 14,
+                          repeat: Infinity,
+                          ease: 'easeInOut',
+                          delay: idx * 1.4,
+                        }}
+                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#070b15] via-black/25 to-black/50 pointer-events-none" />
+                      <div
+                        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                        style={{ boxShadow: `inset 0 0 26px ${primary}77` }}
+                      />
+
+                      {/* Animated S.H.I.E.L.D. REC Timecode Overlay */}
+                      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/75 border border-white/15 font-mono-hud text-[9px] tracking-widest text-slate-200">
+                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
+                        <span>REC // 0{idx + 1}:{entry.year.slice(-2)}</span>
+                      </div>
+
+                      {/* Year & Film Badge */}
+                      <span
+                        className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded font-mono-hud text-[10px] font-bold shadow-lg"
+                        style={{
+                          color: '#03050a',
+                          backgroundColor: primary,
+                        }}
+                      >
+                        {entry.year}
+                      </span>
+
+                      {/* Glowing Play Overlay on Hover */}
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        <span
+                          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono-hud text-[11px] font-bold tracking-wider text-white border backdrop-blur-md shadow-xl"
+                          style={{
+                            borderColor: primary,
+                            backgroundColor: 'rgba(4, 6, 12, 0.82)',
+                            boxShadow: `0 0 22px ${primary}66`,
+                          }}
+                        >
+                          <Play className="w-3.5 h-3.5 fill-current" style={{ color: primary }} />
+                          WATCH FOOTAGE
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Card Details */}
+                    <div className="p-4 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div
+                          className="font-mono-hud text-[10px] tracking-widest uppercase mb-1 truncate"
+                          style={{ color: secondary }}
+                        >
+                          {entry.film}
+                        </div>
+                        <h3 className="font-display text-sm sm:text-base font-bold text-white mb-1.5 group-hover:text-sky-100 transition-colors">
+                          {entry.event}
+                        </h3>
+                        <p className="text-xs text-slate-300 leading-relaxed">
+                          {entry.detail}
+                        </p>
+                      </div>
+                      <div className="mt-3 pt-2 border-t border-white/5 flex items-center justify-between font-mono-hud text-[10px] text-slate-500">
+                        <span>LOG #{String(idx + 1).padStart(2, '0')}</span>
+                        <span style={{ color: accent }} className="opacity-75 group-hover:opacity-100">
+                          BRIEFING ▶
+                        </span>
+                      </div>
+                    </div>
+                  </motion.button>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
@@ -914,13 +1046,20 @@ export function HeroDossier({
                 </button>
               </div>
 
-              {/* Large HD Weapon Image */}
-              <div className="relative aspect-video w-full bg-slate-950 overflow-hidden">
+              {/* Large HD Weapon Image locked to 16:9 widescreen framing */}
+              <div className="relative aspect-video w-full max-h-[380px] bg-slate-950 overflow-hidden mx-auto">
                 <WeaponImage
                   item={hero.gear[inspectedGearIdx]}
                   primary={primary}
                   accent={accent}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-center"
+                />
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'radial-gradient(circle at center, transparent 52%, rgba(4, 6, 12, 0.76) 100%)',
+                  }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#060a14] via-transparent to-black/30 pointer-events-none" />
                 <span
@@ -983,6 +1122,132 @@ export function HeroDossier({
                       className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-mono-hud text-slate-200 cursor-pointer"
                     >
                       NEXT
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Interactive S.H.I.E.L.D. Tactical Video Briefing Modal */}
+      <AnimatePresence>
+        {activeMissionIdx !== null && hero.timeline?.[activeMissionIdx] && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={closeMissionModal}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/88 backdrop-blur-xl"
+          >
+            <motion.div
+              initial={{ scale: 0.93, opacity: 0, y: 16 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.95, opacity: 0, y: 12 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-4xl rounded-3xl hud-glass border overflow-hidden"
+              style={{
+                borderColor: `${primary}88`,
+                boxShadow: `0 30px 95px -15px ${glow}, inset 0 0 40px ${primary}22`,
+              }}
+            >
+              {/* Top HUD Bar */}
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-black/55">
+                <div className="flex items-center gap-2.5 font-mono-hud text-xs tracking-widest uppercase">
+                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                  <span className="text-slate-200">
+                    S.H.I.E.L.D. VIDEO BRIEFING // {hero.alias.toUpperCase()}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    closeMissionModal();
+                  }}
+                  aria-label="Close tactical video briefing"
+                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Embedded YouTube Player (16:9 Widescreen) */}
+              <div className="relative aspect-video w-full bg-black">
+                {hero.timeline[activeMissionIdx].youtubeId ? (
+                  <iframe
+                    key={hero.timeline[activeMissionIdx].youtubeId}
+                    src={`https://www.youtube.com/embed/${hero.timeline[activeMissionIdx].youtubeId}?autoplay=1&rel=0&modestbranding=1`}
+                    title={`${hero.alias} — ${hero.timeline[activeMissionIdx].event}`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-full border-0"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 font-mono-hud text-xs">
+                    <span>ARCHIVAL CLIP UNAVAILABLE</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Mission Metadata & Navigation */}
+              <div className="p-5 sm:p-6 bg-[#060a14]">
+                <div className="flex flex-wrap items-center gap-2.5 mb-2">
+                  <span
+                    className="px-2.5 py-0.5 rounded-md font-mono-hud text-xs font-bold"
+                    style={{ color: '#03050a', backgroundColor: primary }}
+                  >
+                    {hero.timeline[activeMissionIdx].year}
+                  </span>
+                  <span
+                    className="font-mono-hud text-xs tracking-widest uppercase"
+                    style={{ color: secondary }}
+                  >
+                    {hero.timeline[activeMissionIdx].film}
+                  </span>
+                </div>
+
+                <h3 className="font-display text-xl sm:text-2xl font-black text-white mb-1.5">
+                  {hero.timeline[activeMissionIdx].event}
+                </h3>
+                <p className="text-sm text-slate-300 leading-relaxed mb-5">
+                  {hero.timeline[activeMissionIdx].detail}
+                </p>
+
+                <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                  <span className="font-mono-hud text-xs text-slate-400">
+                    DEPLOYMENT {activeMissionIdx + 1} OF {hero.timeline.length}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveMissionIdx(
+                          (activeMissionIdx - 1 + hero.timeline.length) %
+                            hero.timeline.length
+                        );
+                      }}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-mono-hud text-slate-200 cursor-pointer"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      PREV CLIP
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveMissionIdx(
+                          (activeMissionIdx + 1) % hero.timeline.length
+                        );
+                      }}
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-mono-hud text-slate-200 cursor-pointer"
+                    >
+                      NEXT CLIP
                       <ChevronRight className="w-3.5 h-3.5" />
                     </button>
                   </div>

@@ -39,19 +39,17 @@ export function Navbar({
           className="flex items-center gap-2.5 text-left group cursor-pointer shrink-0"
         >
           <div
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center border transition-all duration-300 group-hover:scale-105"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center border p-1.5 transition-all duration-300 group-hover:scale-105 bg-slate-950/80"
             style={{
               borderColor: `${accent}66`,
-              backgroundColor: `${accent}1a`,
-              boxShadow: `0 0 18px ${accent}33`,
+              boxShadow: `0 0 20px ${accent}44`,
             }}
           >
-            <span
-              className="font-display font-black text-base sm:text-lg"
-              style={{ color: accent }}
-            >
-              A
-            </span>
+            <img
+              src="/avengers-logo.svg"
+              alt="Avengers Initiative Logo"
+              className="w-full h-full object-contain drop-shadow-[0_0_8px_rgba(56,189,248,0.6)]"
+            />
           </div>
           <div>
             <div className="flex items-center gap-2">
