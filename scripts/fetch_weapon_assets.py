@@ -200,8 +200,8 @@ def download_widescreen_hd(candidates: list[dict], dest: Path) -> tuple[bool, in
             if "text/html" in ctype or "application/json" in ctype:
                 continue
             with Image.open(io.BytesIO(resp.content)) as im:
-                # Strict HD widescreen check: >= 800x450 and landscape (width >= height)
-                if im.width < 800 or im.height < 450 or im.width < im.height:
+                # Strict HD widescreen check: >= 800x450 and widescreen aspect (width/height >= 1.3)
+                if im.width < 800 or im.height < 450 or (im.width / im.height) < 1.3:
                     continue
                 rgb = im.convert("RGB")
                 buf = io.BytesIO()

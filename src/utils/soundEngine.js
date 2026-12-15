@@ -1794,6 +1794,212 @@ class SoundEngine {
       });
     });
   }
+
+  // --- LIVE BATTLEFIELD ARENA COMBAT SFX ---
+
+  playCombatAttack(heroId) {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    if (['iron-man', 'captain-marvel', 'vision', 'star-lord'].includes(heroId)) {
+      // Laser / Repulsor / Photon bolt
+      this.playTone({
+        type: 'sawtooth',
+        freq: 1450,
+        endFreq: 280,
+        duration: 0.16,
+        gain: 0.14,
+        attack: 0.002,
+        filterFreq: 3200,
+        reverb: 0.3,
+      });
+    } else if (['thor', 'loki', 'doctor-strange', 'scarlet-witch', 'moon-knight'].includes(heroId)) {
+      // Lightning snap / mystic chime bolt
+      this.playTone({
+        type: 'triangle',
+        freq: 980,
+        endFreq: 420,
+        duration: 0.18,
+        gain: 0.13,
+        attack: 0.003,
+        reverb: 0.45,
+      });
+      this.playNoise({
+        duration: 0.1,
+        gain: 0.12,
+        filterType: 'highpass',
+        freq: 2600,
+        reverb: 0.3,
+      });
+    } else if (['captain-america', 'sam-wilson', 'wolverine', 'deadpool', 'black-panther'].includes(heroId)) {
+      // Metallic shield clang / Vibranium / Adamantium slash
+      this.playTone({
+        type: 'triangle',
+        freq: 1620,
+        endFreq: 860,
+        duration: 0.16,
+        gain: 0.12,
+        attack: 0.001,
+        reverb: 0.35,
+      });
+      this.playNoise({
+        duration: 0.08,
+        gain: 0.14,
+        filterType: 'bandpass',
+        freq: 3400,
+        q: 2.5,
+        reverb: 0.25,
+      });
+    } else {
+      // Kinetic smash / precision shot
+      this.playTone({
+        type: 'sine',
+        freq: 260,
+        endFreq: 68,
+        duration: 0.18,
+        gain: 0.22,
+        attack: 0.002,
+        reverb: 0.3,
+      });
+    }
+  }
+
+  playCombatHit(isCrit = false) {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    this.playTone({
+      type: 'sine',
+      freq: isCrit ? 190 : 140,
+      endFreq: isCrit ? 32 : 48,
+      duration: isCrit ? 0.32 : 0.18,
+      gain: isCrit ? 0.32 : 0.18,
+      attack: 0.002,
+      reverb: 0.4,
+    });
+    if (isCrit) {
+      this.playNoise({
+        duration: 0.18,
+        gain: 0.18,
+        filterType: 'bandpass',
+        freq: 1800,
+        endFreq: 420,
+        q: 1.5,
+        reverb: 0.4,
+      });
+    }
+  }
+
+  playBossAttack(bossId) {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const base =
+      bossId === 'ultron' ? 880 : bossId === 'hela' ? 520 : bossId === 'doctor-doom' ? 420 : 190;
+    this.playTone({
+      type: 'sawtooth',
+      freq: base,
+      endFreq: 54,
+      duration: 0.45,
+      gain: 0.26,
+      attack: 0.01,
+      filterFreq: 1800,
+      reverb: 0.5,
+    });
+    this.playNoise({
+      duration: 0.35,
+      gain: 0.24,
+      filterType: 'lowpass',
+      freq: 2200,
+      endFreq: 180,
+      reverb: 0.5,
+    });
+  }
+
+  playTeamUltimate() {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    // Bullet-time charge dip -> massive combined convergence blast
+    this.playTone({
+      type: 'sine',
+      freq: 140,
+      endFreq: 960,
+      duration: 0.34,
+      gain: 0.22,
+      attack: 0.02,
+      reverb: 0.5,
+    });
+    [261.63, 392.0, 523.25, 783.99].forEach((f) => {
+      this.playTone({
+        type: 'sawtooth',
+        freq: f,
+        startTime: 0.32,
+        duration: 0.95,
+        gain: 0.1,
+        attack: 0.02,
+        filterFreq: 2800,
+        reverb: 0.65,
+      });
+    });
+    this.playTone({
+      type: 'sine',
+      freq: 175,
+      endFreq: 26,
+      startTime: 0.32,
+      duration: 1.1,
+      gain: 0.56,
+      attack: 0.004,
+      reverb: 0.7,
+    });
+    this.playNoise({
+      startTime: 0.32,
+      duration: 0.95,
+      gain: 0.34,
+      filterType: 'bandpass',
+      freq: 2400,
+      endFreq: 180,
+      q: 0.9,
+      reverb: 0.65,
+    });
+  }
+
+  playBattleOutcome(victory) {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    if (victory) {
+      [293.66, 440.0, 587.33, 880.0].forEach((f, idx) => {
+        this.playTone({
+          type: 'triangle',
+          freq: f,
+          startTime: idx * 0.08,
+          duration: 0.9,
+          gain: 0.12,
+          attack: 0.02,
+          reverb: 0.6,
+        });
+      });
+    } else {
+      [220.0, 174.61, 130.81].forEach((f, idx) => {
+        this.playTone({
+          type: 'sawtooth',
+          freq: f,
+          endFreq: f * 0.85,
+          startTime: idx * 0.12,
+          duration: 0.75,
+          gain: 0.1,
+          filterFreq: 750,
+          reverb: 0.55,
+        });
+      });
+    }
+  }
 }
 
 export const soundEngine = new SoundEngine();

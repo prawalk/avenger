@@ -5,8 +5,6 @@ import {
   RotateCcw,
   ShieldCheck,
   Music,
-  Swords,
-  Users,
   Mic,
 } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
@@ -77,7 +75,10 @@ export function Navbar({
             }}
             className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-[11px] sm:text-xs font-mono-hud tracking-wider text-amber-200 hover:text-white transition-all cursor-pointer"
           >
-            <Users className="w-3.5 h-3.5 text-amber-300" />
+            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-amber-300" fill="none">
+              <polygon points="12,2 21,7 21,17 12,22 3,17 3,7" stroke="currentColor" strokeWidth="2" />
+              <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+            </svg>
             <span className="hidden md:inline">ASSEMBLE SQUAD</span>
             <span className="md:hidden">SQUAD</span>
           </button>
@@ -103,7 +104,11 @@ export function Navbar({
             }}
             className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/40 text-[11px] sm:text-xs font-mono-hud tracking-wider text-indigo-200 hover:text-white transition-all cursor-pointer"
           >
-            <Swords className="w-3.5 h-3.5 text-indigo-300" />
+            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-indigo-300" fill="none">
+              <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8" strokeDasharray="4 2" />
+              <line x1="12" y1="2" x2="12" y2="22" stroke="currentColor" strokeWidth="1.6" />
+              <line x1="2" y1="12" x2="22" y2="12" stroke="currentColor" strokeWidth="1.6" />
+            </svg>
             <span className="hidden lg:inline">COMPARE HEROES</span>
             <span className="lg:hidden">VS</span>
           </button>
