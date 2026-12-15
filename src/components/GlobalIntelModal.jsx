@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import L from 'leaflet';
 import { X } from 'lucide-react';
 import { HEROES_DATA } from '../data/heroesData';
 import { soundEngine } from '../utils/soundEngine';
@@ -12,8 +13,8 @@ const INCIDENTS = [
     subtitle: 'CHITAURI EXTRA-TERRESTRIAL INCURSION',
     date: 'MAY 04, 2012',
     gps: '40.7527° N, 73.9772° W',
-    x: 28,
-    y: 35,
+    lat: 40.7527,
+    lng: -73.9772,
     threat: 'EXTINCTION-LEVEL',
     collateral: '10 SQUARE BLOCKS MIDTOWN // $160B EST.',
     summary:
@@ -21,14 +22,24 @@ const INCIDENTS = [
     redactions: [
       {
         label: 'WSC DIRECTIVE',
-        classified: 'World Security Council authorized low-yield nuclear strike on Manhattan prior to Stark interception.',
+        classified:
+          'World Security Council authorized low-yield nuclear strike on Manhattan prior to Stark interception.',
       },
       {
         label: 'HYDRA RECOVERIES',
-        classified: 'STRIKE team covertly secured Chitauri Scepter containing the Mind Stone under Baron Strucker.',
+        classified:
+          'STRIKE team covertly secured Chitauri Scepter containing the Mind Stone under Baron Strucker.',
       },
     ],
-    operatives: ['iron-man', 'captain-america', 'thor', 'hulk', 'black-widow', 'hawkeye', 'loki'],
+    operatives: [
+      'iron-man',
+      'captain-america',
+      'thor',
+      'hulk',
+      'black-widow',
+      'hawkeye',
+      'loki',
+    ],
   },
   {
     id: 'sokovia-2015',
@@ -37,8 +48,8 @@ const INCIDENTS = [
     subtitle: 'NOVI GRAD GRAVITATIONAL EXTINCTION EVENT',
     date: 'MAY 06, 2015',
     gps: '43.8167° N, 20.9167° E',
-    x: 56,
-    y: 32,
+    lat: 43.8167,
+    lng: 20.9167,
     threat: 'EXTINCTION-LEVEL',
     collateral: 'ENTIRE CAPITAL CRATER // SOKOVIA ACCORDS CATALYST',
     summary:
@@ -46,14 +57,24 @@ const INCIDENTS = [
     redactions: [
       {
         label: 'VIBRANIUM SOURCE',
-        classified: 'Klaw black-market stockpile funded by stolen Wakandan reserves traced to Johannesburg.',
+        classified:
+          'Klaw black-market stockpile funded by stolen Wakandan reserves traced to Johannesburg.',
       },
       {
         label: 'MAXIMOFF VARIABLE',
-        classified: 'Wanda & Pietro Maximoff defected mid-crisis; Vision synthetic matrix stabilized final core purge.',
+        classified:
+          'Wanda & Pietro Maximoff defected mid-crisis; Vision synthetic matrix stabilized final core purge.',
       },
     ],
-    operatives: ['iron-man', 'captain-america', 'thor', 'scarlet-witch', 'vision', 'black-widow', 'hawkeye'],
+    operatives: [
+      'iron-man',
+      'captain-america',
+      'thor',
+      'scarlet-witch',
+      'vision',
+      'black-widow',
+      'hawkeye',
+    ],
   },
   {
     id: 'siberia-2016',
@@ -62,8 +83,8 @@ const INCIDENTS = [
     subtitle: 'HYDRA CRYO-FACILITY // AVENGERS SCHISM',
     date: 'JUNE 24, 2016',
     gps: '62.0355° N, 108.4519° E',
-    x: 78,
-    y: 20,
+    lat: 62.0355,
+    lng: 108.4519,
     threat: 'GEOPOLITICAL',
     collateral: 'FACILITY DESTROYED // TEAM DISBANDED UNDER ACCORDS',
     summary:
@@ -71,14 +92,21 @@ const INCIDENTS = [
     redactions: [
       {
         label: 'WINTER SOLDIER LOG',
-        classified: 'December 16, 1991: Asset Barnes terminated Stark couriers to extract Super Soldier serum vials.',
+        classified:
+          'December 16, 1991: Asset Barnes terminated Stark couriers to extract Super Soldier serum vials.',
       },
       {
         label: 'ZEMO OBJECTIVE',
-        classified: 'Five dormant Winter Soldiers terminated in stasis; goal was internal collapse of Avengers unity.',
+        classified:
+          'Five dormant Winter Soldiers terminated in stasis; goal was internal collapse of Avengers unity.',
       },
     ],
-    operatives: ['captain-america', 'iron-man', 'winter-soldier', 'black-panther'],
+    operatives: [
+      'captain-america',
+      'iron-man',
+      'winter-soldier',
+      'black-panther',
+    ],
   },
   {
     id: 'wakanda-2018',
@@ -87,8 +115,8 @@ const INCIDENTS = [
     subtitle: 'OUTRIDER SIEGE // MIND STONE EXTRACTION',
     date: 'MAY 18, 2018',
     gps: '1.9441° S, 30.0619° E',
-    x: 59,
-    y: 61,
+    lat: -1.9441,
+    lng: 30.0619,
     threat: 'EXTINCTION-LEVEL',
     collateral: 'GOLD CITY PERIMETER BREACH // THE BLIP',
     summary:
@@ -96,14 +124,24 @@ const INCIDENTS = [
     redactions: [
       {
         label: 'SHURI PROTOCOL',
-        classified: 'Neural extraction reached 98.4% completion prior to Corvus Glaive laboratory infiltration.',
+        classified:
+          'Neural extraction reached 98.4% completion prior to Corvus Glaive laboratory infiltration.',
       },
       {
         label: 'BIOMETRIC CASUALTIES',
-        classified: '50% of deployed allied personnel disintegrated; surviving command formed 5-year containment response.',
+        classified:
+          '50% of deployed allied personnel disintegrated; surviving command formed 5-year containment response.',
       },
     ],
-    operatives: ['black-panther', 'captain-america', 'thor', 'scarlet-witch', 'vision', 'sam-wilson', 'winter-soldier'],
+    operatives: [
+      'black-panther',
+      'captain-america',
+      'thor',
+      'scarlet-witch',
+      'vision',
+      'sam-wilson',
+      'winter-soldier',
+    ],
   },
   {
     id: 'upstate-2023',
@@ -112,8 +150,8 @@ const INCIDENTS = [
     subtitle: 'AVENGERS COMPOUND // BATTLE OF EARTH',
     date: 'OCTOBER 17, 2023',
     gps: '41.7842° N, 73.9219° W',
-    x: 31,
-    y: 33,
+    lat: 41.7842,
+    lng: -73.9219,
     threat: 'EXTINCTION-LEVEL',
     collateral: 'COMPOUND OBLITERATED // ZERO HOSTILE SURVIVORS',
     summary:
@@ -121,14 +159,25 @@ const INCIDENTS = [
     redactions: [
       {
         label: 'STARK NANO SNAP',
-        classified: 'Mark LXXXV nanotech transfer diverted all six Stones onto Tony Stark right gauntlet.',
+        classified:
+          'Mark LXXXV nanotech transfer diverted all six Stones onto Tony Stark right gauntlet.',
       },
       {
         label: 'QUANTUM CORRIDOR',
-        classified: 'Time Heist Pym particle reserves exhausted; Steve Rogers executed manual timeline return protocol.',
+        classified:
+          'Time Heist Pym particle reserves exhausted; Steve Rogers executed manual timeline return protocol.',
       },
     ],
-    operatives: ['iron-man', 'captain-america', 'thor', 'captain-marvel', 'spider-man', 'doctor-strange', 'ant-man', 'hulk'],
+    operatives: [
+      'iron-man',
+      'captain-america',
+      'thor',
+      'captain-marvel',
+      'spider-man',
+      'doctor-strange',
+      'ant-man',
+      'hulk',
+    ],
   },
   {
     id: 'kamar-taj',
@@ -137,8 +186,8 @@ const INCIDENTS = [
     subtitle: 'DARKHOLD SIEGE // MULTIVERSAL SANCTUARY BREACH',
     date: 'NOVEMBER 12, 2024',
     gps: '27.7172° N, 85.3240° E',
-    x: 72,
-    y: 41,
+    lat: 27.7172,
+    lng: 85.324,
     threat: 'MYSTIC',
     collateral: 'SANCTUARY WARD SHATTERED // 60+ SORCERERS LOST',
     summary:
@@ -146,11 +195,13 @@ const INCIDENTS = [
     redactions: [
       {
         label: 'DARKHOLD CORRUPTION',
-        classified: 'Chthonian Dreamwalking telemetry detected across Earth-838 prior to Mount Wundagore collapse.',
+        classified:
+          'Chthonian Dreamwalking telemetry detected across Earth-838 prior to Mount Wundagore collapse.',
       },
       {
         label: 'INCURSION RISK',
-        classified: 'Doctor Strange third-eye astral anomaly logged following multiverse transgression.',
+        classified:
+          'Doctor Strange third-eye astral anomaly logged following multiverse transgression.',
       },
     ],
     operatives: ['doctor-strange', 'scarlet-witch'],
@@ -162,8 +213,8 @@ const INCIDENTS = [
     subtitle: 'CMBR HEX ANOMALY // S.W.O.R.D. CONTAINMENT',
     date: 'NOVEMBER 03, 2023',
     gps: '40.6590° N, 74.3532° W',
-    x: 26,
-    y: 37,
+    lat: 40.659,
+    lng: -74.3532,
     threat: 'MYSTIC',
     collateral: '3,892 CIVILIANS ENTHRALLED // WHITE VISION ACTIVATED',
     summary:
@@ -171,11 +222,13 @@ const INCIDENTS = [
     redactions: [
       {
         label: 'PROJECT CATARACT',
-        classified: 'Acting Director Hayward illegally reassembled Vision carcass using drone Stark missile charge.',
+        classified:
+          'Acting Director Hayward illegally reassembled Vision carcass using drone Stark missile charge.',
       },
       {
         label: 'HARKNESS CONFRONTATION',
-        classified: 'Runes cast across Hex perimeter stripped Agatha Harkness; Darkhold transferred to Maximoff.',
+        classified:
+          'Runes cast across Hex perimeter stripped Agatha Harkness; Darkhold transferred to Maximoff.',
       },
     ],
     operatives: ['scarlet-witch', 'vision'],
@@ -187,8 +240,8 @@ const INCIDENTS = [
     subtitle: 'TØNSBERG SANCTUARY // SHADOW REALM INCURSION',
     date: 'JULY 08, 2025',
     gps: '60.2912° N, 5.2145° E',
-    x: 52,
-    y: 21,
+    lat: 60.2912,
+    lng: 5.2145,
     threat: 'MYSTIC',
     collateral: 'ASGARDIAN CHILDREN ABDUCTED // MJOLNIR REFORGED',
     summary:
@@ -196,11 +249,13 @@ const INCIDENTS = [
     redactions: [
       {
         label: 'NECROSWORD TRACE',
-        classified: 'All-Black Necrosword shattered alongside Shadow Realm resonance; Eternity wish bypassed.',
+        classified:
+          'All-Black Necrosword shattered alongside Shadow Realm resonance; Eternity wish bypassed.',
       },
       {
         label: 'SOVEREIGNTY NOTE',
-        classified: 'King Valkyrie maintains extraterrestrial diplomatic immunity under amended UN oversight.',
+        classified:
+          'King Valkyrie maintains extraterrestrial diplomatic immunity under amended UN oversight.',
       },
     ],
     operatives: ['thor'],
@@ -228,9 +283,27 @@ const THREAT_BADGE = {
   },
 };
 
+const TILE_URLS = {
+  dark: {
+    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    attribution: '&copy; CARTO &copy; OpenStreetMap',
+  },
+  satellite: {
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    attribution: '&copy; Esri World Imagery',
+  },
+};
+
 export function GlobalIntelModal({ onClose, onSelectHero }) {
   const [selectedId, setSelectedId] = useState(INCIDENTS[0].id);
+  const [layerMode, setLayerMode] = useState('dark'); // 'dark' | 'satellite'
   const [revealedMap, setRevealedMap] = useState({});
+
+  const mapContainerRef = useRef(null);
+  const mapRef = useRef(null);
+  const tileLayerRef = useRef(null);
+  const perimeterRef = useRef(null);
+  const markersRef = useRef({});
 
   const incident = useMemo(
     () => INCIDENTS.find((i) => i.id === selectedId) || INCIDENTS[0],
@@ -246,6 +319,123 @@ export function GlobalIntelModal({ onClose, onSelectHero }) {
         .filter(Boolean),
     [incident]
   );
+
+  const selectIncident = (inc) => {
+    soundEngine.playClick();
+    setSelectedId(inc.id);
+    if (mapRef.current) {
+      mapRef.current.flyTo([inc.lat, inc.lng], 11, { duration: 1.5 });
+    }
+  };
+
+  const resetGlobalView = () => {
+    soundEngine.playClick();
+    if (mapRef.current) {
+      mapRef.current.flyTo([26, 12], 2, { duration: 1.3 });
+    }
+  };
+
+  // Initialize Leaflet Map once on mount
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!el || mapRef.current) return;
+
+    const map = L.map(el, {
+      center: [26, 12],
+      zoom: 2,
+      minZoom: 2,
+      maxZoom: 17,
+      worldCopyJump: true,
+    });
+    mapRef.current = map;
+
+    const tile = L.tileLayer(TILE_URLS.dark.url, {
+      attribution: TILE_URLS.dark.attribution,
+      maxZoom: 18,
+    }).addTo(map);
+    tileLayerRef.current = tile;
+
+    // Add interactive pulsing radar pins for all 8 MCU incidents
+    INCIDENTS.forEach((inc) => {
+      const badge = THREAT_BADGE[inc.threat] || THREAT_BADGE.GEOPOLITICAL;
+      const icon = L.divIcon({
+        className: 'custom-mcu-pin',
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        html: `
+          <div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;">
+            <span class="tactical-pin-ring" style="position:absolute;inset:4px;border-radius:9999px;border:1.5px solid ${badge.pin};"></span>
+            <span style="width:10px;height:10px;border-radius:9999px;background:${badge.pin};border:1.5px solid #ffffff;box-shadow:0 0 12px ${badge.pin};"></span>
+          </div>
+        `,
+      });
+      const marker = L.marker([inc.lat, inc.lng], { icon }).addTo(map);
+      marker.bindTooltip(`${inc.code} // ${inc.title}`, {
+        direction: 'top',
+        offset: [0, -10],
+      });
+      marker.on('click', () => {
+        soundEngine.playClick();
+        setSelectedId(inc.id);
+        map.flyTo([inc.lat, inc.lng], 11, { duration: 1.5 });
+      });
+      markersRef.current[inc.id] = marker;
+    });
+
+    // Ensure tiles render crisply after modal spring animation settles
+    const t1 = setTimeout(() => map.invalidateSize(), 180);
+    const t2 = setTimeout(() => map.invalidateSize(), 420);
+
+    const ro = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    ro.observe(el);
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      ro.disconnect();
+      map.remove();
+      mapRef.current = null;
+      tileLayerRef.current = null;
+      perimeterRef.current = null;
+      markersRef.current = {};
+    };
+  }, []);
+
+  // Switch tile layer cleanly between Dark Radar & Satellite Recon
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current);
+    }
+    const cfg = TILE_URLS[layerMode] || TILE_URLS.dark;
+    tileLayerRef.current = L.tileLayer(cfg.url, {
+      attribution: cfg.attribution,
+      maxZoom: 18,
+    }).addTo(map);
+  }, [layerMode]);
+
+  // Draw tactical perimeter ring around active incident
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (perimeterRef.current) {
+      map.removeLayer(perimeterRef.current);
+    }
+    const color = (THREAT_BADGE[incident.threat] || THREAT_BADGE.MYSTIC).pin;
+    perimeterRef.current = L.circle([incident.lat, incident.lng], {
+      radius: 4500,
+      color,
+      weight: 1.5,
+      dashArray: '5 5',
+      fillColor: color,
+      fillOpacity: 0.14,
+    }).addTo(map);
+  }, [incident]);
 
   const toggleRedaction = (key) => {
     if (!revealedMap[key]) {
@@ -273,7 +463,7 @@ export function GlobalIntelModal({ onClose, onSelectHero }) {
         className="w-full max-w-6xl rounded-2xl border border-slate-700/60 bg-[#05080f] overflow-hidden shadow-[0_30px_90px_rgba(0,0,0,0.9)]"
       >
         {/* Top Military Intelligence Header */}
-        <div className="px-5 sm:px-7 py-4 border-b border-slate-800 bg-[#070b14] flex items-center justify-between gap-4">
+        <div className="px-5 sm:px-7 py-4 border-b border-slate-800 bg-[#070b14] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-lg border border-slate-700 bg-slate-900/90 flex items-center justify-center text-sky-400">
               <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
@@ -285,7 +475,7 @@ export function GlobalIntelModal({ onClose, onSelectHero }) {
             </div>
             <div>
               <div className="font-mono-hud text-[10px] tracking-[0.28em] text-slate-400 uppercase">
-                S.H.I.E.L.D. // STRATEGIC HOMELAND GEOSPATIAL ARCHIVE
+                S.H.I.E.L.D. // STRATEGIC HOMELAND GEOSPATIAL RECON
               </div>
               <h2 className="font-display text-base sm:text-xl font-bold tracking-wider text-white">
                 GLOBAL INCIDENT INTEL — CLEARANCE LEVEL 10
@@ -293,160 +483,79 @@ export function GlobalIntelModal({ onClose, onSelectHero }) {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playClick();
-              onClose();
-            }}
-            aria-label="Close Global Intel"
-            className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={resetGlobalView}
+              className="px-3 py-1.5 rounded-lg bg-[#080d18] hover:bg-slate-800 border border-slate-700 text-[11px] font-mono-hud tracking-wider text-slate-200 cursor-pointer"
+            >
+              [ RESET GLOBAL VIEW ]
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                onClose();
+              }}
+              aria-label="Close Global Intel"
+              className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Main War-Room Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 max-h-[82vh] overflow-y-auto">
-          {/* Left 7 Cols: Dark Tactical World Radar Map + Incident Quick Strip */}
+          {/* Left 7 Cols: Interactive Leaflet Map + Coordinate Selector Strip */}
           <div className="lg:col-span-7 p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-800 bg-[#04070d]">
-            {/* World Radar Frame */}
-            <div className="relative aspect-[16/9] w-full rounded-xl border border-slate-800 bg-[#03060c] overflow-hidden">
-              {/* Subtle Military Coordinate Grid */}
-              <div
-                className="absolute inset-0 pointer-events-none opacity-35"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(to right, rgba(56,189,248,0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,0.12) 1px, transparent 1px)',
-                  backgroundSize: '10% 12.5%',
-                }}
-              />
-
-              {/* Equator & Prime Meridian lines */}
-              <div className="absolute inset-x-0 top-1/2 h-px bg-sky-400/20 pointer-events-none" />
-              <div className="absolute inset-y-0 left-1/2 w-px bg-sky-400/20 pointer-events-none" />
-
-              {/* Vector Tactical World Map Continents */}
-              <svg
-                viewBox="0 0 1000 562"
-                className="absolute inset-0 w-full h-full pointer-events-none opacity-65"
-                preserveAspectRatio="none"
-              >
-                {/* North America */}
-                <path
-                  d="M115,92 L245,78 L335,120 L345,165 L292,208 L245,235 L212,258 L175,230 L142,175 L98,142 Z"
-                  fill="#0c1627"
-                  stroke="#1e3a5f"
-                  strokeWidth="1.6"
-                />
-                {/* South America */}
-                <path
-                  d="M242,278 L312,290 L346,350 L318,432 L276,498 L250,470 L248,370 Z"
-                  fill="#0c1627"
-                  stroke="#1e3a5f"
-                  strokeWidth="1.6"
-                />
-                {/* Europe */}
-                <path
-                  d="M465,86 L588,78 L602,145 L560,185 L495,188 L468,142 Z"
-                  fill="#0c1627"
-                  stroke="#1e3a5f"
-                  strokeWidth="1.6"
-                />
-                {/* Africa */}
-                <path
-                  d="M468,208 L572,206 L622,262 L592,380 L542,440 L504,386 L462,288 Z"
-                  fill="#0c1627"
-                  stroke="#1e3a5f"
-                  strokeWidth="1.6"
-                />
-                {/* Asia */}
-                <path
-                  d="M602,74 L860,82 L888,162 L818,225 L756,262 L690,266 L620,218 L602,155 Z"
-                  fill="#0c1627"
-                  stroke="#1e3a5f"
-                  strokeWidth="1.6"
-                />
-                {/* Australia */}
-                <path
-                  d="M770,350 L862,348 L882,415 L814,435 L766,396 Z"
-                  fill="#0c1627"
-                  stroke="#1e3a5f"
-                  strokeWidth="1.6"
-                />
-              </svg>
-
-              {/* Sweeping Radar Line */}
-              <motion.div
-                initial={{ left: '-12%' }}
-                animate={{ left: ['-12%', '112%'] }}
-                transition={{ duration: 5.5, repeat: Infinity, ease: 'linear' }}
-                className="absolute inset-y-0 w-24 pointer-events-none"
-                style={{
-                  background:
-                    'linear-gradient(90deg, transparent, rgba(56,189,248,0.14), rgba(56,189,248,0.35), transparent)',
-                }}
-              />
-
-              {/* Animated Crosshair Lock Tracking Selected Coordinate Pin */}
-              <motion.div
-                animate={{ left: `${incident.x}%`, top: `${incident.y}%` }}
-                transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none z-10"
-              >
-                <div className="relative w-14 h-14 flex items-center justify-center">
-                  <span className="absolute inset-0 rounded-full border border-sky-400/70 animate-ping opacity-35" />
-                  <span className="w-10 h-10 rounded-full border border-sky-400/80" />
-                  <span className="absolute inset-x-0 h-px bg-sky-400/70" />
-                  <span className="absolute inset-y-0 w-px bg-sky-400/70" />
-                </div>
-              </motion.div>
-
-              {/* Interactive Incident Coordinate Pins */}
-              {INCIDENTS.map((inc) => {
-                const isSel = inc.id === incident.id;
-                const badge = THREAT_BADGE[inc.threat] || THREAT_BADGE.GEOPOLITICAL;
-                return (
-                  <button
-                    key={inc.id}
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setSelectedId(inc.id);
-                    }}
-                    style={{ left: `${inc.x}%`, top: `${inc.y}%` }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 z-20 group cursor-pointer focus:outline-none"
-                  >
-                    <span
-                      className="block w-3 h-3 rounded-full border border-white/80 transition-transform group-hover:scale-125"
-                      style={{
-                        backgroundColor: badge.pin,
-                        boxShadow: isSel
-                          ? `0 0 16px ${badge.pin}`
-                          : `0 0 8px ${badge.pin}88`,
-                        transform: isSel ? 'scale(1.25)' : 'scale(1)',
-                      }}
-                    />
-                    <span
-                      className={`hidden sm:block absolute left-1/2 -translate-x-1/2 top-4 whitespace-nowrap px-1.5 py-0.5 rounded font-mono-hud text-[9px] tracking-wider border transition-opacity ${
-                        isSel
-                          ? 'opacity-100 bg-black/90 text-white border-sky-400/60'
-                          : 'opacity-70 group-hover:opacity-100 bg-black/75 text-slate-300 border-slate-700'
-                      }`}
-                    >
-                      {inc.title}
-                    </span>
-                  </button>
-                );
-              })}
-
-              {/* Top-Left Live GPS Telemetry */}
-              <div className="absolute top-3 left-3 px-2.5 py-1 rounded bg-black/85 border border-slate-700/80 font-mono-hud text-[10px] text-sky-300 pointer-events-none">
-                LOCK // {incident.gps}
+            {/* Map Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-1.5 font-mono-hud text-[10px]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setLayerMode('dark');
+                  }}
+                  className={`px-2.5 py-1 rounded border transition-all cursor-pointer ${
+                    layerMode === 'dark'
+                      ? 'bg-sky-500/20 border-sky-400/65 text-sky-200'
+                      : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  [ DARK RADAR ]
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setLayerMode('satellite');
+                  }}
+                  className={`px-2.5 py-1 rounded border transition-all cursor-pointer ${
+                    layerMode === 'satellite'
+                      ? 'bg-sky-500/20 border-sky-400/65 text-sky-200'
+                      : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                  }`}
+                >
+                  [ SATELLITE RECON ]
+                </button>
               </div>
+              <span className="font-mono-hud text-[10px] text-sky-400">
+                SAT-LINK // {incident.gps}
+              </span>
             </div>
 
-            {/* Selector Grid Under Map */}
+            {/* Real Leaflet Map Viewport */}
+            <div
+              className={`relative aspect-[16/9] w-full rounded-xl border border-slate-800 overflow-hidden bg-[#03060c] ${
+                layerMode === 'satellite' ? 'leaflet-satellite-filter' : ''
+              }`}
+            >
+              <div ref={mapContainerRef} className="w-full h-full z-10" />
+            </div>
+
+            {/* Coordinate Incident Selector Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
               {INCIDENTS.map((inc) => {
                 const isSel = inc.id === incident.id;
@@ -454,18 +563,19 @@ export function GlobalIntelModal({ onClose, onSelectHero }) {
                   <button
                     key={inc.id}
                     type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setSelectedId(inc.id);
-                    }}
+                    onClick={() => selectIncident(inc)}
                     className={`px-3 py-2 rounded-lg border text-left transition-all cursor-pointer font-mono-hud ${
                       isSel
-                        ? 'bg-slate-800/90 border-sky-400/60 text-white'
+                        ? 'bg-slate-800/95 border-sky-400/70 text-white'
                         : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
                     }`}
                   >
-                    <div className="text-[9px] tracking-widest text-slate-500">{inc.code}</div>
-                    <div className="text-[11px] font-bold truncate mt-0.5">{inc.title}</div>
+                    <div className="text-[9px] tracking-widest text-slate-500">
+                      {inc.code}
+                    </div>
+                    <div className="text-[11px] font-bold truncate mt-0.5">
+                      {inc.title}
+                    </div>
                   </button>
                 );
               })}
@@ -493,7 +603,6 @@ export function GlobalIntelModal({ onClose, onSelectHero }) {
                 {incident.subtitle}
               </p>
 
-              {/* GPS & Collateral Strip */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-4 font-mono-hud text-[10px]">
                 <div className="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
                   <div className="text-slate-500">COORDINATES</div>
@@ -509,7 +618,6 @@ export function GlobalIntelModal({ onClose, onSelectHero }) {
                 {incident.summary}
               </p>
 
-              {/* Click-to-Declassify [REDACTED] Intel Lines */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between font-mono-hud text-[10px] tracking-widest text-slate-400">
                   <span>CLASSIFIED ANNEX</span>
@@ -548,7 +656,6 @@ export function GlobalIntelModal({ onClose, onSelectHero }) {
               </div>
             </div>
 
-            {/* Clickable Deployed Operatives */}
             <div className="pt-4 border-t border-slate-800">
               <div className="font-mono-hud text-[10px] tracking-widest text-slate-400 uppercase mb-2.5">
                 DEPLOYED OPERATIVES ({deployedOperatives.length})

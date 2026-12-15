@@ -24,6 +24,7 @@ import {
 import { HEROES_DATA } from '../data/heroesData';
 import { HeroPortrait } from './HeroArtwork';
 import { HologramInspector } from './HologramInspector';
+import { HeroTacticalModule } from './HeroTacticalModule';
 import { soundEngine } from '../utils/soundEngine';
 
 function GearSvgIcon({ type, primary, accent }) {
@@ -945,6 +946,9 @@ export function HeroDossier({
 
       {/* Stark Holographic 3D Suit & Weapon Inspector */}
       <HologramInspector key={`holo-${hero.id}`} hero={hero} />
+
+      {/* Hero-Specific Interactive Tactical Console */}
+      <HeroTacticalModule key={`tac-${hero.id}`} hero={hero} />
 
       {/* Allies & Arch-Rivals */}
       {(hero.allies || hero.rivals) && (
