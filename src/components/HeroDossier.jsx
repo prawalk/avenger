@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -15,7 +15,7 @@ import {
   Maximize2,
   X,
   Zap,
-  History,
+  Pause,
   Users,
   Skull,
   AlertTriangle,
@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { HEROES_DATA } from '../data/heroesData';
 import { HeroPortrait } from './HeroArtwork';
+import { HologramInspector } from './HologramInspector';
 import { soundEngine } from '../utils/soundEngine';
 
 function GearSvgIcon({ type, primary, accent }) {
@@ -183,6 +184,276 @@ const STAT_LABELS = [
   { key: 'energy', label: 'Energy Projection' },
 ];
 
+const SLIDE_INTERVAL_MS = 5000;
+
+function HeroGalleryShowcase({ hero, parallax }) {
+  const images =
+    hero.gallery && hero.gallery.length > 0 ? hero.gallery : [hero.portraitUrl];
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [failedMap, setFailedMap] = useState({});
+
+  const { primary, secondary, accent, glow } = hero.theme;
+  const safeIdx = activeIdx % images.length;
+  const currentSrc = images[safeIdx];
+
+  useEffect(() => {
+    if (isPaused || images.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIdx((i) => (i + 1) % images.length);
+    }, SLIDE_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [isPaused, images.length]);
+
+  const markFailed = (idx) => {
+    setFailedMap((prev) => ({ ...prev, [idx]: true }));
+  };
+
+  return (
+    <div className="lg:col-span-5 flex flex-col gap-3.5">
+      {/* Crisp Widescreen 16:10 HD Showcase Frame */}
+      <div
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        className="group relative aspect-[16/10] w-full rounded-3xl hud-glass border overflow-hidden bg-slate-950"
+        style={{
+          borderColor: `${primary}66`,
+          boxShadow: `0 25px 60px -15px ${glow}`,
+        }}
+      >
+        {/* Subtle Parallax Layer + 5s Auto-Crossfade + Ken Burns Slow-Zoom */}
+        <motion.div
+          animate={{
+            x: parallax.x * -0.35,
+            y: parallax.y * -0.35,
+            scale: 1.03,
+          }}
+          transition={{ type: 'spring', stiffness: 110, damping: 20 }}
+          className="absolute inset-0"
+        >
+          <AnimatePresence mode="sync" initial={false}>
+            <motion.div
+              key={`${hero.id}-slide-${safeIdx}`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.75, ease: 'easeInOut' }}
+              className="absolute inset-0"
+            >
+              {failedMap[safeIdx] ? (
+                <HeroPortrait
+                  hero={hero}
+                  className="w-full h-full object-cover object-center"
+                />
+              ) : (
+                <motion.img
+                  src={currentSrc}
+                  alt={`${hero.alias} MCU archive still ${safeIdx + 1}`}
+                  initial={{ scale: 1 }}
+                  animate={{ scale: isPaused ? 1.04 : 1.09 }}
+                  transition={{
+                    duration: isPaused ? 0.5 : SLIDE_INTERVAL_MS / 1000 + 0.4,
+                    ease: 'easeOut',
+                  }}
+                  onError={() => markFailed(safeIdx)}
+                  className="w-full h-full object-cover object-center"
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
+
+        {/* Cinematic Radial Vignette & Neon Rim-Lighting */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 45%, transparent 45%, rgba(4, 6, 12, 0.72) 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            boxShadow: `inset 0 0 42px ${primary}55, inset 0 1px 20px ${secondary}33`,
+          }}
+        />
+
+        {/* Top Corner Minimal HUD Frame */}
+        <div className="absolute top-3.5 left-4 right-4 z-10 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono-hud pointer-events-none">
+          <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 text-slate-200 flex items-center gap-1.5">
+            <span
+              className="w-1.5 h-1.5 rounded-full animate-pulse"
+              style={{ backgroundColor: primary }}
+            />
+            {hero.code} // STILL {String(safeIdx + 1).padStart(2, '0')}/
+            {String(images.length).padStart(2, '0')}
+          </span>
+          <span
+            className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 flex items-center gap-1"
+            style={{ color: accent }}
+          >
+            {isPaused ? (
+              <>
+                <Pause className="w-3 h-3" /> PAUSED
+              </>
+            ) : (
+              hero.threatLevel
+            )}
+          </span>
+        </div>
+
+        {/* Manual Prev / Next Arrows on Hover */}
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setActiveIdx((i) => (i - 1 + images.length) % images.length);
+              }}
+              aria-label="Previous hero still"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/65 hover:bg-black/90 border border-white/15 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-md"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setActiveIdx((i) => (i + 1) % images.length);
+              }}
+              aria-label="Next hero still"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/65 hover:bg-black/90 border border-white/15 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-md"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </>
+        )}
+
+        {/* Bottom Interactive Dot Indicators */}
+        {images.length > 1 && (
+          <div className="absolute bottom-3.5 left-4 right-4 z-10 flex items-center justify-between gap-2">
+            <span
+              className="px-2.5 py-0.5 rounded-full border backdrop-blur-md font-mono-hud text-[10px] font-semibold tracking-wider uppercase"
+              style={{
+                color: accent,
+                backgroundColor: `${primary}2b`,
+                borderColor: `${primary}66`,
+              }}
+            >
+              {hero.category}
+            </span>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10">
+              {images.map((_, idx) => {
+                const isActive = idx === safeIdx;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveIdx(idx);
+                    }}
+                    aria-label={`View gallery photo ${idx + 1}`}
+                    className="h-2 rounded-full transition-all cursor-pointer"
+                    style={{
+                      width: isActive ? 18 : 7,
+                      backgroundColor: isActive ? primary : 'rgba(255,255,255,0.28)',
+                      boxShadow: isActive ? `0 0 8px ${primary}` : 'none',
+                    }}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 5-Second Glowing Auto-Cycle Progress Bar */}
+        {images.length > 1 && (
+          <div className="absolute inset-x-0 bottom-0 h-1 bg-black/60 z-20 overflow-hidden">
+            <motion.div
+              key={`${hero.id}-bar-${safeIdx}-${isPaused ? 'pause' : 'run'}`}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: isPaused ? 0 : 1 }}
+              transition={{
+                duration: isPaused ? 0 : SLIDE_INTERVAL_MS / 1000,
+                ease: 'linear',
+              }}
+              className="h-full w-full"
+              style={{
+                transformOrigin: 'left',
+                backgroundColor: primary,
+                boxShadow: `0 0 12px ${primary}`,
+              }}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Clickable HD Thumbnail Strip */}
+      {images.length > 1 && (
+        <div className="grid grid-cols-4 gap-2.5">
+          {images.map((src, idx) => {
+            const isActive = idx === safeIdx;
+            return (
+              <button
+                key={`${hero.id}-thumb-${idx}`}
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setActiveIdx(idx);
+                }}
+                aria-label={`Select photo ${idx + 1}`}
+                className="group relative aspect-video rounded-xl overflow-hidden border transition-all cursor-pointer bg-slate-950"
+                style={{
+                  borderColor: isActive ? primary : 'rgba(255,255,255,0.12)',
+                  boxShadow: isActive ? `0 0 16px ${primary}55` : 'none',
+                  opacity: isActive ? 1 : 0.6,
+                }}
+              >
+                {failedMap[idx] ? (
+                  <HeroPortrait
+                    hero={hero}
+                    className="w-full h-full object-cover object-center"
+                  />
+                ) : (
+                  <img
+                    src={src}
+                    alt={`${hero.alias} thumbnail ${idx + 1}`}
+                    loading="lazy"
+                    onError={() => markFailed(idx)}
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                  />
+                )}
+                {isActive && (
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{ boxShadow: `inset 0 0 12px ${primary}88` }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Compact Biometric / Status Telemetry Bar */}
+      <div className="rounded-2xl hud-glass border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-hud">
+        <div className="flex items-center gap-2 text-slate-300">
+          <span
+            className="w-2 h-2 rounded-full"
+            style={{ backgroundColor: primary, boxShadow: `0 0 8px ${primary}` }}
+          />
+          <span>OPTICAL ARCHIVE // 16:10 HD</span>
+        </div>
+        <span className="text-slate-400">
+          STATUS: <strong className="text-white">{hero.status}</strong>
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function HeroDossier({
   hero,
   onBack,
@@ -197,61 +468,13 @@ export function HeroDossier({
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [selectedGearIdx, setSelectedGearIdx] = useState(0);
   const [inspectedGearIdx, setInspectedGearIdx] = useState(null);
-  const [activeMissionIdx, setActiveMissionIdx] = useState(null);
-  const wasAmbientOnRef = useRef(false);
-
-  const openMissionModal = (idx) => {
-    soundEngine.playClick();
-    soundEngine.stopQuoteSpeech();
-    setIsSpeaking(false);
-    if (soundEngine.isAmbientOn) {
-      wasAmbientOnRef.current = true;
-      soundEngine.stopAmbient();
-    } else {
-      wasAmbientOnRef.current = false;
-    }
-    setActiveMissionIdx(idx);
-  };
-
-  const closeMissionModal = () => {
-    setActiveMissionIdx(null);
-    if (wasAmbientOnRef.current) {
-      wasAmbientOnRef.current = false;
-      soundEngine.startAmbient();
-    }
-  };
 
   useEffect(() => {
     soundEngine.playDossierReveal();
     return () => {
       soundEngine.stopQuoteSpeech();
-      if (wasAmbientOnRef.current) {
-        wasAmbientOnRef.current = false;
-        soundEngine.startAmbient();
-      }
     };
   }, [hero.id]);
-
-  useEffect(() => {
-    if (activeMissionIdx === null || !hero.timeline?.length) return;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setActiveMissionIdx(null);
-        if (wasAmbientOnRef.current) {
-          wasAmbientOnRef.current = false;
-          soundEngine.startAmbient();
-        }
-      } else if (e.key === 'ArrowRight') {
-        setActiveMissionIdx((i) => (i === null ? null : (i + 1) % hero.timeline.length));
-      } else if (e.key === 'ArrowLeft') {
-        setActiveMissionIdx((i) =>
-          i === null ? null : (i - 1 + hero.timeline.length) % hero.timeline.length
-        );
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeMissionIdx, hero.timeline]);
 
   useEffect(() => {
     if (inspectedGearIdx === null) return;
@@ -374,85 +597,9 @@ export function HeroDossier({
       </div>
 
       {/* Main Spotlight + Metadata Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch mb-8">
-        {/* Left: Hero Spotlight Real Photo with Parallax, Vignette & Neon Rim-Light */}
-        <div
-          className="lg:col-span-5 relative rounded-3xl hud-glass border overflow-hidden flex flex-col justify-end min-h-[420px] sm:min-h-[500px] bg-slate-950"
-          style={{
-            borderColor: `${primary}66`,
-            boxShadow: `0 25px 60px -15px ${glow}`,
-          }}
-        >
-          {/* Full-Bleed Parallax Portrait */}
-          <motion.div
-            animate={{
-              x: parallax.x * -0.55,
-              y: parallax.y * -0.55,
-              scale: 1.07,
-            }}
-            transition={{ type: 'spring', stiffness: 110, damping: 20 }}
-            className="absolute inset-0"
-          >
-            <HeroPortrait
-              hero={hero}
-              className="w-full h-full object-cover object-top"
-            />
-          </motion.div>
-
-          {/* Cinematic Vignette & Bottom HUD Fade */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 35%, transparent 32%, rgba(4, 6, 12, 0.78) 100%)',
-            }}
-          />
-          <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#04060c] via-[#04060c]/75 to-transparent pointer-events-none" />
-
-          {/* Neon Rim-Lighting & Subtle Holographic Reticle */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              boxShadow: `inset 0 0 55px ${primary}66, inset 0 2px 24px ${secondary}44`,
-            }}
-          />
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 32, repeat: Infinity, ease: 'linear' }}
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full border border-dashed pointer-events-none opacity-20"
-            style={{ borderColor: primary }}
-          />
-
-          {/* Top Corner Telemetry */}
-          <div className="absolute top-4 left-5 right-5 z-10 flex items-center justify-between text-[11px] font-mono-hud">
-            <span className="px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10 text-slate-300">
-              {hero.code} // BIOMETRIC LOCK
-            </span>
-            <span
-              className="px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/10"
-              style={{ color: accent }}
-            >
-              {hero.threatLevel}
-            </span>
-          </div>
-
-          {/* Bottom Badge */}
-          <div className="relative z-10 p-5 flex items-center justify-between text-[11px] font-mono-hud">
-            <span
-              className="px-3 py-1 rounded-full border backdrop-blur-md font-semibold tracking-wider uppercase"
-              style={{
-                color: accent,
-                backgroundColor: `${primary}33`,
-                borderColor: `${primary}66`,
-              }}
-            >
-              {hero.category}
-            </span>
-            <span className="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10 text-slate-300">
-              {hero.status}
-            </span>
-          </div>
-        </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start mb-8">
+        {/* Left: Crisp Widescreen 16:10 5-Second Auto-Cycling HD Gallery */}
+        <HeroGalleryShowcase key={hero.id} hero={hero} parallax={parallax} />
 
         {/* Right: Identity, Quote Banner, Bio & Power Stats */}
         <div className="lg:col-span-7 flex flex-col gap-5">
@@ -796,137 +943,8 @@ export function HeroDossier({
         )}
       </div>
 
-      {/* Key MCU Timeline / Mission Footage Archive */}
-      {hero.timeline && (
-        <section className="rounded-3xl hud-glass border border-white/10 p-6 sm:p-8 mt-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
-            <div>
-              <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
-                S.H.I.E.L.D. ARCHIVAL FOOTAGE
-              </p>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2 mt-0.5">
-                <History className="w-5 h-5" style={{ color: primary }} />
-                KEY MCU TIMELINE &amp; MISSION LOG
-              </h2>
-            </div>
-            <span className="font-mono-hud text-[11px] text-slate-400">
-              CLICK ANY DEPLOYMENT TO WATCH FOOTAGE
-            </span>
-          </div>
-
-          <div className="relative">
-            {/* Animated Neon Timeline Track behind cards on desktop */}
-            <div
-              className="hidden lg:block absolute top-[48px] left-6 right-6 h-0.5 rounded-full pointer-events-none opacity-65"
-              style={{
-                background: `linear-gradient(90deg, ${primary}22, ${primary}, ${secondary}, ${primary}22)`,
-                boxShadow: `0 0 14px ${primary}`,
-              }}
-            />
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
-              {hero.timeline.map((entry, idx) => {
-                const thumbSrc =
-                  entry.thumbnail ||
-                  (entry.youtubeId
-                    ? `https://i.ytimg.com/vi/${entry.youtubeId}/hqdefault.jpg`
-                    : hero.portraitUrl);
-                return (
-                  <motion.button
-                    key={`${entry.year}-${entry.event}`}
-                    type="button"
-                    whileHover={{ y: -5 }}
-                    whileTap={{ scale: 0.985 }}
-                    onClick={() => openMissionModal(idx)}
-                    className="group relative text-left rounded-2xl border border-white/15 hover:border-white/40 bg-[#070b15]/95 overflow-hidden flex flex-col justify-between transition-all cursor-pointer"
-                    style={{
-                      boxShadow: `0 10px 28px -12px rgba(0,0,0,0.85)`,
-                    }}
-                  >
-                    {/* 16:9 Widescreen Holographic Video Card Thumbnail */}
-                    <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
-                      <motion.img
-                        src={thumbSrc}
-                        alt={`${entry.event} (${entry.film})`}
-                        loading="lazy"
-                        animate={{ scale: [1, 1.08, 1] }}
-                        transition={{
-                          duration: 14,
-                          repeat: Infinity,
-                          ease: 'easeInOut',
-                          delay: idx * 1.4,
-                        }}
-                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-110"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#070b15] via-black/25 to-black/50 pointer-events-none" />
-                      <div
-                        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                        style={{ boxShadow: `inset 0 0 26px ${primary}77` }}
-                      />
-
-                      {/* Animated S.H.I.E.L.D. REC Timecode Overlay */}
-                      <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2 py-0.5 rounded bg-black/75 border border-white/15 font-mono-hud text-[9px] tracking-widest text-slate-200">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse" />
-                        <span>REC // 0{idx + 1}:{entry.year.slice(-2)}</span>
-                      </div>
-
-                      {/* Year & Film Badge */}
-                      <span
-                        className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded font-mono-hud text-[10px] font-bold shadow-lg"
-                        style={{
-                          color: '#03050a',
-                          backgroundColor: primary,
-                        }}
-                      >
-                        {entry.year}
-                      </span>
-
-                      {/* Glowing Play Overlay on Hover */}
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                        <span
-                          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-mono-hud text-[11px] font-bold tracking-wider text-white border backdrop-blur-md shadow-xl"
-                          style={{
-                            borderColor: primary,
-                            backgroundColor: 'rgba(4, 6, 12, 0.82)',
-                            boxShadow: `0 0 22px ${primary}66`,
-                          }}
-                        >
-                          <Play className="w-3.5 h-3.5 fill-current" style={{ color: primary }} />
-                          WATCH FOOTAGE
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Card Details */}
-                    <div className="p-4 flex-1 flex flex-col justify-between">
-                      <div>
-                        <div
-                          className="font-mono-hud text-[10px] tracking-widest uppercase mb-1 truncate"
-                          style={{ color: secondary }}
-                        >
-                          {entry.film}
-                        </div>
-                        <h3 className="font-display text-sm sm:text-base font-bold text-white mb-1.5 group-hover:text-sky-100 transition-colors">
-                          {entry.event}
-                        </h3>
-                        <p className="text-xs text-slate-300 leading-relaxed">
-                          {entry.detail}
-                        </p>
-                      </div>
-                      <div className="mt-3 pt-2 border-t border-white/5 flex items-center justify-between font-mono-hud text-[10px] text-slate-500">
-                        <span>LOG #{String(idx + 1).padStart(2, '0')}</span>
-                        <span style={{ color: accent }} className="opacity-75 group-hover:opacity-100">
-                          BRIEFING ▶
-                        </span>
-                      </div>
-                    </div>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* Stark Holographic 3D Suit & Weapon Inspector */}
+      <HologramInspector key={`holo-${hero.id}`} hero={hero} />
 
       {/* Allies & Arch-Rivals */}
       {(hero.allies || hero.rivals) && (
@@ -1132,131 +1150,6 @@ export function HeroDossier({
         )}
       </AnimatePresence>
 
-      {/* Interactive S.H.I.E.L.D. Tactical Video Briefing Modal */}
-      <AnimatePresence>
-        {activeMissionIdx !== null && hero.timeline?.[activeMissionIdx] && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            onClick={closeMissionModal}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/88 backdrop-blur-xl"
-          >
-            <motion.div
-              initial={{ scale: 0.93, opacity: 0, y: 16 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.95, opacity: 0, y: 12 }}
-              transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-4xl rounded-3xl hud-glass border overflow-hidden"
-              style={{
-                borderColor: `${primary}88`,
-                boxShadow: `0 30px 95px -15px ${glow}, inset 0 0 40px ${primary}22`,
-              }}
-            >
-              {/* Top HUD Bar */}
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-black/55">
-                <div className="flex items-center gap-2.5 font-mono-hud text-xs tracking-widest uppercase">
-                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-                  <span className="text-slate-200">
-                    S.H.I.E.L.D. VIDEO BRIEFING // {hero.alias.toUpperCase()}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    closeMissionModal();
-                  }}
-                  aria-label="Close tactical video briefing"
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Embedded YouTube Player (16:9 Widescreen) */}
-              <div className="relative aspect-video w-full bg-black">
-                {hero.timeline[activeMissionIdx].youtubeId ? (
-                  <iframe
-                    key={hero.timeline[activeMissionIdx].youtubeId}
-                    src={`https://www.youtube.com/embed/${hero.timeline[activeMissionIdx].youtubeId}?autoplay=1&rel=0&modestbranding=1`}
-                    title={`${hero.alias} — ${hero.timeline[activeMissionIdx].event}`}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="w-full h-full border-0"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 font-mono-hud text-xs">
-                    <span>ARCHIVAL CLIP UNAVAILABLE</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Mission Metadata & Navigation */}
-              <div className="p-5 sm:p-6 bg-[#060a14]">
-                <div className="flex flex-wrap items-center gap-2.5 mb-2">
-                  <span
-                    className="px-2.5 py-0.5 rounded-md font-mono-hud text-xs font-bold"
-                    style={{ color: '#03050a', backgroundColor: primary }}
-                  >
-                    {hero.timeline[activeMissionIdx].year}
-                  </span>
-                  <span
-                    className="font-mono-hud text-xs tracking-widest uppercase"
-                    style={{ color: secondary }}
-                  >
-                    {hero.timeline[activeMissionIdx].film}
-                  </span>
-                </div>
-
-                <h3 className="font-display text-xl sm:text-2xl font-black text-white mb-1.5">
-                  {hero.timeline[activeMissionIdx].event}
-                </h3>
-                <p className="text-sm text-slate-300 leading-relaxed mb-5">
-                  {hero.timeline[activeMissionIdx].detail}
-                </p>
-
-                <div className="flex items-center justify-between pt-3 border-t border-white/10">
-                  <span className="font-mono-hud text-xs text-slate-400">
-                    DEPLOYMENT {activeMissionIdx + 1} OF {hero.timeline.length}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setActiveMissionIdx(
-                          (activeMissionIdx - 1 + hero.timeline.length) %
-                            hero.timeline.length
-                        );
-                      }}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-mono-hud text-slate-200 cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                      PREV CLIP
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        soundEngine.playClick();
-                        setActiveMissionIdx(
-                          (activeMissionIdx + 1) % hero.timeline.length
-                        );
-                      }}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-mono-hud text-slate-200 cursor-pointer"
-                    >
-                      NEXT CLIP
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </motion.div>
   );
 }

@@ -23,24 +23,60 @@ export function AmbientBackground({ accentColor = '#38bdf8' }) {
     };
     window.addEventListener('resize', handleResize);
 
-    const count = Math.min(68, Math.floor((width * height) / 22000));
+    const count = Math.min(72, Math.floor((width * height) / 21000));
     const particles = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.42,
-      vy: -0.18 - Math.random() * 0.42,
-      r: 1 + Math.random() * 2.1,
-      alpha: 0.18 + Math.random() * 0.55,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: -0.2 - Math.random() * 0.45,
+      r: 1 + Math.random() * 2.2,
+      alpha: 0.2 + Math.random() * 0.55,
     }));
 
-    const render = () => {
+    const startTime = performance.now();
+
+    const render = (now) => {
+      const elapsed = now - startTime;
       ctx.clearRect(0, 0, width, height);
       const col = colorRef.current || '#38bdf8';
 
+      // 1. 3D Perspective Holographic Floor Grid receding to horizon
+      const horizonY = height * 0.58;
+      const vx = width * 0.5;
+
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1;
+
+      // Radiating perspective longitude lines
+      const rayCount = 16;
+      for (let i = -rayCount; i <= rayCount; i++) {
+        const bx = vx + i * (width / 10);
+        ctx.globalAlpha = 0.085;
+        ctx.beginPath();
+        ctx.moveTo(vx + i * 18, horizonY);
+        ctx.lineTo(bx, height);
+        ctx.stroke();
+      }
+
+      // Scrolling horizontal depth latitude lines
+      const scrollPhase = (elapsed * 0.00028) % 1;
+      for (let row = 0; row < 12; row++) {
+        const p = (row / 12 + scrollPhase) % 1;
+        const eased = p * p; // perspective foreshortening
+        const y = horizonY + eased * (height - horizonY);
+        ctx.globalAlpha = 0.03 + eased * 0.12;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 2. Drifting Volumetric Energy Particles
       ctx.save();
       ctx.shadowColor = col;
-      ctx.shadowBlur = 8;
-
+      ctx.shadowBlur = 10;
       for (let i = 0; i < particles.length; i++) {
         const pt = particles[i];
         pt.x += pt.vx;
@@ -73,23 +109,46 @@ export function AmbientBackground({ accentColor = '#38bdf8' }) {
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-      {/* Dynamic Hero-Reactive Ambient Radial Glow */}
+      {/* Dynamic Hero-Reactive Nebula / Aurora Depth */}
       <div
         className="absolute inset-0 transition-all duration-700"
         style={{
-          background: `radial-gradient(circle at 50% 16%, ${accentColor}30 0%, rgba(4, 6, 12, 0.94) 55%, #03050a 100%)`,
+          background: `radial-gradient(circle at 50% 14%, ${accentColor}34 0%, rgba(4, 6, 12, 0.94) 56%, #020308 100%)`,
         }}
       />
       <div
-        className="absolute -bottom-40 left-1/2 -translate-x-1/2 w-[75vw] h-[45vh] rounded-full blur-[120px] opacity-25 transition-colors duration-700"
+        className="absolute -top-32 left-1/4 w-[50vw] h-[36vh] rounded-full blur-[130px] opacity-20 transition-colors duration-700"
         style={{ backgroundColor: accentColor }}
       />
-      {/* Tactical HUD grid */}
-      <div className="absolute inset-0 hud-grid opacity-75" />
-      {/* Floating ambient particles */}
+      <div
+        className="absolute -bottom-36 right-1/4 w-[60vw] h-[42vh] rounded-full blur-[140px] opacity-22 transition-colors duration-700"
+        style={{ backgroundColor: accentColor }}
+      />
+
+      {/* Tactical HUD grid & 3D Perspective Canvas */}
+      <div className="absolute inset-0 hud-grid opacity-45" />
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
+
+      {/* Animated S.H.I.E.L.D. HUD Corner Brackets */}
+      <div
+        className="absolute top-4 left-4 w-10 h-10 border-t-2 border-l-2 opacity-40 transition-colors duration-500"
+        style={{ borderColor: accentColor }}
+      />
+      <div
+        className="absolute top-4 right-4 w-10 h-10 border-t-2 border-r-2 opacity-40 transition-colors duration-500"
+        style={{ borderColor: accentColor }}
+      />
+      <div
+        className="absolute bottom-4 left-4 w-10 h-10 border-b-2 border-l-2 opacity-40 transition-colors duration-500"
+        style={{ borderColor: accentColor }}
+      />
+      <div
+        className="absolute bottom-4 right-4 w-10 h-10 border-b-2 border-r-2 opacity-40 transition-colors duration-500"
+        style={{ borderColor: accentColor }}
+      />
+
       {/* Subtle CRT / Stark visor scanlines */}
-      <div className="absolute inset-0 hud-scanlines opacity-60" />
+      <div className="absolute inset-0 hud-scanlines opacity-55" />
     </div>
   );
 }
