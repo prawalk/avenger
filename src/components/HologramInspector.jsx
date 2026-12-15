@@ -34,34 +34,30 @@ function getCallouts(hero, projectionType, gearItem) {
       {
         id: 'chassis',
         side: 'left-top',
-        anchor: { x: 34, y: 28 },
-        title: 'CRANIAL / OPTIC MATRIX',
-        metric: 'MK-IX HUD LOCK',
-        detail: `${hero.alias} tactical visor & neural link calibration at 99.8% coherence.`,
+        title: '3D MESH TELEMETRY',
+        metric: 'SKETCHFAB REAL-TIME 3D',
+        detail: `Interactive 360° orbit model locked for ${hero.alias}. Drag inside chamber to rotate or scroll to zoom.`,
       },
       {
         id: 'armor',
         side: 'left-bottom',
-        anchor: { x: 38, y: 66 },
         title: 'CHASSIS ALLOY',
         metric: alloy.split('//')[0].trim().slice(0, 24).toUpperCase(),
-        detail: `Structural lattice verified: ${alloy}. Zero micro-fractures under Mach stress.`,
+        detail: `Primary armor composition: ${alloy}. Thermal stress dispersion rated nominal.`,
       },
       {
         id: 'core',
         side: 'right-top',
-        anchor: { x: 56, y: 38 },
-        title: 'ENERGY CONDUIT',
-        metric: `OUTPUT ${hero.stats.energy}%`,
-        detail: `Sub-surface power distribution routing kinetic & directed energy across suit nodes.`,
+        title: 'ENERGY OUTPUT',
+        metric: `POWER RATING ${hero.stats.energy}%`,
+        detail: `Sub-surface power routing across ${hero.alias}'s suit architecture at peak stability.`,
       },
       {
-        id: 'telemetry',
+        id: 'combat',
         side: 'right-bottom',
-        anchor: { x: 64, y: 70 },
-        title: 'COMBAT TELEMETRY',
-        metric: `${hero.threatLevel}`,
-        detail: `Field survivability rating ${hero.stats.combat}/100 with active inertial dampening.`,
+        title: 'THREAT INDEX',
+        metric: hero.threatLevel,
+        detail: `Combat efficiency ${hero.stats.combat}/100 | Tactical classification: ${hero.tactical?.role || 'Striker'}.`,
       },
     ];
   }
@@ -70,133 +66,35 @@ function getCallouts(hero, projectionType, gearItem) {
     {
       id: 'emitter',
       side: 'left-top',
-      anchor: { x: 36, y: 30 },
-      title: 'PRIMARY EMITTER',
-      metric: gearItem?.type?.toUpperCase() || 'WEAPON MODULE',
-      detail: gearItem?.description || `${hero.alias} offensive focal array at peak discharge.`,
+      title: 'ACTIVE ARMAMENT',
+      metric: gearItem?.name?.slice(0, 26).toUpperCase() || 'SIGNATURE GEAR',
+      detail: gearItem?.description || `${hero.alias} primary combat artifact in interactive 3D projection.`,
     },
     {
       id: 'lattice',
       side: 'left-bottom',
-      anchor: { x: 40, y: 66 },
-      title: 'MOLECULAR MATRIX',
+      title: 'FORGE COMPOSITION',
       metric: alloy.split('//')[0].trim().slice(0, 24).toUpperCase(),
-      detail: `Reinforced molecular core forged from ${alloy} for sustained combat output.`,
+      detail: `Artifact structure analyzed: ${alloy}.`,
     },
     {
-      id: 'harmonic',
+      id: 'kinetic',
       side: 'right-top',
-      anchor: { x: 60, y: 34 },
-      title: 'KINETIC VECTOR',
+      title: 'KINETIC PROFILE',
       metric: `STR ${hero.stats.strength} // CMB ${hero.stats.combat}`,
-      detail: `Stabilized recoil & trajectory guidance calibrated for ${hero.alias}'s strike profile.`,
+      detail: `Calibrated for ${hero.alias}'s combat doctrine with zero structural fatigue.`,
     },
     {
       id: 'signature',
       side: 'right-bottom',
-      anchor: { x: 64, y: 68 },
-      title: 'OUTPUT SIGNATURE',
-      metric: `ENERGY ${hero.stats.energy}%`,
-      detail: `Harmonic signature locked to ${hero.code} combat frequency with zero drift.`,
+      title: 'SPECS & READOUT',
+      metric: gearItem?.type?.toUpperCase() || 'TACTICAL HARDWARE',
+      detail: gearItem?.specs || `Signature energy output calibrated to ${hero.code}.`,
     },
   ];
 }
 
-// Sobel edge-detection blueprint canvas for STARK BLUEPRINT mode
-function BlueprintEdgeCanvas({ imageSrc, primaryColor }) {
-  const canvasRef = useRef(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const canvas = canvasRef.current;
-    if (!canvas || !imageSrc) return;
-
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      if (cancelled || !canvasRef.current) return;
-      const w = 480;
-      const h = 270;
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      // Cover-crop draw to match aspect-video center framing
-      const scale = Math.max(w / img.width, h / img.height);
-      const dw = img.width * scale;
-      const dh = img.height * scale;
-      const dx = (w - dw) / 2;
-      const dy = (h - dh) / 2;
-      ctx.drawImage(img, dx, dy, dw, dh);
-
-      try {
-        const src = ctx.getImageData(0, 0, w, h);
-        const d = src.data;
-        const gray = new Float32Array(w * h);
-        for (let i = 0; i < w * h; i++) {
-          const idx = i * 4;
-          gray[i] = 0.299 * d[idx] + 0.587 * d[idx + 1] + 0.114 * d[idx + 2];
-        }
-
-        const out = ctx.createImageData(w, h);
-        const od = out.data;
-
-        for (let y = 1; y < h - 1; y++) {
-          for (let x = 1; x < w - 1; x++) {
-            const p = y * w + x;
-            const gx =
-              -gray[p - w - 1] +
-              gray[p - w + 1] -
-              2 * gray[p - 1] +
-              2 * gray[p + 1] -
-              gray[p + w - 1] +
-              gray[p + w + 1];
-            const gy =
-              -gray[p - w - 1] -
-              2 * gray[p - w] -
-              gray[p - w + 1] +
-              gray[p + w - 1] +
-              2 * gray[p + w] +
-              gray[p + w + 1];
-            const mag = Math.min(255, Math.sqrt(gx * gx + gy * gy) * 1.15);
-            const oidx = p * 4;
-            const lum = gray[p];
-            if (mag > 42) {
-              od[oidx] = 110;
-              od[oidx + 1] = Math.min(255, 195 + mag * 0.24);
-              od[oidx + 2] = 255;
-              od[oidx + 3] = Math.min(255, Math.round(mag * 1.2));
-            } else {
-              // Deep CAD blueprint tint
-              od[oidx] = 6;
-              od[oidx + 1] = Math.round(18 + lum * 0.16);
-              od[oidx + 2] = Math.round(42 + lum * 0.28);
-              od[oidx + 3] = 215;
-            }
-          }
-        }
-        ctx.putImageData(out, 0, 0);
-      } catch {
-        // Ignore CORS canvas taint errors gracefully
-      }
-    };
-    img.src = imageSrc;
-
-    return () => {
-      cancelled = true;
-    };
-  }, [imageSrc, primaryColor]);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full object-cover pointer-events-none mix-blend-screen opacity-95"
-    />
-  );
-}
-
-// Rising volumetric projector rays beneath the floating hologram plane
+// Rising volumetric projector cone & motes beneath the floating 3D chamber
 function ProjectorBeamsCanvas({ primaryColor }) {
   const canvasRef = useRef(null);
 
@@ -206,51 +104,48 @@ function ProjectorBeamsCanvas({ primaryColor }) {
     const ctx = canvas.getContext('2d');
     let animId;
 
-    const particles = Array.from({ length: 38 }, () => ({
+    const particles = Array.from({ length: 40 }, () => ({
       x: 0.16 + Math.random() * 0.68,
       y: Math.random(),
       speed: 0.002 + Math.random() * 0.004,
       size: 1 + Math.random() * 2,
-      alpha: 0.2 + Math.random() * 0.6,
+      alpha: 0.25 + Math.random() * 0.55,
     }));
 
     const render = () => {
       const w = canvas.clientWidth || 640;
-      const h = canvas.clientHeight || 420;
+      const h = canvas.clientHeight || 480;
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
       }
       ctx.clearRect(0, 0, w, h);
 
-      // Rising volumetric trapezoid cone from emitter base at bottom
-      const grad = ctx.createLinearGradient(0, h, 0, h * 0.15);
-      grad.addColorStop(0, `${primaryColor}55`);
-      grad.addColorStop(0.45, `${primaryColor}18`);
+      // Upward volumetric light cone emerging from bottom emitter base
+      const grad = ctx.createLinearGradient(0, h, 0, h * 0.14);
+      grad.addColorStop(0, `${primaryColor}58`);
+      grad.addColorStop(0.35, `${primaryColor}20`);
       grad.addColorStop(1, 'transparent');
 
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.moveTo(w * 0.34, h);
       ctx.lineTo(w * 0.66, h);
-      ctx.lineTo(w * 0.9, h * 0.16);
-      ctx.lineTo(w * 0.1, h * 0.16);
+      ctx.lineTo(w * 0.92, h * 0.14);
+      ctx.lineTo(w * 0.08, h * 0.14);
       ctx.closePath();
       ctx.fill();
 
-      // Floating holographic motes rising upward
       particles.forEach((p) => {
         p.y -= p.speed;
         if (p.y < 0.12) {
           p.y = 0.98;
           p.x = 0.2 + Math.random() * 0.6;
         }
-        const px = p.x * w;
-        const py = p.y * h;
         ctx.fillStyle = primaryColor;
-        ctx.globalAlpha = p.alpha * (p.y > 0.2 ? 0.75 : (p.y - 0.12) * 8);
+        ctx.globalAlpha = p.alpha * (p.y > 0.22 ? 0.72 : (p.y - 0.12) * 7);
         ctx.beginPath();
-        ctx.arc(px, py, p.size, 0, Math.PI * 2);
+        ctx.arc(p.x * w, p.y * h, p.size, 0, Math.PI * 2);
         ctx.fill();
       });
       ctx.globalAlpha = 1;
@@ -273,34 +168,20 @@ function ProjectorBeamsCanvas({ primaryColor }) {
 
 export function HologramInspector({ hero }) {
   const [projectionType, setProjectionType] = useState('suit'); // 'suit' | 'weapon'
-  const [weaponIndex, setWeaponIndex] = useState(0);
-  const [visualMode, setVisualMode] = useState('hologram'); // 'hologram' | 'xray' | 'blueprint'
+  const [visualMode, setVisualMode] = useState('hologram'); // 'hologram' | 'real' | 'xray'
   const [activeCalloutId, setActiveCalloutId] = useState('chassis');
-  const [rot, setRot] = useState({ x: 5, y: -7 });
-  const [zoom, setZoom] = useState(1);
-  const [fallbackLevel, setFallbackLevel] = useState(0);
 
-  const stageRef = useRef(null);
-  const dragRef = useRef({ active: false, startX: 0, startY: 0, baseX: 5, baseY: -7 });
+  const { primary, accent, glow } = hero.theme;
+  const activeGear = hero.gear?.[0];
 
-  const { primary, secondary, accent, glow } = hero.theme;
-  const gearList = hero.gear || [];
-  const safeWeaponIdx = gearList.length ? weaponIndex % gearList.length : 0;
-  const activeGear = gearList[safeWeaponIdx] || gearList[0];
+  const activeUid =
+    projectionType === 'suit'
+      ? hero.sketchfabSuitUid || hero.sketchfabWeaponUid
+      : hero.sketchfabWeaponUid || hero.sketchfabSuitUid;
 
-  const primarySuitPath = `/images/suits/${hero.id}-suit.jpg?v=1`;
-  const primaryWeaponPath = activeGear?.image || hero.portraitUrl;
-
-  const currentImgSrc = useMemo(() => {
-    if (projectionType === 'suit') {
-      if (fallbackLevel === 0) return primarySuitPath;
-      if (fallbackLevel === 1 && hero.gallery?.[0]) return hero.gallery[0];
-      return hero.portraitUrl;
-    }
-    if (fallbackLevel === 0) return primaryWeaponPath;
-    if (fallbackLevel === 1 && hero.gallery?.[1]) return hero.gallery[1];
-    return hero.portraitUrl;
-  }, [projectionType, fallbackLevel, primarySuitPath, primaryWeaponPath, hero]);
+  const embedSrc = activeUid
+    ? `https://sketchfab.com/models/${activeUid}/embed?autostart=1&autospin=0.35&ui_theme=dark&ui_stop=0`
+    : '';
 
   const callouts = useMemo(
     () => getCallouts(hero, projectionType, activeGear),
@@ -313,61 +194,21 @@ export function HologramInspector({ hero }) {
   const leftCallouts = callouts.filter((c) => c.side.startsWith('left'));
   const rightCallouts = callouts.filter((c) => c.side.startsWith('right'));
 
-  // Interactive 3D drag-to-orbit + subtle mouse tilt
-  const handlePointerDown = (e) => {
-    dragRef.current = {
-      active: true,
-      startX: e.clientX,
-      startY: e.clientY,
-      baseX: rot.x,
-      baseY: rot.y,
-    };
-  };
-
-  const handlePointerMove = (e) => {
-    if (dragRef.current.active) {
-      const dx = e.clientX - dragRef.current.startX;
-      const dy = e.clientY - dragRef.current.startY;
-      setRot({
-        x: Math.max(-22, Math.min(22, dragRef.current.baseX - dy * 0.14)),
-        y: Math.max(-34, Math.min(34, dragRef.current.baseY + dx * 0.18)),
-      });
-      return;
-    }
-
-    if (!stageRef.current) return;
-    const rect = stageRef.current.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setRot({
-      x: Number((-ny * 14).toFixed(2)),
-      y: Number((nx * 18).toFixed(2)),
-    });
-  };
-
-  const handlePointerUp = () => {
-    dragRef.current.active = false;
-  };
-
-  const handlePointerLeave = () => {
-    dragRef.current.active = false;
-    setRot({ x: 5, y: -7 });
-  };
-
-  // Visual shader filters for the 3 authentic projection modes
-  const imageFilterStyle = useMemo(() => {
-    if (visualMode === 'xray') {
+  // Visual shader filter applied directly to the live Sketchfab 3D iframe
+  const iframeFilterStyle = useMemo(() => {
+    if (visualMode === 'hologram') {
       return {
-        filter: 'invert(0.92) hue-rotate(175deg) contrast(1.55) saturate(1.9) brightness(1.04)',
+        filter:
+          'brightness(1.15) contrast(1.25) sepia(100%) hue-rotate(165deg) saturate(320%)',
       };
     }
-    if (visualMode === 'blueprint') {
+    if (visualMode === 'xray') {
       return {
-        filter: 'grayscale(1) contrast(1.65) brightness(0.65)',
+        filter: 'invert(0.94) contrast(1.65) hue-rotate(175deg) saturate(210%)',
       };
     }
     return {
-      filter: 'contrast(1.08) saturate(1.14) brightness(1.03)',
+      filter: 'none',
     };
   }, [visualMode]);
 
@@ -381,30 +222,29 @@ export function HologramInspector({ hero }) {
         boxShadow: `0 25px 75px -25px ${glow}`,
       }}
     >
-      {/* Top Workshop Bar */}
-      <div className="px-5 sm:px-7 py-4 border-b border-white/10 bg-black/55 flex flex-wrap items-center justify-between gap-4">
+      {/* Top Stark 3D Chamber Control Bar */}
+      <div className="px-5 sm:px-7 py-4 border-b border-white/10 bg-black/60 flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="font-mono-hud text-[11px] tracking-[0.28em] text-sky-300 uppercase">
-            STARK INDUSTRIES // PHOTOREALISTIC HOLOGRAM LAB
+            STARK INDUSTRIES // INTERACTIVE 3D HOLOGRAM CHAMBER
           </p>
           <h2 className="font-display text-lg sm:text-xl font-bold text-white mt-0.5 flex items-center gap-2.5">
             <span
               className="w-2.5 h-2.5 rounded-full animate-pulse"
               style={{ backgroundColor: primary, boxShadow: `0 0 12px ${primary}` }}
             />
-            SUIT &amp; WEAPON PROJECTION STAGE
+            LIVE 3D SUIT &amp; WEAPON PROJECTION
           </h2>
         </div>
 
-        {/* Target Switcher + Mode Controls */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center p-1 rounded-xl bg-black/70 border border-white/15">
+        {/* 3D Target Switcher + Stark Hologram Shaders */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center p-1 rounded-xl bg-black/75 border border-white/15">
             <button
               type="button"
               onClick={() => {
                 soundEngine.playClick();
                 setProjectionType('suit');
-                setFallbackLevel(0);
                 setActiveCalloutId('chassis');
               }}
               className={`px-3 py-1.5 rounded-lg font-mono-hud text-[11px] tracking-wider transition-all cursor-pointer ${
@@ -418,14 +258,13 @@ export function HologramInspector({ hero }) {
                   : undefined
               }
             >
-              SUIT / UNIFORM
+              SUIT / CHARACTER 3D
             </button>
             <button
               type="button"
               onClick={() => {
                 soundEngine.playClick();
                 setProjectionType('weapon');
-                setFallbackLevel(0);
                 setActiveCalloutId('emitter');
               }}
               className={`px-3 py-1.5 rounded-lg font-mono-hud text-[11px] tracking-wider transition-all cursor-pointer ${
@@ -439,16 +278,15 @@ export function HologramInspector({ hero }) {
                   : undefined
               }
             >
-              SIGNATURE WEAPON
+              SIGNATURE WEAPON 3D
             </button>
           </div>
 
-          {/* 3 Photorealistic Visual Modes */}
           <div className="flex flex-wrap items-center gap-1.5 font-mono-hud text-[11px]">
             {[
-              { id: 'hologram', label: '[ HOLOGRAM ]' },
-              { id: 'xray', label: '[ X-RAY / THERMAL ]' },
-              { id: 'blueprint', label: '[ STARK BLUEPRINT ]' },
+              { id: 'hologram', label: '[ STARK HOLOGRAM ]' },
+              { id: 'real', label: '[ REAL 3D ]' },
+              { id: 'xray', label: '[ X-RAY SCAN ]' },
             ].map((m) => {
               const active = visualMode === m.id;
               return (
@@ -461,7 +299,7 @@ export function HologramInspector({ hero }) {
                   }}
                   className={`px-2.5 py-1.5 rounded-lg border transition-all cursor-pointer ${
                     active
-                      ? 'text-white border-sky-400/70 bg-sky-500/20 shadow-[0_0_14px_rgba(56,189,248,0.28)]'
+                      ? 'text-white border-sky-400/75 bg-sky-500/20 shadow-[0_0_14px_rgba(56,189,248,0.28)]'
                       : 'text-slate-300 border-white/15 bg-white/5 hover:bg-white/10'
                   }`}
                   style={
@@ -478,46 +316,18 @@ export function HologramInspector({ hero }) {
         </div>
       </div>
 
-      {/* Main Photorealistic 3D Stage + Non-Overlapping Outer Callout Columns */}
+      {/* Main 3D Chamber Layout: Left Telemetry | Center Interactive Sketchfab 3D Embed | Right Telemetry */}
       <div className="relative bg-[#03060d] p-4 sm:p-6 overflow-hidden">
-        {/* Radial Depth Backdrop & volumetric rays */}
         <div
           className="absolute inset-0 pointer-events-none opacity-45"
           style={{
             background: `radial-gradient(circle at 50% 45%, ${primary}22 0%, transparent 64%)`,
           }}
         />
-        <ProjectorBeamsCanvas primaryColor={primary} />
+        <ProjectorBeamsCanvas primaryColor={visualMode === 'hologram' ? '#38bdf8' : primary} />
 
-        {/* Weapon Selector Pills when inspecting Signature Weapon */}
-        {projectionType === 'weapon' && gearList.length > 1 && (
-          <div className="relative z-20 flex flex-wrap items-center justify-center gap-2 mb-4">
-            {gearList.map((g, i) => {
-              const isSel = i === safeWeaponIdx;
-              return (
-                <button
-                  key={g.name}
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setWeaponIndex(i);
-                    setFallbackLevel(0);
-                  }}
-                  className={`px-3 py-1 rounded-full font-mono-hud text-[10px] tracking-wider uppercase border transition-all cursor-pointer ${
-                    isSel ? 'text-slate-950 font-bold' : 'text-slate-300 border-white/15 bg-black/60 hover:text-white'
-                  }`}
-                  style={isSel ? { backgroundColor: primary, borderColor: primary } : undefined}
-                >
-                  {g.name}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* 12-Column Responsive Layout: Left Callouts | Center 3D Photo Stage | Right Callouts */}
         <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-5 items-center">
-          {/* Left Outer Callout Stack (Never Overlaps Image) */}
+          {/* Left Telemetry Readouts (Strictly Outside 3D Viewport) */}
           <div className="xl:col-span-3 flex flex-col gap-3 order-2 xl:order-1">
             {leftCallouts.map((c) => {
               const isSelected = c.id === selectedCallout.id;
@@ -529,22 +339,13 @@ export function HologramInspector({ hero }) {
                     soundEngine.playClick();
                     setActiveCalloutId(c.id);
                   }}
-                  className="relative text-left p-3.5 rounded-2xl border backdrop-blur-md transition-all cursor-pointer"
+                  className="text-left p-3.5 rounded-2xl border backdrop-blur-md transition-all cursor-pointer"
                   style={{
                     borderColor: isSelected ? primary : 'rgba(255,255,255,0.12)',
-                    backgroundColor: isSelected ? `${primary}22` : 'rgba(6, 10, 20, 0.85)',
+                    backgroundColor: isSelected ? `${primary}22` : 'rgba(6, 10, 20, 0.88)',
                     boxShadow: isSelected ? `0 0 22px ${primary}35` : 'none',
                   }}
                 >
-                  {/* Angled Stark Connector Indicator */}
-                  <span
-                    className="hidden xl:block absolute -right-5 top-1/2 -translate-y-1/2 w-5 h-[2px]"
-                    style={{
-                      background: isSelected
-                        ? `linear-gradient(90deg, ${primary}, #ffffff)`
-                        : 'rgba(255,255,255,0.22)',
-                    }}
-                  />
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="font-mono-hud text-[10px] tracking-widest text-slate-400">
                       {c.title}
@@ -565,208 +366,136 @@ export function HologramInspector({ hero }) {
             })}
           </div>
 
-          {/* Center 3D Mouse-Tilting Photorealistic Holographic Glass Plane */}
-          <div
-            ref={stageRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerLeave={handlePointerLeave}
-            className="xl:col-span-6 order-1 xl:order-2 flex flex-col items-center justify-center py-2 select-none cursor-grab active:cursor-grabbing"
-            style={{ perspective: 1200 }}
-          >
+          {/* Center Live Sketchfab 3D Projection Chamber */}
+          <div className="xl:col-span-6 order-1 xl:order-2 flex flex-col items-center">
             <div
-              className="relative w-full max-w-2xl aspect-video transition-transform duration-150 ease-out"
+              className="relative w-full h-[380px] sm:h-[460px] rounded-2xl overflow-hidden border bg-[#050914] shadow-2xl"
               style={{
-                transformStyle: 'preserve-3d',
-                transform: `rotateX(${rot.x}deg) rotateY(${rot.y}deg) scale(${zoom})`,
+                borderColor:
+                  visualMode === 'hologram' ? 'rgba(56, 189, 248, 0.7)' : `${primary}88`,
+                boxShadow:
+                  visualMode === 'hologram'
+                    ? '0 22px 65px -15px rgba(56, 189, 248, 0.45), inset 0 0 32px rgba(56, 189, 248, 0.25)'
+                    : `0 22px 65px -15px ${glow}, inset 0 0 28px ${primary}33`,
               }}
             >
-              {/* Back Depth Telemetry Frame */}
-              <div
-                className="absolute -inset-2 rounded-2xl border pointer-events-none"
-                style={{
-                  transform: 'translateZ(-28px)',
-                  borderColor: `${primary}40`,
-                  background: `linear-gradient(135deg, ${primary}12, transparent)`,
-                }}
-              />
-
-              {/* Main Photorealistic Glass Plane */}
-              <div
-                className="relative w-full h-full rounded-2xl overflow-hidden border bg-slate-950 shadow-2xl"
-                style={{
-                  transform: 'translateZ(10px)',
-                  borderColor: `${primary}99`,
-                  boxShadow: `0 20px 60px -15px ${glow}, 0 0 28px ${primary}44, inset 0 0 24px ${primary}44`,
-                }}
-              >
-                <img
-                  src={currentImgSrc}
-                  alt={
-                    projectionType === 'suit'
-                      ? `${hero.alias} MCU Suit`
-                      : activeGear?.name || `${hero.alias} Weapon`
-                  }
-                  crossOrigin="anonymous"
-                  onError={() => setFallbackLevel((l) => Math.min(l + 1, 2))}
-                  style={imageFilterStyle}
-                  className="w-full h-full object-cover object-center transition-all duration-500"
+              {embedSrc ? (
+                <iframe
+                  key={`${hero.id}-${projectionType}-${activeUid}`}
+                  src={embedSrc}
+                  title={`${hero.alias} 3D ${projectionType} hologram`}
+                  allow="autoplay; fullscreen; xr-spatial-tracking"
+                  allowFullScreen
+                  style={iframeFilterStyle}
+                  className="w-full h-full border-0 transition-[filter] duration-500"
                 />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center font-mono-hud text-xs text-slate-400">
+                  3D MODEL FEED UNAVAILABLE
+                </div>
+              )}
 
-                {/* STARK BLUEPRINT Sobel Edge Shader Overlay */}
-                {visualMode === 'blueprint' && (
-                  <BlueprintEdgeCanvas
-                    imageSrc={currentImgSrc}
-                    primaryColor={primary}
-                  />
-                )}
-
-                {/* X-RAY Thermal Heatmap Hotspot Pulse */}
-                {visualMode === 'xray' && (
+              {/* Non-Blocking Pointer-Events-None Stark Hologram Shader Overlays */}
+              {visualMode === 'hologram' && (
+                <>
+                  {/* Horizontal Holographic Scanlines */}
                   <div
-                    className="absolute inset-0 pointer-events-none mix-blend-screen opacity-75"
+                    className="absolute inset-0 pointer-events-none opacity-45"
                     style={{
-                      background: `radial-gradient(circle at ${selectedCallout.anchor.x}% ${selectedCallout.anchor.y}%, rgba(255,95,40,0.65) 0%, rgba(56,189,248,0.22) 28%, transparent 62%)`,
+                      backgroundImage:
+                        'repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(56, 189, 248, 0.16) 3px)',
                     }}
                   />
-                )}
-
-                {/* HOLOGRAM Micro-Scanlines & Chromatic Edge Sheen */}
-                <div
-                  className="absolute inset-0 pointer-events-none opacity-45"
-                  style={{
-                    backgroundImage: `repeating-linear-gradient(0deg, transparent 0px, transparent 2px, ${primary}18 3px)`,
-                  }}
-                />
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      'linear-gradient(125deg, rgba(255,255,255,0.12) 0%, transparent 32%, transparent 72%, rgba(56,189,248,0.12) 100%)',
-                    boxShadow: `inset 0 0 38px ${secondary}55`,
-                  }}
-                />
-
-                {/* Sweeping Vertical Laser Scanner Beam (Blueprint / X-Ray) */}
-                {(visualMode === 'blueprint' || visualMode === 'xray') && (
+                  {/* Chromatic Cyan Rim Glow */}
+                  <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                      boxShadow:
+                        'inset 0 0 46px rgba(56, 189, 248, 0.42), inset 2px 0 18px rgba(34, 211, 238, 0.28), inset -2px 0 18px rgba(59, 130, 246, 0.28)',
+                    }}
+                  />
+                  {/* Sweeping Vertical Laser Scanline */}
                   <motion.div
                     initial={{ left: '-8%' }}
                     animate={{ left: ['-8%', '108%'] }}
-                    transition={{ duration: 2.6, repeat: Infinity, ease: 'linear' }}
+                    transition={{ duration: 3.1, repeat: Infinity, ease: 'linear' }}
                     className="absolute inset-y-0 w-10 pointer-events-none"
                     style={{
-                      background: `linear-gradient(90deg, transparent, ${
-                        visualMode === 'xray' ? '#fb7185' : '#38bdf8'
-                      }, transparent)`,
-                      opacity: 0.75,
+                      background:
+                        'linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.42), transparent)',
                     }}
                   />
-                )}
+                </>
+              )}
 
-                {/* Single Active Pinpoint Target Reticle on Photo */}
-                <div
-                  className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-300"
-                  style={{
-                    left: `${selectedCallout.anchor.x}%`,
-                    top: `${selectedCallout.anchor.y}%`,
-                    transform: 'translate(-50%, -50%) translateZ(22px)',
-                  }}
-                >
+              {visualMode === 'xray' && (
+                <>
                   <div
-                    className="w-8 h-8 rounded-full border-2 animate-ping opacity-55"
-                    style={{ borderColor: accent }}
-                  />
-                  <div
-                    className="absolute inset-1.5 rounded-full border"
+                    className="absolute inset-0 pointer-events-none opacity-45"
                     style={{
-                      borderColor: '#ffffff',
-                      backgroundColor: `${primary}55`,
-                      boxShadow: `0 0 14px ${primary}`,
+                      backgroundImage:
+                        'repeating-linear-gradient(0deg, transparent 0px, transparent 3px, rgba(244, 63, 94, 0.18) 4px)',
                     }}
                   />
-                </div>
-              </div>
+                  <motion.div
+                    initial={{ top: '-8%' }}
+                    animate={{ top: ['-8%', '108%'] }}
+                    transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
+                    className="absolute inset-x-0 h-8 pointer-events-none"
+                    style={{
+                      background:
+                        'linear-gradient(180deg, transparent, rgba(251, 113, 133, 0.55), transparent)',
+                    }}
+                  />
+                </>
+              )}
 
-              {/* Front Floating HUD Bracket Layer */}
-              <div
-                className="absolute inset-2 rounded-xl border border-dashed pointer-events-none opacity-45"
-                style={{
-                  transform: 'translateZ(30px)',
-                  borderColor: primary,
-                }}
-              >
-                <div className="absolute top-2.5 left-3 font-mono-hud text-[9px] tracking-[0.22em] text-sky-200 bg-black/70 px-2 py-0.5 rounded border border-white/10">
-                  {visualMode.toUpperCase()} // DRAG 3D STAGE
-                </div>
-                <div className="absolute bottom-2.5 right-3 font-mono-hud text-[9px] tracking-[0.2em] text-slate-200 bg-black/70 px-2 py-0.5 rounded border border-white/10">
-                  {projectionType === 'suit' ? `${hero.alias.toUpperCase()} UNIFORM` : activeGear?.name?.toUpperCase()}
-                </div>
+              {/* Corner HUD Status Badge (pointer-events-none) */}
+              <div className="absolute top-3 left-3 right-3 pointer-events-none flex items-center justify-between gap-2">
+                <span className="px-2.5 py-1 rounded-md bg-black/75 border border-white/15 font-mono-hud text-[9px] tracking-[0.2em] text-sky-300 backdrop-blur-md">
+                  {visualMode === 'hologram'
+                    ? 'STARK HOLOGRAM'
+                    : visualMode === 'xray'
+                      ? 'X-RAY THERMAL SCAN'
+                      : 'REAL 3D TEXTURES'}{' '}
+                  // DRAG 360° &amp; SCROLL ZOOM
+                </span>
+                <span className="px-2 py-1 rounded-md bg-black/75 border border-white/15 font-mono-hud text-[9px] text-slate-300 backdrop-blur-md">
+                  UID: {activeUid ? activeUid.slice(0, 8) : 'N/A'}
+                </span>
               </div>
             </div>
 
-            {/* Glowing Circular Stark Projector Ring Base Underneath */}
-            <div className="relative w-72 sm:w-96 h-11 mt-5 flex items-center justify-center pointer-events-none">
+            {/* Volumetric Emitter Pedestal Ring Beneath the 3D Chamber */}
+            <div className="relative w-72 sm:w-[420px] h-12 mt-4 flex items-center justify-center pointer-events-none">
               <div
-                className="absolute inset-x-4 h-7 rounded-full border-2 opacity-75"
+                className="absolute inset-x-4 h-8 rounded-full border-2 opacity-80"
                 style={{
-                  borderColor: primary,
-                  boxShadow: `0 0 28px ${primary}88, inset 0 0 20px ${primary}66`,
-                  transform: 'rotateX(70deg)',
+                  borderColor: visualMode === 'hologram' ? '#38bdf8' : primary,
+                  boxShadow:
+                    visualMode === 'hologram'
+                      ? '0 0 32px rgba(56,189,248,0.85), inset 0 0 22px rgba(56,189,248,0.65)'
+                      : `0 0 30px ${primary}88, inset 0 0 20px ${primary}66`,
+                  transform: 'rotateX(72deg)',
                 }}
               />
               <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
-                className="w-48 sm:w-64 h-12 rounded-full border border-dashed opacity-70"
+                transition={{ duration: 9, repeat: Infinity, ease: 'linear' }}
+                className="w-56 sm:w-72 h-14 rounded-full border border-dashed opacity-75"
                 style={{
                   borderColor: accent,
-                  transform: 'rotateX(72deg)',
+                  transform: 'rotateX(74deg)',
                 }}
               />
               <div
-                className="w-24 h-2 rounded-full blur-sm opacity-90"
-                style={{ backgroundColor: primary }}
+                className="w-28 h-2 rounded-full blur-sm opacity-95"
+                style={{ backgroundColor: visualMode === 'hologram' ? '#38bdf8' : primary }}
               />
-            </div>
-
-            {/* Quick Zoom Controls */}
-            <div className="mt-1 flex items-center gap-2 font-mono-hud text-[10px]">
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setZoom((z) => Math.max(0.88, Number((z - 0.1).toFixed(2))));
-                }}
-                className="px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer"
-              >
-                - ZOOM
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setZoom(1);
-                  setRot({ x: 5, y: -7 });
-                }}
-                className="px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-sky-300 cursor-pointer"
-              >
-                RESET {Math.round(zoom * 100)}%
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setZoom((z) => Math.min(1.18, Number((z + 0.1).toFixed(2))));
-                }}
-                className="px-2.5 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 cursor-pointer"
-              >
-                + ZOOM
-              </button>
             </div>
           </div>
 
-          {/* Right Outer Callout Stack (Never Overlaps Image) */}
+          {/* Right Telemetry Readouts (Strictly Outside 3D Viewport) */}
           <div className="xl:col-span-3 flex flex-col gap-3 order-3">
             {rightCallouts.map((c) => {
               const isSelected = c.id === selectedCallout.id;
@@ -778,21 +507,13 @@ export function HologramInspector({ hero }) {
                     soundEngine.playClick();
                     setActiveCalloutId(c.id);
                   }}
-                  className="relative text-left p-3.5 rounded-2xl border backdrop-blur-md transition-all cursor-pointer"
+                  className="text-left p-3.5 rounded-2xl border backdrop-blur-md transition-all cursor-pointer"
                   style={{
                     borderColor: isSelected ? primary : 'rgba(255,255,255,0.12)',
-                    backgroundColor: isSelected ? `${primary}22` : 'rgba(6, 10, 20, 0.85)',
+                    backgroundColor: isSelected ? `${primary}22` : 'rgba(6, 10, 20, 0.88)',
                     boxShadow: isSelected ? `0 0 22px ${primary}35` : 'none',
                   }}
                 >
-                  <span
-                    className="hidden xl:block absolute -left-5 top-1/2 -translate-y-1/2 w-5 h-[2px]"
-                    style={{
-                      background: isSelected
-                        ? `linear-gradient(90deg, #ffffff, ${primary})`
-                        : 'rgba(255,255,255,0.22)',
-                    }}
-                  />
                   <div className="flex items-center justify-between gap-2 mb-1">
                     <span className="font-mono-hud text-[10px] tracking-widest text-slate-400">
                       {c.title}
@@ -815,7 +536,7 @@ export function HologramInspector({ hero }) {
         </div>
       </div>
 
-      {/* Bottom Selected Callout Spec + Material Telemetry */}
+      {/* Bottom Selected Telemetry + Alloy Bar */}
       <div className="px-5 sm:px-7 py-4 border-t border-white/10 bg-black/75 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="text-xs">
           <div className="flex items-center gap-2 font-mono-hud text-[10px] tracking-widest uppercase mb-0.5">
@@ -829,7 +550,7 @@ export function HologramInspector({ hero }) {
         <div className="shrink-0 font-mono-hud text-[10px] tracking-widest text-slate-400 uppercase md:text-right">
           <div>COMPOSITION: {alloySpec}</div>
           <div className="text-slate-500 mt-0.5">
-            ANCHOR NODE [{selectedCallout.anchor.x}%, {selectedCallout.anchor.y}%]
+            PROJECTION FEED: {projectionType === 'suit' ? 'SUIT_3D' : 'WEAPON_3D'} // SKETCHFAB
           </div>
         </div>
       </div>

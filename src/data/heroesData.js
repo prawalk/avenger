@@ -88,6 +88,8 @@ export const HEROES_DATA = [
       '/images/gallery/black-panther/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/black-panther.mp3?v=3',
+    sketchfabSuitUid: 'cd170935e2a943e88b32cdbecef3324c',
+    sketchfabWeaponUid: '83a0d1ce2d124bcd84f92608c1ed422b',
     customVideoUrl: '',
   },
   {
@@ -170,6 +172,8 @@ export const HEROES_DATA = [
       '/images/gallery/iron-man/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/iron-man.mp3?v=3',
+    sketchfabSuitUid: '8da781aa74024366844b36444c650d69',
+    sketchfabWeaponUid: '4164df7d99c3480eba7bf7c05261e764',
     customVideoUrl: '',
   },
   {
@@ -252,6 +256,8 @@ export const HEROES_DATA = [
       '/images/gallery/thor/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/thor.mp3?v=3',
+    sketchfabSuitUid: '91058490a06b4aae968b3bea7fd8f467',
+    sketchfabWeaponUid: 'fc7044fece3e4cfdbf31994faebc58e0',
     customVideoUrl: '',
   },
   {
@@ -334,6 +340,8 @@ export const HEROES_DATA = [
       '/images/gallery/captain-america/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/captain-america.mp3?v=3',
+    sketchfabSuitUid: 'b249aed3129d4f8a8959c8e252dd54ce',
+    sketchfabWeaponUid: '29bc752ad43146338fd9f85ea8a2fafc',
     customVideoUrl: '',
   },
   {
@@ -416,6 +424,8 @@ export const HEROES_DATA = [
       '/images/gallery/spider-man/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/spider-man.mp3?v=3',
+    sketchfabSuitUid: 'dde1085c464d4f8da259fe6669ae4dd2',
+    sketchfabWeaponUid: '2c27615fc68c4344aca315c091065f4b',
     customVideoUrl: '',
   },
   {
@@ -498,6 +508,8 @@ export const HEROES_DATA = [
       '/images/gallery/doctor-strange/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/doctor-strange.mp3?v=3',
+    sketchfabSuitUid: '7686cfc26b68477cb64d33a467c9f9bf',
+    sketchfabWeaponUid: 'be3b540bdc994c07a50b2f7ffe15bec5',
     customVideoUrl: '',
   },
   {
@@ -580,6 +592,8 @@ export const HEROES_DATA = [
       '/images/gallery/scarlet-witch/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/scarlet-witch.mp3?v=3',
+    sketchfabSuitUid: 'd436695afbd14668bece641c7c6f0bfd',
+    sketchfabWeaponUid: 'ba683a1ca22f4b03ad5f6bcceeaa67e0',
     customVideoUrl: '',
   },
   {
@@ -662,6 +676,8 @@ export const HEROES_DATA = [
       '/images/gallery/hulk/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/hulk.mp3?v=3',
+    sketchfabSuitUid: '93e30d889c264320a2a939e783b9e603',
+    sketchfabWeaponUid: '7686cfc26b68477cb64d33a467c9f9bf',
     customVideoUrl: '',
   },
   {
@@ -744,6 +760,8 @@ export const HEROES_DATA = [
       '/images/gallery/black-widow/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/black-widow.mp3?v=3',
+    sketchfabSuitUid: 'c686dc95dfce418282dbcff27d51b8d0',
+    sketchfabWeaponUid: '2ecebe8cea9044188cb0cc6318d8bbcf',
     customVideoUrl: '',
   },
   {
@@ -826,6 +844,8 @@ export const HEROES_DATA = [
       '/images/gallery/ant-man/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/ant-man.mp3?v=3',
+    sketchfabSuitUid: '38336db0010046c18a9b32e48782c4da',
+    sketchfabWeaponUid: '7b344fdb2ce846539cb420fe4d37fc13',
     customVideoUrl: '',
   },
   {
@@ -907,6 +927,8 @@ export const HEROES_DATA = [
       '/images/gallery/captain-marvel/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/captain-marvel.mp3?v=3',
+    sketchfabSuitUid: '5f6157f8b0b1405fa63aca154b2debd1',
+    sketchfabWeaponUid: 'd83d070545ca4b15809cb5a949ffdf32',
     customVideoUrl: '',
   },
   {
@@ -989,6 +1011,8 @@ export const HEROES_DATA = [
       '/images/gallery/star-lord/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/star-lord.mp3?v=3',
+    sketchfabSuitUid: '7c33186c06af410ca1fe2cbc57ebb084',
+    sketchfabWeaponUid: '697d54b0c4754d589429bb7ebc7d188d',
     customVideoUrl: '',
   },
   // --- 10 NEW MCU HEROES ---
@@ -1072,6 +1096,8 @@ export const HEROES_DATA = [
       '/images/gallery/hawkeye/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/hawkeye.mp3?v=3',
+    sketchfabSuitUid: '1eb1379bafd145e581bb2c1643ea7f1d',
+    sketchfabWeaponUid: 'ce9a58d56c51464c8eb964c8b2c0aee8',
     customVideoUrl: '',
   },
   {
@@ -1154,6 +1180,8 @@ export const HEROES_DATA = [
       '/images/gallery/shang-chi/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/shang-chi.mp3?v=3',
+    sketchfabSuitUid: '46d74a922b4f451eb0efbc3f44439b4d',
+    sketchfabWeaponUid: 'd3b3b3e746664133ad1dffdee02042a6',
     customVideoUrl: '',
   },
   {
@@ -1236,6 +1264,8 @@ export const HEROES_DATA = [
       '/images/gallery/loki/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/loki.mp3?v=3',
+    sketchfabSuitUid: 'd20ac67411a447198f3c31d8b9e0a07b',
+    sketchfabWeaponUid: '7e75ff040cb042b48b05633d6bc7007f',
     customVideoUrl: '',
   },
   {
@@ -1318,6 +1348,8 @@ export const HEROES_DATA = [
       '/images/gallery/vision/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/vision.mp3?v=3',
+    sketchfabSuitUid: '6e9057d4f6c441d5921893ba18e45fb9',
+    sketchfabWeaponUid: 'e195055fa4a24e07bacfc16089858695',
     customVideoUrl: '',
   },
   {
@@ -1400,6 +1432,8 @@ export const HEROES_DATA = [
       '/images/gallery/winter-soldier/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/winter-soldier.mp3?v=3',
+    sketchfabSuitUid: 'bf1b0bb22a044b9c98dfae0787d90f61',
+    sketchfabWeaponUid: '1e7b878683824142ae1d0d2bb24ae886',
     customVideoUrl: '',
   },
   {
@@ -1482,6 +1516,8 @@ export const HEROES_DATA = [
       '/images/gallery/sam-wilson/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/sam-wilson.mp3?v=3',
+    sketchfabSuitUid: '2b181ce81c0a421e9d765ed0e746c7ff',
+    sketchfabWeaponUid: '69082ddd79994a28a8f5423576724d7a',
     customVideoUrl: '',
   },
   {
@@ -1564,6 +1600,8 @@ export const HEROES_DATA = [
       '/images/gallery/daredevil/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/daredevil.mp3?v=3',
+    sketchfabSuitUid: '3cf84b8108db49e1af0a0c8777c1d7a1',
+    sketchfabWeaponUid: '387af5ee918d4130bbd5c8936dffe394',
     customVideoUrl: '',
   },
   {
@@ -1645,6 +1683,8 @@ export const HEROES_DATA = [
       '/images/gallery/moon-knight/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/moon-knight.mp3?v=3',
+    sketchfabSuitUid: 'f70c7ef4677849fcad5c773f17c1cb35',
+    sketchfabWeaponUid: '29383396f92143049f62ee3c4c51b3c6',
     customVideoUrl: '',
   },
   {
@@ -1726,6 +1766,8 @@ export const HEROES_DATA = [
       '/images/gallery/wolverine/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/wolverine.mp3?v=3',
+    sketchfabSuitUid: 'f83223033b7849aab44ad99d15ac568d',
+    sketchfabWeaponUid: '62b12b01db1d4ee2977ece03a64d16cc',
     customVideoUrl: '',
   },
   {
@@ -1807,6 +1849,8 @@ export const HEROES_DATA = [
       '/images/gallery/deadpool/4.jpg?v=1',
     ],
     customAudioUrl: '/audio/deadpool.mp3?v=3',
+    sketchfabSuitUid: '58a0d7b89e5e4281af89dec7c07e11af',
+    sketchfabWeaponUid: '5fd4c1578c934f8a9bf3b854fab078f0',
     customVideoUrl: '',
   },
 ];
