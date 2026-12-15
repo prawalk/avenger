@@ -9,10 +9,13 @@ import { Navbar } from './components/Navbar';
 import { HeroCard } from './components/HeroCard';
 import { SignatureAnimation } from './components/SignatureAnimation';
 import { HeroDossier } from './components/HeroDossier';
+import { CompareHeroesModal } from './components/CompareHeroesModal';
 
 export function App() {
   const [showIntro, setShowIntro] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
+  const [isAmbientOn, setIsAmbientOn] = useState(false);
+  const [showCompare, setShowCompare] = useState(false);
 
   // Roster filters
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -24,11 +27,21 @@ export function App() {
   const [fxOnSwitch, setFxOnSwitch] = useState(true);
 
   useEffect(() => {
-    return soundEngine.subscribe(setIsMuted);
+    const unsubMute = soundEngine.subscribe(setIsMuted);
+    const unsubAmbient = soundEngine.subscribeAmbient(setIsAmbientOn);
+    return () => {
+      unsubMute();
+      unsubAmbient();
+    };
   }, []);
 
   const handleToggleMute = useCallback(() => {
     soundEngine.toggleMute();
+  }, []);
+
+  const handleToggleAmbient = useCallback(() => {
+    soundEngine.playClick();
+    soundEngine.toggleAmbient();
   }, []);
 
   const filteredHeroes = useMemo(() => {
@@ -100,10 +113,26 @@ export function App() {
         )}
       </AnimatePresence>
 
+      {/* Compare Heroes Versus Simulation Modal */}
+      <AnimatePresence>
+        {showCompare && (
+          <CompareHeroesModal
+            onClose={() => setShowCompare(false)}
+            onLaunchHero={(hero) => {
+              setShowCompare(false);
+              handleSelectHero(hero, true);
+            }}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Persistent Stark HUD Navbar */}
       <Navbar
         isMuted={isMuted}
         onToggleMute={handleToggleMute}
+        isAmbientOn={isAmbientOn}
+        onToggleAmbient={handleToggleAmbient}
+        onOpenCompare={() => setShowCompare(true)}
         onReplayIntro={() => setShowIntro(true)}
         onGoHome={() => {
           soundEngine.stopAllEffects();

@@ -109,6 +109,65 @@ function WeaponImage({ item, primary, accent, className = 'w-full h-full object-
   );
 }
 
+function QuoteAudioVisualizer({ isPlaying, primary, secondary }) {
+  const [bars, setBars] = useState(() => Array(14).fill(18));
+
+  useEffect(() => {
+    if (!isPlaying) {
+      return;
+    }
+
+    let animId;
+    const freqData = new Uint8Array(32);
+
+    const tick = () => {
+      const active = soundEngine.getQuoteFrequencyData(freqData);
+      if (active) {
+        const next = [];
+        for (let i = 0; i < 14; i++) {
+          const val = freqData[i] || 0;
+          next.push(Math.max(14, Math.min(100, Math.round((val / 255) * 100))));
+        }
+        setBars(next);
+      } else {
+        // Gentle fallback ripple if audio is still starting
+        const t = performance.now() * 0.01;
+        setBars(
+          Array.from({ length: 14 }, (_, i) =>
+            Math.round(28 + 38 * Math.abs(Math.sin(t + i * 0.55)))
+          )
+        );
+      }
+      animId = requestAnimationFrame(tick);
+    };
+
+    animId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(animId);
+    };
+  }, [isPlaying]);
+
+  return (
+    <div
+      className="flex items-end gap-[3px] h-9 px-2.5 py-1.5 rounded-xl bg-black/45 border border-white/10"
+      aria-hidden="true"
+    >
+      {bars.map((pct, i) => (
+        <span
+          key={i}
+          className="w-1 rounded-full transition-[height] duration-75"
+          style={{
+            height: `${isPlaying ? pct : 18 + (i % 3) * 8}%`,
+            background: `linear-gradient(to top, ${primary}, ${secondary})`,
+            opacity: isPlaying ? 0.95 : 0.35,
+            boxShadow: isPlaying ? `0 0 8px ${primary}` : 'none',
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 const STAT_LABELS = [
   { key: 'strength', label: 'Strength' },
   { key: 'speed', label: 'Speed' },
@@ -398,29 +457,37 @@ export function HeroDossier({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={handleToggleQuote}
-              className="shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border font-mono-hud text-xs tracking-wider uppercase transition-all cursor-pointer"
-              style={{
-                borderColor: primary,
-                backgroundColor: isSpeaking ? primary : `${primary}26`,
-                color: isSpeaking ? '#03050a' : accent,
-                boxShadow: `0 0 20px ${primary}33`,
-              }}
-            >
-              {isSpeaking ? (
-                <>
-                  <Square className="w-3.5 h-3.5 fill-current" />
-                  <span>STOP VOICE</span>
-                </>
-              ) : (
-                <>
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>PLAY QUOTE</span>
-                </>
-              )}
-            </button>
+            <div className="flex items-center gap-3 shrink-0">
+              <QuoteAudioVisualizer
+                isPlaying={isSpeaking}
+                primary={primary}
+                secondary={secondary}
+              />
+
+              <button
+                type="button"
+                onClick={handleToggleQuote}
+                className="shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border font-mono-hud text-xs tracking-wider uppercase transition-all cursor-pointer"
+                style={{
+                  borderColor: primary,
+                  backgroundColor: isSpeaking ? primary : `${primary}26`,
+                  color: isSpeaking ? '#03050a' : accent,
+                  boxShadow: `0 0 20px ${primary}33`,
+                }}
+              >
+                {isSpeaking ? (
+                  <>
+                    <Square className="w-3.5 h-3.5 fill-current" />
+                    <span>STOP VOICE</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>PLAY QUOTE</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           {/* Power Stats Visualization */}

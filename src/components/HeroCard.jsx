@@ -74,14 +74,24 @@ export function HeroCard({ hero, index, onSelect, onHoverHero }) {
         whileTap={{ scale: 0.97 }}
         className="group relative w-full text-left rounded-2xl overflow-hidden hud-glass transition-shadow duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
       >
-        {/* Dynamic Cursor Glare */}
+        {/* Dynamic Cursor Glare + 3D Holographic Foil Reflection */}
         <motion.div
           className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
           style={{
             background: useTransform(
               [glareX, glareY],
               ([x, y]) =>
-                `radial-gradient(circle at ${x} ${y}, ${primary}38 0%, transparent 58%)`
+                `radial-gradient(circle at ${x} ${y}, ${primary}48 0%, transparent 56%)`
+            ),
+          }}
+        />
+        <motion.div
+          className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-65 transition-opacity duration-300 z-20 mix-blend-color-dodge"
+          style={{
+            background: useTransform(
+              [glareX, glareY],
+              ([x, y]) =>
+                `linear-gradient(125deg, transparent 15%, rgba(56,189,248,0.22) 32%, rgba(217,70,239,0.22) 48%, rgba(250,204,21,0.2) 62%, transparent 82%), radial-gradient(circle at ${x} ${y}, rgba(255,255,255,0.45) 0%, transparent 45%)`
             ),
           }}
         />

@@ -23,19 +23,23 @@ export function AmbientBackground({ accentColor = '#38bdf8' }) {
     };
     window.addEventListener('resize', handleResize);
 
-    const count = Math.min(55, Math.floor((width * height) / 28000));
+    const count = Math.min(68, Math.floor((width * height) / 22000));
     const particles = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: -0.15 - Math.random() * 0.35,
-      r: 1 + Math.random() * 1.8,
-      alpha: 0.15 + Math.random() * 0.5,
+      vx: (Math.random() - 0.5) * 0.42,
+      vy: -0.18 - Math.random() * 0.42,
+      r: 1 + Math.random() * 2.1,
+      alpha: 0.18 + Math.random() * 0.55,
     }));
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);
       const col = colorRef.current || '#38bdf8';
+
+      ctx.save();
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 8;
 
       for (let i = 0; i < particles.length; i++) {
         const pt = particles[i];
@@ -55,6 +59,7 @@ export function AmbientBackground({ accentColor = '#38bdf8' }) {
         ctx.globalAlpha = pt.alpha;
         ctx.fill();
       }
+      ctx.restore();
       ctx.globalAlpha = 1;
       animId = requestAnimationFrame(render);
     };
@@ -68,12 +73,16 @@ export function AmbientBackground({ accentColor = '#38bdf8' }) {
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-      {/* Base obsidian radial gradient */}
+      {/* Dynamic Hero-Reactive Ambient Radial Glow */}
       <div
         className="absolute inset-0 transition-all duration-700"
         style={{
-          background: `radial-gradient(circle at 50% 18%, ${accentColor}1c 0%, rgba(4, 6, 12, 0.96) 55%, #03050a 100%)`,
+          background: `radial-gradient(circle at 50% 16%, ${accentColor}30 0%, rgba(4, 6, 12, 0.94) 55%, #03050a 100%)`,
         }}
+      />
+      <div
+        className="absolute -bottom-40 left-1/2 -translate-x-1/2 w-[75vw] h-[45vh] rounded-full blur-[120px] opacity-25 transition-colors duration-700"
+        style={{ backgroundColor: accentColor }}
       />
       {/* Tactical HUD grid */}
       <div className="absolute inset-0 hud-grid opacity-75" />

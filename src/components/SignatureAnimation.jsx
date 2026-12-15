@@ -145,7 +145,7 @@ export function SignatureAnimation({ hero, onComplete }) {
     if (soundEngine.isMuted) {
       startFallbackTimer();
     } else {
-      const mp3Path = hero.customAudioUrl || `/audio/${hero.id}.mp3?v=2`;
+      const mp3Path = hero.customAudioUrl || `/audio/${hero.id}.mp3?v=3`;
       try {
         const audio = new Audio(mp3Path);
         audio.preload = 'auto';

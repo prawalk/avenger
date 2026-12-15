@@ -13,11 +13,30 @@ class SoundEngine {
     this.activeTimers = new Set();
     this.activeSources = new Set();
     this.activeAudioEl = null;
+    this.activeQuoteAudio = null;
+    this.quoteSourceNode = null;
+    this.quoteAnalyser = null;
+
+    // Avengers Ambient Soundtrack state
+    this.isAmbientOn = false;
+    this.ambientListeners = new Set();
+    this.ambientGain = null;
+    this.ambientNodes = [];
+    this.isDucked = false;
   }
 
   subscribe(fn) {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);
+  }
+
+  subscribeAmbient(fn) {
+    this.ambientListeners.add(fn);
+    return () => this.ambientListeners.delete(fn);
+  }
+
+  notifyAmbient() {
+    this.ambientListeners.forEach((fn) => fn(this.isAmbientOn));
   }
 
   notify() {
@@ -148,6 +167,112 @@ class SoundEngine {
       }
       this.activeAudioEl = null;
     }
+    this.duckAmbient(false);
+  }
+
+  // --- AVENGERS AMBIENT SOUNDTRACK (With Auto-Ducking) ---
+
+  toggleAmbient() {
+    if (this.isAmbientOn) {
+      this.stopAmbient();
+    } else {
+      this.startAmbient();
+    }
+    return this.isAmbientOn;
+  }
+
+  startAmbient() {
+    const ctx = this.ensureContext();
+    if (!ctx || this.isAmbientOn) return;
+
+    const now = ctx.currentTime;
+    const gainNode = ctx.createGain();
+    const target = this.isDucked ? 0.025 : 0.13;
+    gainNode.gain.setValueAtTime(0.0001, now);
+    gainNode.gain.linearRampToValueAtTime(target, now + 1.2);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(520, now);
+    filter.Q.setValueAtTime(1.4, now);
+
+    // Slow LFO sweeping filter cutoff for cinematic sci-fi pulse
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(0.09, now);
+    lfoGain.gain.setValueAtTime(240, now);
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+
+    // Dark heroic D-minor / fifths ambient synth voices
+    const freqs = [
+      { f: 73.42, type: 'sawtooth', vol: 0.28 }, // D2 sub drone
+      { f: 110.0, type: 'triangle', vol: 0.22 }, // A2 fifth
+      { f: 146.83, type: 'sine', vol: 0.24 },    // D3 root
+      { f: 174.61, type: 'sine', vol: 0.14 },    // F3 minor color
+      { f: 220.0, type: 'triangle', vol: 0.12 }, // A3 shimmer
+    ];
+
+    const nodes = [lfo, lfoGain, filter, gainNode];
+    freqs.forEach(({ f, type, vol }) => {
+      const osc = ctx.createOscillator();
+      const voiceGain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f, now);
+      voiceGain.gain.setValueAtTime(vol, now);
+      osc.connect(voiceGain);
+      voiceGain.connect(filter);
+      osc.start(now);
+      nodes.push(osc, voiceGain);
+    });
+
+    filter.connect(gainNode);
+    this.connectOut(gainNode, 0.55);
+    lfo.start(now);
+
+    this.ambientGain = gainNode;
+    this.ambientNodes = nodes;
+    this.isAmbientOn = true;
+    this.notifyAmbient();
+  }
+
+  stopAmbient() {
+    this.isAmbientOn = false;
+    const ctx = this.ctx;
+    const nodes = this.ambientNodes;
+    const gainNode = this.ambientGain;
+    this.ambientNodes = [];
+    this.ambientGain = null;
+
+    if (ctx && gainNode) {
+      const now = ctx.currentTime;
+      try {
+        gainNode.gain.cancelScheduledValues(now);
+        gainNode.gain.setTargetAtTime(0.0001, now, 0.12);
+      } catch {
+        // ignore
+      }
+      setTimeout(() => {
+        nodes.forEach((n) => {
+          try {
+            if (typeof n.stop === 'function') n.stop();
+            n.disconnect();
+          } catch {
+            // ignore
+          }
+        });
+      }, 350);
+    }
+    this.notifyAmbient();
+  }
+
+  duckAmbient(ducked) {
+    this.isDucked = ducked;
+    if (!this.ambientGain || !this.ctx || !this.isAmbientOn) return;
+    const now = this.ctx.currentTime;
+    this.ambientGain.gain.cancelScheduledValues(now);
+    this.ambientGain.gain.setTargetAtTime(ducked ? 0.022 : 0.13, now, 0.15);
   }
 
   // Helper: route node to dry compressor + optional reverb send
@@ -356,9 +481,17 @@ class SoundEngine {
     });
   }
 
-  // --- REAL MOVIE DIALOGUE MP3 PLAYBACK (No AI / SpeechSynthesis voice) ---
+  // --- REAL MOVIE DIALOGUE MP3 PLAYBACK + LIVE ANALYSER (No AI / SpeechSynthesis voice) ---
 
   stopQuoteSpeech() {
+    if (this.quoteSourceNode) {
+      try {
+        this.quoteSourceNode.disconnect();
+      } catch {
+        // ignore
+      }
+      this.quoteSourceNode = null;
+    }
     if (this.activeQuoteAudio) {
       try {
         this.activeQuoteAudio.pause();
@@ -368,6 +501,15 @@ class SoundEngine {
       }
       this.activeQuoteAudio = null;
     }
+    this.duckAmbient(false);
+  }
+
+  getQuoteFrequencyData(targetArray) {
+    if (!this.quoteAnalyser || !this.activeQuoteAudio || this.activeQuoteAudio.paused) {
+      return false;
+    }
+    this.quoteAnalyser.getByteFrequencyData(targetArray);
+    return true;
   }
 
   playQuote(hero, onEnd) {
@@ -377,50 +519,48 @@ class SoundEngine {
       return;
     }
 
-    const mp3Path = hero.customAudioUrl || `/audio/${hero.id}.mp3?v=2`;
+    const ctx = this.ensureContext();
+    const mp3Path = hero.customAudioUrl || `/audio/${hero.id}.mp3?v=3`;
+    this.duckAmbient(true);
+
     try {
       const audio = new Audio(mp3Path);
+      audio.crossOrigin = 'anonymous';
       audio.volume = 0.95;
       audio.muted = this.isMuted;
       this.activeQuoteAudio = audio;
-      audio.onended = () => {
-        this.activeQuoteAudio = null;
+
+      // Wire Web Audio API AnalyserNode for real-time frequency visualizer
+      if (ctx) {
+        try {
+          if (!this.quoteAnalyser) {
+            this.quoteAnalyser = ctx.createAnalyser();
+            this.quoteAnalyser.fftSize = 64;
+            this.quoteAnalyser.smoothingTimeConstant = 0.76;
+          }
+          const srcNode = ctx.createMediaElementSource(audio);
+          srcNode.connect(this.quoteAnalyser);
+          this.quoteAnalyser.connect(this.compressor);
+          this.quoteSourceNode = srcNode;
+        } catch {
+          // Audio still plays cleanly even if MediaElementSource cannot attach
+        }
+      }
+
+      const finish = () => {
+        this.stopQuoteSpeech();
         onEnd?.();
       };
-      audio.onerror = () => {
-        this.activeQuoteAudio = null;
-        onEnd?.();
-      };
+
+      audio.onended = finish;
+      audio.onerror = finish;
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          this.activeQuoteAudio = null;
-          onEnd?.();
-        });
+        playPromise.catch(finish);
       }
     } catch {
-      this.activeQuoteAudio = null;
+      this.stopQuoteSpeech();
       onEnd?.();
-    }
-  }
-
-  /**
-   * Plays the hero's real MP3 dialogue clip during the climax of SignatureAnimation.
-   */
-  playSignatureDialogue(hero) {
-    if (this.isMuted) return;
-    const mp3Path = hero.customAudioUrl || `/audio/${hero.id}.mp3?v=2`;
-    try {
-      const audio = new Audio(mp3Path);
-      audio.volume = 0.85;
-      audio.muted = this.isMuted;
-      this.activeAudioEl = audio;
-      audio.onended = () => {
-        if (this.activeAudioEl === audio) this.activeAudioEl = null;
-      };
-      audio.play().catch(() => {});
-    } catch {
-      // ignore if missing
     }
   }
 
@@ -428,6 +568,7 @@ class SoundEngine {
 
   playHeroSignature(hero) {
     this.stopAllEffects();
+    this.duckAmbient(true);
     if (this.isMuted) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
