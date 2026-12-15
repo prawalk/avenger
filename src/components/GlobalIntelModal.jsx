@@ -285,12 +285,16 @@ const THREAT_BADGE = {
 
 const TILE_URLS = {
   dark: {
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; CARTO &copy; OpenStreetMap',
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19,
+    className: 'stark-dark-tiles',
   },
   satellite: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     attribution: '&copy; Esri World Imagery',
+    maxZoom: 18,
+    className: '',
   },
 };
 
@@ -344,14 +348,15 @@ export function GlobalIntelModal({ onClose, onSelectHero }) {
       center: [26, 12],
       zoom: 2,
       minZoom: 2,
-      maxZoom: 17,
+      maxZoom: 19,
       worldCopyJump: true,
     });
     mapRef.current = map;
 
     const tile = L.tileLayer(TILE_URLS.dark.url, {
       attribution: TILE_URLS.dark.attribution,
-      maxZoom: 18,
+      maxZoom: TILE_URLS.dark.maxZoom,
+      className: TILE_URLS.dark.className,
     }).addTo(map);
     tileLayerRef.current = tile;
 
@@ -414,7 +419,8 @@ export function GlobalIntelModal({ onClose, onSelectHero }) {
     const cfg = TILE_URLS[layerMode] || TILE_URLS.dark;
     tileLayerRef.current = L.tileLayer(cfg.url, {
       attribution: cfg.attribution,
-      maxZoom: 18,
+      maxZoom: cfg.maxZoom,
+      className: cfg.className,
     }).addTo(map);
   }, [layerMode]);
 

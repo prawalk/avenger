@@ -121,8 +121,12 @@
 }
 
 /* Leaflet Dark Military-Intelligence Theme */
+.stark-dark-tiles {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(95%) saturate(85%);
+}
+
 .leaflet-container {
-  background: #03060c !important;
+  background: #07090e !important;
   font-family: var(--font-mono) !important;
 }
 
@@ -148,7 +152,7 @@
 }
 
 .leaflet-satellite-filter .leaflet-tile-pane {
-  filter: brightness(0.72) contrast(1.22) saturate(0.78);
+  filter: brightness(0.85) contrast(1.15);
 }
 
 @keyframes tactical-ping {

@@ -2,8 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { soundEngine } from '../utils/soundEngine';
 
-const CARTO_DARK_TILES =
-  'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const OSM_DARK_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 // Reusable Interactive Leaflet Dark Map Helper
 function TacticalLeafletMap({
@@ -28,14 +27,15 @@ function TacticalLeafletMap({
       center,
       zoom,
       minZoom: 2,
-      maxZoom: 17,
+      maxZoom: 19,
       worldCopyJump: true,
     });
     mapRef.current = map;
 
-    L.tileLayer(CARTO_DARK_TILES, {
-      attribution: '&copy; CARTO &copy; OpenStreetMap',
-      maxZoom: 18,
+    L.tileLayer(OSM_DARK_TILES, {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+      className: 'stark-dark-tiles',
     }).addTo(map);
 
     markers.forEach((m) => {
