@@ -15,9 +15,8 @@ const NYC_ALERTS = [
     zoom: 14,
     color: '#38bdf8',
     velocity: '68 MPH SWING ARC',
-    scanner: 'CARRIER TELEMETRY: Web-swing arc 142m // Heart rate 112 BPM',
-    threat: 'NOMINAL // PATROL INTERCEPT',
-    suitTip: 'High-altitude wind shear detected on upper bridge span.',
+    scanner: 'CARRIER TELEMETRY: Web-swing arc 142m · Heart rate 112 BPM',
+    suitTip: 'High-altitude crosswind detected on upper bridge span.',
   },
   {
     id: 'vulture-navy-yard',
@@ -28,9 +27,8 @@ const NYC_ALERTS = [
     lng: -73.9737,
     zoom: 14,
     color: '#f43f5e',
-    velocity: '0 MPH RECON PERCH',
+    velocity: '0 MPH PERCH',
     scanner: 'NYPD CH-14: Unmarked box truck breaching Pier 41 Chitauri stash.',
-    threat: 'HIGH // CHITAURI TECH RECOVERY',
     suitTip: 'Recommend Taser Web configuration to disable exo-rig capacitors.',
   },
   {
@@ -44,8 +42,7 @@ const NYC_ALERTS = [
     color: '#f59e0b',
     velocity: '44 MPH INTERCEPT',
     scanner: 'SEISMIC SENSOR 09: 4.2Hz concussive blast near Broad St vault.',
-    threat: 'ELEVATED // KINETIC VIBRATION',
-    suitTip: 'Avoid direct gauntlet discharge; deploy Splitter Webs for containment.',
+    suitTip: 'Deploy Splitter Webs for containment before gauntlet discharge.',
   },
   {
     id: 'mysterio-midtown',
@@ -58,8 +55,7 @@ const NYC_ALERTS = [
     color: '#ef4444',
     velocity: '74 MPH EVASIVE',
     scanner: 'E.D.I.T.H. UPLINK: Rogue holographic projectors spoofing radar clutter.',
-    threat: 'CRITICAL // ILLUSION PERIMETER',
-    suitTip: 'Ignore optical feed; engage Peter Tingle acoustic lock.',
+    suitTip: 'Switch off optical target lock; engage Recon Drone sweep.',
   },
   {
     id: 'queens-nypd',
@@ -72,45 +68,28 @@ const NYC_ALERTS = [
     color: '#22c55e',
     velocity: '62 MPH PURSUIT',
     scanner: 'NYPD 112TH PCT: Stolen Oscorp courier heading east toward Flushing.',
-    threat: 'MODERATE // RAPID INTERCEPT',
     suitTip: 'Rapid-Fire webbing locked to immobilize rear axle safely.',
   },
 ];
 
-const WEB_CONFIGS = [
-  {
-    id: 'standard',
-    label: 'STANDARD WEB',
-    spec: '300 PSI TENSILE',
-    desc: 'High-tensile single swing line & two-hour dissolving restraint polymer.',
-    cost: 4,
-  },
-  {
-    id: 'taser',
-    label: 'TASER WEB',
-    spec: '50,000V ARC',
-    desc: 'Conductive arc strand disables Chitauri electronics & armored rigs.',
-    cost: 8,
-  },
-  {
-    id: 'splitter',
-    label: 'SPLITTER WEB',
-    spec: '6-STRAND NET',
-    desc: 'Splits mid-flight into six fanned anchor cables for heavy crowd control.',
-    cost: 10,
-  },
-  {
-    id: 'rapid',
-    label: 'RAPID-FIRE',
-    spec: '18 RDS / SEC',
-    desc: 'High-pressure pellet burst locks suspects and vehicle axles cleanly.',
-    cost: 6,
-  },
+const SUIT_PROTOCOLS = [
+  { id: 'standard', label: 'STANDARD PATROL', note: 'Training-wheels telemetry unlocked · Balanced kinetic & thermal limits.' },
+  { id: 'parachute', label: 'PARACHUTE', note: 'Dorsal carbon-weave canopy armed for high-altitude terminal drops.' },
+  { id: 'recon', label: 'RECON DRONE', note: 'Chest spider insignia detached for silent thermal perimeter sweep.' },
+  { id: 'instant-kill', label: 'INSTANT KILL', note: 'Iron Spider waldoes autonomous lethal counter-strike protocol active.' },
+];
+
+const WEB_MODES = [
+  { id: 'standard', label: 'STANDARD WEB', spec: '300 PSI' },
+  { id: 'taser', label: 'TASER WEB', spec: '50,000V' },
+  { id: 'splitter', label: 'SPLITTER WEB', spec: '6-STRAND' },
+  { id: 'rapid', label: 'RAPID-FIRE', spec: '18 RDS/S' },
 ];
 
 export function SpideyTrackerConsole({ hero }) {
   const [selectedAlertId, setSelectedAlertId] = useState(NYC_ALERTS[0].id);
-  const [webConfigId, setWebConfigId] = useState('standard');
+  const [protocolId, setProtocolId] = useState('standard');
+  const [webModeId, setWebModeId] = useState('standard');
   const [fluidPct, setFluidPct] = useState(88);
 
   const containerRef = useRef(null);
@@ -119,8 +98,9 @@ export function SpideyTrackerConsole({ hero }) {
 
   const activeAlert =
     NYC_ALERTS.find((a) => a.id === selectedAlertId) || NYC_ALERTS[0];
-  const webCfg =
-    WEB_CONFIGS.find((w) => w.id === webConfigId) || WEB_CONFIGS[0];
+  const protocol =
+    SUIT_PROTOCOLS.find((p) => p.id === protocolId) || SUIT_PROTOCOLS[0];
+  const webMode = WEB_MODES.find((w) => w.id === webModeId) || WEB_MODES[0];
 
   useEffect(() => {
     const el = containerRef.current;
@@ -198,9 +178,9 @@ export function SpideyTrackerConsole({ hero }) {
   }, [activeAlert, hero.theme.primary]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 font-mono-hud">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud">
       <div className="lg:col-span-7 space-y-3">
-        <div className="relative w-full h-72 sm:h-80 rounded-xl border border-slate-800 overflow-hidden bg-[#07090e]">
+        <div className="relative w-full h-72 sm:h-80 border border-white/15 overflow-hidden bg-[#07090e]">
           <div ref={containerRef} className="w-full h-full z-10" />
         </div>
 
@@ -215,10 +195,10 @@ export function SpideyTrackerConsole({ hero }) {
                   soundEngine.playClick();
                   setSelectedAlertId(a.id);
                 }}
-                className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
+                className={`p-2.5 border text-left transition-colors cursor-pointer ${
                   isSel
-                    ? 'bg-slate-900 border-sky-400/70 text-white'
-                    : 'bg-[#07090e] border-slate-800 text-slate-400 hover:text-slate-200'
+                    ? 'bg-white/[0.06] border-white/40 text-white'
+                    : 'bg-black border-white/10 text-neutral-400 hover:text-neutral-200'
                 }`}
               >
                 <div className="flex items-center justify-between text-[9px] tracking-widest">
@@ -232,83 +212,87 @@ export function SpideyTrackerConsole({ hero }) {
         </div>
       </div>
 
-      {/* Right Suit Diagnostics & Karen AI Threat Panel */}
-      <div className="lg:col-span-5 rounded-xl border border-slate-800 bg-[#07090e] p-4 sm:p-5 flex flex-col justify-between gap-4">
+      {/* Right Karen AI Suit Protocol & Web Mode Panel */}
+      <div className="lg:col-span-5 border border-white/10 bg-[#040406] p-5 flex flex-col justify-between gap-4">
         <div className="space-y-4">
-          <div>
-            <div className="text-[10px] tracking-widest text-slate-500">
-              DISPATCH TARGET // {activeAlert.borough}
+          <div className="border-b border-white/10 pb-3">
+            <div className="text-[9px] tracking-[0.26em] text-neutral-500">
+              {activeAlert.borough}
             </div>
             <h4 className="font-display text-base font-bold text-white mt-0.5">
               {activeAlert.label}
             </h4>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2">
-              <span className="px-2 py-0.5 rounded border border-rose-500/40 bg-rose-950/30 text-[10px] text-rose-300">
-                {activeAlert.threat}
-              </span>
-              <span className="px-2 py-0.5 rounded border border-sky-500/35 bg-sky-950/30 text-[10px] text-sky-300">
-                {activeAlert.velocity}
-              </span>
-            </div>
+            <p className="text-xs text-neutral-400 mt-1.5">{activeAlert.scanner}</p>
           </div>
 
-          <div className="p-3 rounded-lg border border-slate-800 bg-black/50 text-xs text-slate-300 leading-relaxed">
-            <div className="text-[9px] text-sky-400 tracking-widest mb-1">
-              NYPD SCANNER // AUDIO FEED
-            </div>
-            {activeAlert.scanner}
-          </div>
-
-          <div className="p-3 rounded-lg border border-slate-800 bg-black/50 text-xs text-slate-200 leading-relaxed">
-            <div className="text-[9px] text-emerald-400 tracking-widest mb-1">
-              KAREN AI // SUIT DIAGNOSTICS ({webCfg.label})
-            </div>
-            {activeAlert.suitTip}
-          </div>
-
+          {/* Karen AI Suit Protocols */}
           <div>
-            <div className="flex items-center justify-between text-[10px] mb-1.5">
-              <span className="text-slate-400">WEB-SHOOTER FLUID RESERVOIR</span>
-              <span className="text-sky-300 font-bold">{fluidPct}%</span>
-            </div>
-            <div className="h-2 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
-              <div
-                className="h-full bg-sky-400 transition-all duration-300"
-                style={{ width: `${fluidPct}%` }}
-              />
-            </div>
-          </div>
-
-          <div>
-            <div className="text-[10px] text-slate-400 mb-2">
-              WEB-SHOOTER MODE SELECTOR
+            <div className="text-[9px] tracking-[0.26em] text-neutral-500 uppercase mb-2">
+              KAREN AI // SUIT PROTOCOL
             </div>
             <div className="grid grid-cols-2 gap-1.5">
-              {WEB_CONFIGS.map((cfg) => {
-                const active = cfg.id === webConfigId;
+              {SUIT_PROTOCOLS.map((p) => {
+                const active = p.id === protocolId;
                 return (
                   <button
-                    key={cfg.id}
+                    key={p.id}
                     type="button"
                     onClick={() => {
                       soundEngine.playClick();
-                      setWebConfigId(cfg.id);
+                      setProtocolId(p.id);
                     }}
-                    className={`py-2 px-2 rounded-lg border text-[10px] font-bold text-left transition-all cursor-pointer ${
+                    className={`py-2 px-2 border text-[10px] text-left cursor-pointer transition-colors ${
                       active
-                        ? 'bg-sky-500/20 border-sky-400 text-sky-200'
-                        : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-white'
+                        ? p.id === 'instant-kill'
+                          ? 'border-rose-500 bg-rose-950/40 text-rose-200 font-bold'
+                          : 'border-white/60 bg-white/10 text-white font-bold'
+                        : 'border-white/10 bg-black text-neutral-400 hover:text-white'
                     }`}
                   >
-                    <div>{cfg.label}</div>
-                    <div className="text-[9px] text-slate-400 font-normal mt-0.5">{cfg.spec}</div>
+                    {p.label}
                   </button>
                 );
               })}
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">
-              <span className="text-slate-200">{webCfg.spec}:</span> {webCfg.desc}
+            <p className="text-[11px] text-neutral-300 mt-2 leading-relaxed">
+              {protocol.note}
             </p>
+          </div>
+
+          {/* Web-Shooter Modes */}
+          <div>
+            <div className="flex items-center justify-between text-[9px] tracking-[0.26em] text-neutral-500 mb-2">
+              <span>WEB-SHOOTER MODE</span>
+              <span className="text-white">FLUID {fluidPct}%</span>
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {WEB_MODES.map((w) => {
+                const active = w.id === webModeId;
+                return (
+                  <button
+                    key={w.id}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setWebModeId(w.id);
+                    }}
+                    className={`py-1.5 px-2 border text-[10px] flex justify-between cursor-pointer ${
+                      active
+                        ? 'border-white/60 bg-white/10 text-white font-bold'
+                        : 'border-white/10 bg-black text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    <span>{w.label}</span>
+                    <span className="text-neutral-400">{w.spec}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="p-3 border-l-2 border-white/30 bg-white/[0.02] text-xs text-neutral-300">
+            <div className="text-[9px] text-neutral-500 mb-0.5">KAREN DIAGNOSTIC</div>
+            {activeAlert.suitTip}
           </div>
         </div>
 
@@ -316,13 +300,13 @@ export function SpideyTrackerConsole({ hero }) {
           type="button"
           onClick={() => {
             soundEngine.playClick();
-            setFluidPct((p) => (p <= webCfg.cost ? 100 : p - webCfg.cost));
+            setFluidPct((p) => (p <= 12 ? 100 : p - 8));
           }}
-          className="w-full py-2.5 rounded-lg border border-slate-700 hover:border-sky-400/60 bg-slate-900 text-[11px] text-sky-200 tracking-widest cursor-pointer transition-colors"
+          className="w-full py-2.5 border border-white/20 hover:border-white/50 bg-black text-[10px] text-white tracking-[0.24em] cursor-pointer"
         >
-          {fluidPct <= webCfg.cost
-            ? '[ RELOAD FLUID CARTRIDGE TO 100% ]'
-            : `[ TEST ${webCfg.label} DISCHARGE (-${webCfg.cost}%) ]`}
+          {fluidPct <= 12
+            ? '[ RELOAD WEB CARTRIDGE (100%) ]'
+            : `[ TEST ${webMode.label} DISCHARGE (-8%) ]`}
         </button>
       </div>
     </div>

@@ -882,7 +882,7 @@ export function HeroDossier({
       <HologramInspector key={`holo-${hero.id}`} hero={hero} />
 
       {/* Hero-Specific Interactive Tactical Console */}
-      <HeroTacticalModule key={`tac-${hero.id}`} hero={hero} />
+      <HeroTacticalModule key={`tac-${hero.id}`} hero={hero} onSelectHero={onSelectHero} />
 
       {/* Allies & Arch-Rivals — Clean Editorial Network */}
       {(hero.allies || hero.rivals) && (

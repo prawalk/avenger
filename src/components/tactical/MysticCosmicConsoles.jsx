@@ -1,569 +1,425 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
+import { HEROES_DATA } from '../../data/heroesData';
+import { HeroPortrait } from '../HeroArtwork';
 import { soundEngine } from '../../utils/soundEngine';
 
-// 6. DOCTOR STRANGE: EYE OF AGAMOTTO & SANCTUM DIMENSIONAL SEAL
-const SANCTUMS = [
-  { name: 'NEW YORK SANCTUM', shield: 98, coord: '177A BLEECKER ST' },
-  { name: 'LONDON SANCTUM', shield: 95, coord: 'BLACKFRIARS RD' },
-  { name: 'HONG KONG SANCTUM', shield: 91, coord: 'KOWLOON NEXUS' },
+// 7. THOR — NINE REALMS VISUAL ATLAS & MJOLNIR WORTHINESS BOARD
+const REALMS = [
+  { name: 'ASGARD', event: 'Destroyed by Surtur during Ragnarok to stop Hela’s rule.', img: '/images/gallery/thor/2.jpg?v=1' },
+  { name: 'NEW ASGARD', event: 'Coastal Tønsberg settlement rebuilding Asgardian civilization on Earth.', img: '/images/gallery/thor/3.jpg?v=1' },
+  { name: 'NIDAVELLIR', event: 'Dwarven neutron-star forge where Eitri forged Mjolnir & Stormbreaker.', img: '/images/weapons/thor-stormbreaker.jpg?v=3' },
+  { name: 'JOTUNHEIM', event: 'Frozen realm of the Frost Giants where young Thor sparked an early war.', img: '/images/gallery/thor/4.jpg?v=1' },
+  { name: 'SAKAAR', event: 'Grandmaster’s gladiator arena where Thor fought Hulk and unlocked true thunder.', img: '/images/gallery/thor/1.jpg?v=1' },
 ];
 
-export function DoctorStrangeConsole() {
-  const [temporalAngle, setTemporalAngle] = useState(42);
-  const [phaseShift, setPhaseShift] = useState(68);
-  const [timePaused, setTimePaused] = useState(false);
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 font-mono-hud">
-      <div className="lg:col-span-6 rounded-xl border border-slate-800 bg-[#05080f] p-5 flex flex-col items-center justify-center">
-        <div className="w-full flex justify-between text-[10px] text-amber-300 mb-2">
-          <span>EYE OF AGAMOTTO // MANDALA SEAL</span>
-          <span>{timePaused ? 'TEMPORAL LOOP HELD' : `${temporalAngle}° SYNC`}</span>
-        </div>
-
-        <svg viewBox="0 0 220 220" className="w-52 h-52">
-          <g transform={`rotate(${temporalAngle * 2} 110 110)`}>
-            <circle cx="110" cy="110" r="95" fill="none" stroke="#f59e0b" strokeWidth="1.5" strokeDasharray="6 4" />
-            <rect x="46" y="46" width="128" height="128" fill="none" stroke="#fbbf24" strokeWidth="1.4" />
-          </g>
-          <g transform={`rotate(${-phaseShift * 2} 110 110)`}>
-            <rect x="46" y="46" width="128" height="128" fill="none" stroke="#f59e0b" strokeWidth="1.4" transform="rotate(45 110 110)" />
-            <circle cx="110" cy="110" r="54" fill="none" stroke="#22c55e" strokeWidth="1.6" />
-          </g>
-          <circle cx="110" cy="110" r="18" fill="rgba(34,197,94,0.22)" stroke="#4ade80" strokeWidth="2" />
-          <circle cx="110" cy="110" r="7" fill="#4ade80" />
-        </svg>
-      </div>
-
-      <div className="lg:col-span-6 rounded-xl border border-slate-800 bg-[#07090e] p-5 flex flex-col justify-between gap-4">
-        <div className="space-y-3">
-          <div>
-            <div className="flex justify-between text-[10px] mb-1">
-              <span className="text-slate-400">ELDRITCH RUNE ROTATION</span>
-              <span className="text-amber-300 font-bold">{temporalAngle}°</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="180"
-              value={temporalAngle}
-              onChange={(e) => setTemporalAngle(Number(e.target.value))}
-              className="w-full accent-amber-400 cursor-pointer"
-            />
-          </div>
-
-          <div>
-            <div className="flex justify-between text-[10px] mb-1">
-              <span className="text-slate-400">COUNTER-MANDALA PHASE</span>
-              <span className="text-emerald-300 font-bold">{phaseShift}%</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="180"
-              value={phaseShift}
-              onChange={(e) => setPhaseShift(Number(e.target.value))}
-              className="w-full accent-emerald-400 cursor-pointer"
-            />
-          </div>
-
-          <div className="space-y-2 pt-1">
-            {SANCTUMS.map((s) => (
-              <div key={s.name} className="p-2.5 rounded-lg bg-black/50 border border-slate-800 flex justify-between text-[10px]">
-                <span className="text-slate-300">{s.name} ({s.coord})</span>
-                <span className="text-amber-300 font-bold">{s.shield}% WARD</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playDecrypt();
-            setTimePaused((v) => !v);
-          }}
-          className="w-full py-2.5 rounded-lg border border-emerald-500/50 bg-emerald-950/40 text-[11px] text-emerald-300 tracking-widest cursor-pointer"
-        >
-          {timePaused ? '[ RELEASE TEMPORAL BARGAIN LOOP ]' : '[ ENGAGE EYE OF AGAMOTTO LOCK ]'}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// 7. SCARLET WITCH: CHAOS MAGIC PROBABILITY & HEX WAVE OSCILLATOR
-export function ScarletWitchChaosConsole() {
-  const [distortion, setDistortion] = useState(55);
-  const [freq, setFreq] = useState(38);
-  const canvasRef = useRef(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let animId;
-    let t = 0;
-
-    const render = () => {
-      const w = (canvas.width = canvas.clientWidth || 440);
-      const h = (canvas.height = canvas.clientHeight || 200);
-      ctx.clearRect(0, 0, w, h);
-
-      // Warping crimson geometric grid
-      ctx.strokeStyle = 'rgba(225, 29, 72, 0.25)';
-      ctx.lineWidth = 1;
-      for (let gx = 0; gx <= w; gx += 32) {
-        ctx.beginPath();
-        for (let gy = 0; gy <= h; gy += 12) {
-          const bend = Math.sin(gy * 0.04 + t) * (distortion * 0.25);
-          if (gy === 0) ctx.moveTo(gx + bend, gy);
-          else ctx.lineTo(gx + bend, gy);
-        }
-        ctx.stroke();
-      }
-
-      // Dual Chaos Magic oscillator trace
-      ctx.strokeStyle = '#fb7185';
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      for (let x = 0; x < w; x++) {
-        const y =
-          h / 2 +
-          Math.sin((x / w) * (freq * 0.45) + t) * (distortion * 0.65) +
-          Math.cos((x / w) * 9 - t * 1.6) * 14;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-
-      t += 0.07;
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
-  }, [distortion, freq]);
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 font-mono-hud">
-      <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#05080f] p-4">
-        <div className="flex justify-between text-[10px] text-rose-300 mb-2">
-          <span>CMBR HEX WAVE OSCILLATOR</span>
-          <span>REALITY DRIFT: {(distortion * 0.14).toFixed(1)}%</span>
-        </div>
-        <canvas ref={canvasRef} className="w-full h-52 rounded-lg border border-slate-800 bg-black" />
-      </div>
-
-      <div className="lg:col-span-5 rounded-xl border border-slate-800 bg-[#07090e] p-5 flex flex-col justify-between gap-4">
-        <div className="space-y-4">
-          <div>
-            <div className="flex justify-between text-[10px] mb-1">
-              <span className="text-slate-400">REALITY WARP DISTORTION</span>
-              <span className="text-rose-300 font-bold">{distortion}%</span>
-            </div>
-            <input
-              type="range"
-              min="10"
-              max="100"
-              value={distortion}
-              onChange={(e) => setDistortion(Number(e.target.value))}
-              className="w-full accent-rose-500 cursor-pointer"
-            />
-          </div>
-
-          <div>
-            <div className="flex justify-between text-[10px] mb-1">
-              <span className="text-slate-400">PROBABILITY HEX FREQUENCY</span>
-              <span className="text-rose-300 font-bold">{freq} THz</span>
-            </div>
-            <input
-              type="range"
-              min="12"
-              max="96"
-              value={freq}
-              onChange={(e) => setFreq(Number(e.target.value))}
-              className="w-full accent-rose-400 cursor-pointer"
-            />
-          </div>
-
-          <div className="p-3 rounded-lg bg-black/55 border border-slate-800 text-[11px] space-y-1">
-            <div className="flex justify-between">
-              <span className="text-slate-400">SPONTANEOUS CREATION SPIKE:</span>
-              <span className="text-rose-300 font-bold">{(distortion * freq * 0.18).toFixed(0)} MW</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">CHTHONIAN NEXUS INDEX:</span>
-              <span className="text-white">{distortion >= 75 ? 'OMEGA DARKHOLD LEVEL' : 'CONTAINED'}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// 8. THOR: NIDAVELLIR URU FORGE & BIFROST GATE ALIGNMENT
-const NINE_REALMS = [
-  { id: 'midgard', name: 'MIDGARD (EARTH)', angle: 0, distance: '0 LY' },
-  { id: 'asgard', name: 'ASGARD SECTOR', angle: 72, distance: '48,000 LY' },
-  { id: 'nidavellir', name: 'NIDAVELLIR FORGE', angle: 144, distance: '61,500 LY' },
-  { id: 'jotunheim', name: 'JOTUNHEIM', angle: 216, distance: '79,000 LY' },
-  { id: 'vanaheim', name: 'VANAHEIM', angle: 288, distance: '54,200 LY' },
+const MJOLNIR_CANDIDATES = [
+  { id: 'thor', verdict: 'WORTHY', reaction: 'Commands thunder instinctively—calls Mjolnir across continents at will.' },
+  { id: 'captain-america', verdict: 'WORTHY', reaction: 'Slightly budged in 2015, then famously wielded in Endgame: "I knew it!"' },
+  { id: 'vision', verdict: 'WORTHY', reaction: 'Minutes after awakening in Avengers Tower, casually handed the hammer straight to Thor.' },
+  { id: 'iron-man', verdict: 'NOT WORTHY', reaction: 'Tugged with Mark XLIII gauntlet AND War Machine together—zero movement.' },
+  { id: 'hulk', verdict: 'NOT WORTHY', reaction: 'Roared and ripped the Helicarrier deck floor beneath it instead.' },
+  { id: 'spider-man', verdict: 'SWUNG VIA WEB', reaction: 'Not tested—hitched a thrilling web-line ride on Mjolnir mid-Battle of Earth.' },
 ];
 
-export function ThorBifrostConsole() {
+export function ThorRealmsAndMjolnir() {
   const [realmIdx, setRealmIdx] = useState(2);
-  const [lightningGw, setLightningGw] = useState(86);
-  const realm = NINE_REALMS[realmIdx];
+  const [candidateIdx, setCandidateIdx] = useState(1);
+
+  const realm = REALMS[realmIdx];
+  const candidate = MJOLNIR_CANDIDATES[candidateIdx];
+  const candHero = HEROES_DATA.find((h) => h.id === candidate.id);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 font-mono-hud">
-      <div className="lg:col-span-6 rounded-xl border border-slate-800 bg-[#05080f] p-5 flex flex-col items-center">
-        <div className="w-full flex justify-between text-[10px] text-sky-300 mb-2">
-          <span>NINE REALMS BIFROST STAR-DIAL</span>
-          <span>{realm.name}</span>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud">
+      {/* Left: Nine Realms Visual Atlas */}
+      <div className="lg:col-span-6 space-y-3">
+        <div className="grid grid-cols-3 sm:grid-cols-5 border border-white/10 divide-x divide-white/10 text-[9px]">
+          {REALMS.map((r, i) => (
+            <button
+              key={r.name}
+              type="button"
+              onClick={() => { soundEngine.playClick(); setRealmIdx(i); }}
+              className={`p-2 text-center cursor-pointer ${realmIdx === i ? 'bg-white/[0.08] text-white font-bold' : 'text-neutral-500 hover:text-neutral-200'}`}
+            >
+              {r.name}
+            </button>
+          ))}
         </div>
 
-        <svg viewBox="0 0 220 220" className="w-52 h-52">
-          <circle cx="110" cy="110" r="88" fill="none" stroke="#1e293b" strokeWidth="14" />
-          <circle cx="110" cy="110" r="88" fill="none" stroke="#0ea5e9" strokeWidth="1.5" strokeDasharray="4 4" />
-          <line
-            x1="110"
-            y1="110"
-            x2={110 + Math.cos(((realm.angle - 90) * Math.PI) / 180) * 76}
-            y2={110 + Math.sin(((realm.angle - 90) * Math.PI) / 180) * 76}
-            stroke="#38bdf8"
-            strokeWidth="2.5"
+        <div className="relative aspect-video border border-white/15 bg-black overflow-hidden">
+          <img src={realm.img} alt={realm.name} className="w-full h-full object-cover object-center" />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: 'linear-gradient(to top, #000000 8%, transparent 55%)' }}
           />
-          {NINE_REALMS.map((r, i) => {
-            const rad = ((r.angle - 90) * Math.PI) / 180;
-            const cx = 110 + Math.cos(rad) * 88;
-            const cy = 110 + Math.sin(rad) * 88;
-            const active = i === realmIdx;
-            return (
-              <g key={r.id} onClick={() => { soundEngine.playClick(); setRealmIdx(i); }} className="cursor-pointer">
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={active ? 10 : 7}
-                  fill={active ? '#0ea5e9' : '#0f172a'}
-                  stroke="#e0f2fe"
-                  strokeWidth="1.5"
-                />
-              </g>
-            );
-          })}
-          <circle cx="110" cy="110" r="14" fill="rgba(14,165,233,0.25)" stroke="#38bdf8" strokeWidth="2" />
-        </svg>
+          <div className="absolute bottom-3 left-3 right-3">
+            <div className="text-[10px] text-sky-300 tracking-[0.24em]">{realm.name}</div>
+            <p className="text-xs text-neutral-200 mt-0.5">{realm.event}</p>
+          </div>
+        </div>
       </div>
 
-      <div className="lg:col-span-6 rounded-xl border border-slate-800 bg-[#07090e] p-5 flex flex-col justify-between gap-4">
+      {/* Right: Who Could Lift Mjolnir? Click-Test Board */}
+      <div className="lg:col-span-6 border border-white/10 bg-[#040406] p-5 flex flex-col justify-between gap-4">
+        <div>
+          <div className="text-[9px] tracking-[0.26em] text-neutral-500 mb-1">
+            ASGARDIAN ENCHANTMENT TEST
+          </div>
+          <h4 className="font-display text-base font-bold text-white mb-4">
+            WHO COULD LIFT MJOLNIR?
+          </h4>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {MJOLNIR_CANDIDATES.map((c, i) => {
+              const h = HEROES_DATA.find((item) => item.id === c.id);
+              const active = i === candidateIdx;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setCandidateIdx(i);
+                  }}
+                  className={`flex items-center gap-2 p-2 border text-left cursor-pointer ${
+                    active ? 'border-white/50 bg-white/[0.08]' : 'border-white/10 bg-black hover:border-white/25'
+                  }`}
+                >
+                  {h && (
+                    <div className="w-8 h-8 shrink-0 overflow-hidden bg-neutral-900">
+                      <HeroPortrait hero={h} className="w-full h-full object-cover object-top" />
+                    </div>
+                  )}
+                  <span className="text-[10px] text-white font-bold truncate">
+                    {h?.alias || c.id}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="p-4 border-l-2 bg-black/70 space-y-1.5" style={{
+          borderColor:
+            candidate.verdict === 'WORTHY'
+              ? '#22c55e'
+              : candidate.verdict === 'NOT WORTHY'
+                ? '#f43f5e'
+                : '#38bdf8',
+        }}>
+          <div className="flex items-center justify-between text-[10px]">
+            <span className="text-neutral-400">{candHero?.alias?.toUpperCase()}</span>
+            <span className="font-bold text-white tracking-widest">{candidate.verdict}</span>
+          </div>
+          <p className="text-xs text-neutral-300 leading-relaxed">{candidate.reaction}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 8. DOCTOR STRANGE — MULTIVERSE SPELLS & DORMAMMU TIME LOOP
+const SPELLS = [
+  { name: 'SLING RING PORTAL', effect: 'Cuts glowing golden spatial gateways across planets and dimensions.', img: '/images/weapons/doctor-strange-sling-ring.jpg?v=3' },
+  { name: 'MIRROR DIMENSION', effect: 'Folds reality into fractured geometric space invisible to civilians.', img: '/images/gallery/doctor-strange/2.jpg?v=1' },
+  { name: 'CRIMSON BANDS', effect: 'Conjures glowing Eldritch restraints tough enough to bind Thanos.', img: '/images/gallery/doctor-strange/1.jpg?v=1' },
+  { name: 'IMAGES OF IKONN', effect: 'Duplicates dozens of astral copies to overwhelm Titan with Mystic whips.', img: '/images/gallery/doctor-strange/3.jpg?v=1' },
+  { name: 'TIME LOOP', effect: 'Anchors an endless Time Stone temporal point inside the Dark Dimension.', img: '/images/weapons/doctor-strange-eye-of-agamotto.jpg?v=3' },
+];
+
+export function DoctorStrangeGrimoire() {
+  const [spellIdx, setSpellIdx] = useState(0);
+  const [loopCount, setLoopCount] = useState(1);
+  const spell = SPELLS[spellIdx];
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud">
+      <div className="lg:col-span-6 space-y-3">
+        <div className="relative aspect-video border border-white/15 bg-black overflow-hidden">
+          <img src={spell.img} alt={spell.name} className="w-full h-full object-cover object-center" />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{ background: 'linear-gradient(to top, #000000 5%, transparent 50%)' }}
+          />
+          <span className="absolute bottom-3 left-3 text-[10px] tracking-[0.22em] text-amber-300 bg-black/80 px-2.5 py-1 border border-white/15">
+            {spell.name}
+          </span>
+        </div>
+      </div>
+
+      <div className="lg:col-span-6 space-y-4 flex flex-col justify-between">
         <div className="space-y-3">
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-            {NINE_REALMS.map((r, i) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {SPELLS.map((s, i) => (
               <button
-                key={r.id}
+                key={s.name}
                 type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setRealmIdx(i);
-                }}
-                className={`p-2 rounded-lg border text-[10px] text-left cursor-pointer ${
-                  realmIdx === i
-                    ? 'border-sky-400 bg-sky-500/20 text-white font-bold'
-                    : 'border-slate-800 bg-slate-950 text-slate-400'
+                onClick={() => { soundEngine.playClick(); setSpellIdx(i); }}
+                className={`p-2.5 border text-left text-[10px] cursor-pointer ${
+                  spellIdx === i ? 'border-amber-400/70 bg-amber-950/25 text-white font-bold' : 'border-white/10 bg-black text-neutral-400'
                 }`}
               >
-                {r.name.split(' ')[0]}
+                {s.name}
               </button>
             ))}
           </div>
 
+          <p className="text-xs text-neutral-300 leading-relaxed border-l-2 border-amber-400/70 pl-3.5">
+            {spell.effect}
+          </p>
+        </div>
+
+        <div className="border border-white/10 bg-[#040406] p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex justify-between text-[10px] mb-1">
-              <span className="text-slate-400">STORMBREAKER LIGHTNING MODULATION</span>
-              <span className="text-sky-300 font-bold">{lightningGw * 14} MV</span>
+            <div className="text-[9px] text-emerald-400 tracking-[0.24em]">DARK DIMENSION BARGAIN</div>
+            <div className="font-display text-sm font-bold text-white mt-0.5">
+              LOOP #{loopCount} · &quot;DORMAMMU, I&apos;VE COME TO BARGAIN.&quot;
             </div>
-            <input
-              type="range"
-              min="20"
-              max="100"
-              value={lightningGw}
-              onChange={(e) => setLightningGw(Number(e.target.value))}
-              className="w-full accent-sky-400 cursor-pointer"
-            />
-          </div>
-
-          <div className="p-3 rounded-lg bg-black/50 border border-slate-800 text-[11px] flex justify-between">
-            <span className="text-slate-400">REALM TRANSIT VECTOR:</span>
-            <span className="text-sky-300 font-bold">{realm.distance} // URU LOCK</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// 9. CAPTAIN MARVEL: KREE PHOTON ABSORPTION & BINARY CORE
-export function CaptainMarvelBinaryConsole() {
-  const [photonPct, setPhotonPct] = useState(65);
-  const isBinary = photonPct >= 90;
-
-  return (
-    <div className="rounded-xl border border-slate-800 bg-[#07090e] p-5 font-mono-hud space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div>
-          <div className="text-[10px] text-amber-300">S.A.B.E.R. PHOTON TELEMETRY</div>
-          <h4 className="font-display text-sm sm:text-base font-bold text-white">
-            KREE PHOTON ABSORPTION &amp; BINARY CORE
-          </h4>
-        </div>
-        <span
-          className={`px-3 py-1 rounded border text-[10px] font-bold ${
-            isBinary
-              ? 'border-amber-400 bg-amber-500/20 text-amber-200'
-              : 'border-slate-700 bg-slate-900 text-slate-300'
-          }`}
-        >
-          {isBinary ? 'BINARY MODE IGNITED' : 'STANDARD KREE CHARGE'}
-        </span>
-      </div>
-
-      <div>
-        <div className="flex justify-between text-[10px] mb-1.5">
-          <span className="text-slate-400">CELLULAR PHOTON RESERVE</span>
-          <span className="text-amber-300 font-bold">{photonPct}%</span>
-        </div>
-        <div className="h-3 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
-          <div
-            className="h-full transition-all duration-300"
-            style={{
-              width: `${photonPct}%`,
-              background: isBinary ? '#facc15' : '#38bdf8',
-            }}
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playHover(760);
-            setPhotonPct((p) => Math.min(100, p + 15));
-          }}
-          className="py-2.5 px-3 rounded-lg border border-slate-700 bg-slate-900 hover:border-amber-400/60 text-[10px] text-slate-200 cursor-pointer"
-        >
-          + ABSORB KINETIC FIRE (+15%)
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playDiagnosticScan();
-            setPhotonPct(100);
-          }}
-          className="py-2.5 px-3 rounded-lg border border-amber-400/60 bg-amber-500/15 hover:bg-amber-500/25 text-[10px] text-amber-200 cursor-pointer"
-        >
-          [ IGNITE FULL BINARY MODE ]
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playClick();
-            setPhotonPct(35);
-          }}
-          className="py-2.5 px-3 rounded-lg border border-slate-800 bg-black/50 text-[10px] text-slate-400 cursor-pointer"
-        >
-          [ VENT PHOTON SURGE ]
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// 10. STAR-LORD: MILANO JUMP-GATE NAVIGATOR & RETRO WALKMAN DECK
-const JUMP_POINTS = [
-  { id: 'knowhere', name: 'KNOWHERE', gate: 'HEX-616K', ly: '125,000 LY' },
-  { id: 'xandar', name: 'XANDAR', gate: 'NOVA-09', ly: '94,200 LY' },
-  { id: 'contraxia', name: 'CONTRAXIA', gate: 'ICE-44B', ly: '140,800 LY' },
-  { id: 'sovereign', name: 'SOVEREIGN', gate: 'GOLD-77', ly: '88,400 LY' },
-];
-
-export function StarLordMilanoConsole() {
-  const [gateIdx, setGateIdx] = useState(0);
-  const [eqLevels, setEqLevels] = useState([62, 85, 48, 92, 70, 56, 80, 44]);
-  const gate = JUMP_POINTS[gateIdx];
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 font-mono-hud">
-      <div className="lg:col-span-6 rounded-xl border border-slate-800 bg-[#05080f] p-4 sm:p-5 space-y-3">
-        <div className="text-[10px] text-fuchsia-300">MILANO JUMP-GATE COMPUTER</div>
-        <h4 className="font-display text-sm font-bold text-white">
-          UNIVERSAL NEURAL TELEPORTATION PLOTTER
-        </h4>
-        <div className="grid grid-cols-2 gap-2">
-          {JUMP_POINTS.map((jp, i) => (
-            <button
-              key={jp.id}
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setGateIdx(i);
-              }}
-              className={`p-3 rounded-lg border text-left cursor-pointer ${
-                gateIdx === i
-                  ? 'border-fuchsia-400/70 bg-fuchsia-950/35 text-white'
-                  : 'border-slate-800 bg-slate-950 text-slate-400'
-              }`}
-            >
-              <div className="text-[11px] font-bold">{jp.name}</div>
-              <div className="text-[9px] text-fuchsia-300 mt-0.5">{jp.gate} // {jp.ly}</div>
-            </button>
-          ))}
-        </div>
-        <div className="p-2.5 rounded-lg bg-black/55 border border-slate-800 text-[10px] flex justify-between">
-          <span className="text-slate-400">NEXT JUMP LOCK:</span>
-          <span className="text-fuchsia-300 font-bold">{gate.name} ({gate.gate})</span>
-        </div>
-      </div>
-
-      <div className="lg:col-span-6 rounded-xl border border-slate-800 bg-[#07090e] p-4 sm:p-5 flex flex-col justify-between gap-4">
-        <div className="flex justify-between items-center">
-          <div>
-            <div className="text-[10px] text-amber-300">SONY TPS-L2 WALKMAN DECK</div>
-            <h4 className="font-display text-sm font-bold text-white">AWESOME MIX VOL. 2 EQUALIZER</h4>
           </div>
           <button
             type="button"
             onClick={() => {
-              soundEngine.playClick();
-              setEqLevels((prev) => prev.map((v, idx) => ((v + 23 + idx * 7) % 75) + 22));
+              soundEngine.playDecrypt();
+              setLoopCount((c) => c + 1);
             }}
-            className="px-2.5 py-1 rounded border border-slate-700 bg-slate-900 text-[10px] text-amber-200 cursor-pointer"
+            className="px-4 py-2 border border-emerald-400/50 bg-emerald-950/30 hover:bg-emerald-900/40 text-[10px] text-emerald-200 tracking-widest cursor-pointer"
           >
-            [ CYCLE TAPE ]
+            [ REWIND LOOP +1 ]
           </button>
-        </div>
-
-        <div className="h-28 p-3 rounded-lg bg-black/70 border border-slate-800 flex items-end justify-between gap-2">
-          {eqLevels.map((lvl, idx) => (
-            <div key={idx} className="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-              <div
-                className="w-full rounded-t transition-all duration-300 bg-gradient-to-t from-fuchsia-500 to-amber-400"
-                style={{ height: `${lvl}%` }}
-              />
-            </div>
-          ))}
         </div>
       </div>
     </div>
   );
 }
 
-// 11. SHANG-CHI: TA LO TEN RINGS HARMONIC RESONANCE CONTROLLER
-const RING_FORMATIONS = [
-  { id: 'orbit', label: 'DEFENSIVE ORBIT', desc: 'Gyroscopic wrist/torso barrier deflecting incoming kinetic strikes.' },
-  { id: 'whip', label: 'KINETIC WHIP', desc: 'Magnetic chain extension projecting 14m grappling arc.' },
-  { id: 'dragon', label: 'DRAGON STRIKE', desc: 'Concentric harmonic spiral converging all 10 rings onto core target.' },
+// 9. SCARLET WITCH — WANDAVISION TV ERA TUNER
+const WV_ERAS = [
+  { era: '1950s B&W', show: 'Studio Sitcom Ep. 1', filter: 'grayscale(1) contrast(1.25)', note: 'Classic monochrome 4:3 domestic illusion hiding Vision’s vibranium origin.' },
+  { era: '1960s', show: 'Suburban Bewitched', filter: 'grayscale(0.75) sepia(0.25) contrast(1.1)', note: 'First bursts of color break into the black-and-white household anomaly.' },
+  { era: '1970s', show: 'Technicolor Harvest', filter: 'sepia(0.35) saturate(1.4) contrast(1.05)', note: 'Warm retro Kodachrome tones mask Geraldine’s S.W.O.R.D. ejection.' },
+  { era: '1980s', show: 'VHS Family Broadcast', filter: 'saturate(1.65) hue-rotate(-8deg) contrast(1.15)', note: 'Bright neon saturation shifts when Pietro returns at the front door.' },
+  { era: '1990s / 00s', show: 'Malcolm Mockumentary', filter: 'contrast(1.12) saturate(0.92)', note: 'Hex boundary fractures as Agatha Harkness exposes Chaos Magic runes.' },
+  { era: 'THE HEX FALLS', show: 'Scarlet Witch Awakened', filter: 'saturate(1.35) contrast(1.2) drop-shadow(0 0 18px rgba(225,29,72,0.5))', note: 'Chthonian crown forged in Westview—full Scarlet Witch prophesied power unlocked.' },
 ];
 
-export function ShangChiTenRingsConsole() {
-  const [formation, setFormation] = useState('orbit');
-  const canvasRef = useRef(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let animId;
-    let t = 0;
-
-    const render = () => {
-      const w = (canvas.width = canvas.clientWidth || 440);
-      const h = (canvas.height = canvas.clientHeight || 200);
-      ctx.clearRect(0, 0, w, h);
-
-      const cx = w / 2;
-      const cy = h / 2;
-
-      for (let i = 0; i < 10; i++) {
-        let rx = cx;
-        let ry = cy;
-        let rad = 14;
-
-        if (formation === 'orbit') {
-          const ang = (i / 10) * Math.PI * 2 + t * 0.9;
-          rx = cx + Math.cos(ang) * 76;
-          ry = cy + Math.sin(ang) * 44;
-        } else if (formation === 'whip') {
-          rx = 48 + i * ((w - 96) / 9);
-          ry = cy + Math.sin(t * 2.5 + i * 0.6) * 28;
-          rad = 11;
-        } else {
-          const spiral = t * 1.4 + i * 0.55;
-          const rDist = 18 + ((i * 7 + (t * 20) % 70) % 70);
-          rx = cx + Math.cos(spiral) * rDist;
-          ry = cy + Math.sin(spiral) * rDist * 0.68;
-        }
-
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(rx, ry, rad, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(254, 240, 138, 0.75)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(rx, ry, rad - 3, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      t += 0.035;
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
-  }, [formation]);
-
-  const activeCfg = RING_FORMATIONS.find((f) => f.id === formation) || RING_FORMATIONS[0];
+export function WandaVisionTuner() {
+  const [eraIdx, setEraIdx] = useState(5);
+  const current = WV_ERAS[eraIdx];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 font-mono-hud">
-      <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-[#05080f] p-4">
-        <div className="flex justify-between text-[10px] text-amber-300 mb-2">
-          <span>TEN RINGS PHYSICS SIMULATION</span>
-          <span>MODE: {activeCfg.label}</span>
-        </div>
-        <canvas ref={canvasRef} className="w-full h-52 rounded-lg border border-slate-800 bg-black" />
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud items-center">
+      <div className="lg:col-span-6 relative aspect-video border border-white/15 bg-black overflow-hidden">
+        <img
+          src="/images/suits/scarlet-witch-suit.jpg?v=1"
+          alt="WandaVision Era Broadcast"
+          style={{ filter: current.filter }}
+          className="w-full h-full object-cover object-center transition-all duration-500"
+        />
+        <span className="absolute top-3 left-3 px-2.5 py-1 bg-black/85 border border-white/15 text-[10px] text-white">
+          CH-WESTVIEW · {current.era}
+        </span>
       </div>
 
-      <div className="lg:col-span-5 rounded-xl border border-slate-800 bg-[#07090e] p-5 flex flex-col justify-between gap-4">
-        <div className="space-y-3">
-          <div className="text-[10px] text-slate-400">TA LO HARMONIC FORMATION</div>
-          <div className="space-y-2">
-            {RING_FORMATIONS.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setFormation(f.id);
-                }}
-                className={`w-full p-2.5 rounded-lg border text-left text-xs cursor-pointer ${
-                  formation === f.id
-                    ? 'border-amber-400/70 bg-amber-500/15 text-white font-bold'
-                    : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-white'
-                }`}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-          <p className="text-xs text-slate-300 leading-relaxed pt-1">{activeCfg.desc}</p>
+      <div className="lg:col-span-6 space-y-4">
+        <div className="grid grid-cols-3 gap-2 text-[10px]">
+          {WV_ERAS.map((e, i) => (
+            <button
+              key={e.era}
+              type="button"
+              onClick={() => { soundEngine.playClick(); setEraIdx(i); }}
+              className={`p-2.5 border text-left cursor-pointer ${
+                eraIdx === i ? 'border-rose-500 bg-rose-950/35 text-white font-bold' : 'border-white/10 bg-black text-neutral-400'
+              }`}
+            >
+              {e.era}
+            </button>
+          ))}
         </div>
+        <div className="border border-white/10 bg-[#040406] p-5 space-y-2">
+          <div className="text-[10px] text-rose-400">{current.show}</div>
+          <h4 className="font-display text-lg font-bold text-white">{current.era}</h4>
+          <p className="text-xs text-neutral-300 leading-relaxed">{current.note}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 10. SHANG-CHI — TA LO FIGHTING PHILOSOPHY
+const SHANG_STYLES = [
+  { style: "WENWU'S RIGID CONQUEST", tone: 'CLOSED FIST · IRON DOMINANCE', desc: 'Wenwu slammed all ten rings in heavy, rigid strikes built over a millennium of warlord conquest.', img: '/images/weapons/shang-chi-the-ten-rings.jpg?v=3' },
+  { style: 'TA LO FLUID MASTERY', tone: 'OPEN PALM · WIND & WATER', desc: 'Ying Nan taught Shang-Chi to flow around force rather than clash—turning strength back onto itself.', img: '/images/gallery/shang-chi/3.jpg?v=1' },
+  { style: 'DRAGON AWAKENING', tone: 'GOLDEN RESONANCE · PROTECTOR', desc: 'Combining Ta Lo fluid balance with Wenwu’s rings turned the weapon gold to slay the Dweller-in-Darkness.', img: '/images/suits/shang-chi-suit.jpg?v=1' },
+];
+
+export function ShangChiStyleConsole() {
+  const [idx, setIdx] = useState(2);
+  const style = SHANG_STYLES[idx];
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud items-center">
+      <div className="lg:col-span-6 relative aspect-video border border-white/15 bg-black overflow-hidden">
+        <img src={style.img} alt={style.style} className="w-full h-full object-cover object-center" />
+      </div>
+      <div className="lg:col-span-6 space-y-4">
+        <div className="grid grid-cols-3 border border-white/10 divide-x divide-white/10 text-[9px]">
+          {SHANG_STYLES.map((s, i) => (
+            <button
+              key={s.style}
+              type="button"
+              onClick={() => { soundEngine.playClick(); setIdx(i); }}
+              className={`p-2.5 text-left cursor-pointer ${idx === i ? 'bg-white/[0.08] text-white font-bold' : 'text-neutral-500'}`}
+            >
+              {s.style.split(' ')[0]}
+            </button>
+          ))}
+        </div>
+        <div className="border border-white/10 bg-[#040406] p-5 space-y-2">
+          <div className="text-[10px] text-amber-300">{style.tone}</div>
+          <h4 className="font-display text-lg font-bold text-white">{style.style}</h4>
+          <p className="text-xs text-neutral-300 leading-relaxed">{style.desc}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 11. CAPTAIN MARVEL — KREE VS. BINARY SWITCHER
+export function CaptainMarvelModeConsole() {
+  const [binary, setBinary] = useState(true);
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud items-center">
+      <div className="lg:col-span-6 relative aspect-video border border-white/15 bg-black overflow-hidden">
+        <img
+          src="/images/suits/captain-marvel-suit.jpg?v=1"
+          alt="Captain Marvel Cosmic State"
+          style={{
+            filter: binary
+              ? 'saturate(1.45) contrast(1.18) brightness(1.08)'
+              : 'saturate(0.7) hue-rotate(140deg) contrast(1.05)',
+          }}
+          className="w-full h-full object-cover object-center transition-all duration-500"
+        />
+        <div
+          className="absolute inset-0 pointer-events-none transition-opacity duration-500"
+          style={{
+            boxShadow: binary ? 'inset 0 0 65px rgba(250,204,21,0.55)' : 'inset 0 0 35px rgba(16,185,129,0.28)',
+          }}
+        />
+      </div>
+
+      <div className="lg:col-span-6 space-y-4">
+        <div className="grid grid-cols-2 border border-white/15 divide-x divide-white/15 text-[10px]">
+          <button
+            type="button"
+            onClick={() => { soundEngine.playClick(); setBinary(false); }}
+            className={`p-3 cursor-pointer ${!binary ? 'bg-emerald-950/40 text-emerald-300 font-bold' : 'text-neutral-400'}`}
+          >
+            KREE STARFORCE (INHIBITOR ON)
+          </button>
+          <button
+            type="button"
+            onClick={() => { soundEngine.playClick(); setBinary(true); }}
+            className={`p-3 cursor-pointer ${binary ? 'bg-amber-500/20 text-amber-200 font-bold' : 'text-neutral-400'}`}
+          >
+            BINARY MODE (UNLEASHED)
+          </button>
+        </div>
+
+        <div className="border border-white/10 bg-[#040406] p-5 space-y-2.5">
+          <div className="text-[10px] text-amber-300">
+            {binary ? 'TESERRACT CORE IGNITED · MACH 900+ WARP FLIGHT' : 'SUPREME INTELLIGENCE CONTROL CHIP ACTIVE'}
+          </div>
+          <h4 className="font-display text-lg font-bold text-white">
+            {binary ? 'UNLEASHED COSMIC POWER' : 'KREE TACTICAL RECON UNIT'}
+          </h4>
+          <p className="text-xs text-neutral-300 leading-relaxed">
+            {binary
+              ? 'Ripping off the Kree neck inhibitor let Carol absorb Sanctuary II’s orbital cannons and shatter capital warships on impact.'
+              : 'Serving Yon-Rogg under the name "Vers", her Space Stone photon blasts were dampened to basic hand-mounted bursts.'}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 12. STAR-LORD — AWESOME MIX VOL. 1 & 2 CASSETTE DECK
+const MIX_TRACKS = [
+  { track: 'COME AND GET YOUR LOVE', artist: 'Redbone', scene: 'Morag Temple dance sequence opening Guardians of the Galaxy (2014).' },
+  { track: 'HOOKED ON A FEELING', artist: 'Blue Swede', scene: 'Kyln prison intake escort as Quill fights to save his Sony Walkman.' },
+  { track: 'THE CHAIN', artist: 'Fleetwood Mac', scene: 'Ego’s planet Celestial battle as the Guardians stand united.' },
+  { track: 'MR. BLUE SKY', artist: 'Electric Light Orchestra', scene: 'Baby Groot dancing through the Abilisk tentacle brawl on Sovereign.' },
+  { track: 'FATHER AND SON', artist: 'Cat Stevens', scene: 'Yondu Udonta’s Ravager funeral salute across open space.' },
+];
+
+export function StarLordCassetteDeck() {
+  const [idx, setIdx] = useState(0);
+  const [spinning, setSpinning] = useState(true);
+  const track = MIX_TRACKS[idx];
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud items-center">
+      {/* Cassette Window */}
+      <div className="lg:col-span-5 border border-white/15 bg-[#040406] p-5 space-y-4">
+        <div className="flex justify-between text-[9px] tracking-[0.26em] text-amber-300">
+          <span>AWESOME MIX VOL. 1 &amp; 2</span>
+          <button
+            type="button"
+            onClick={() => { soundEngine.playClick(); setSpinning((s) => !s); }}
+            className="text-neutral-400 hover:text-white cursor-pointer"
+          >
+            {spinning ? '[ PAUSE TAPE ]' : '[ PLAY TAPE ]'}
+          </button>
+        </div>
+
+        <div className="border border-white/15 bg-black p-4 flex items-center justify-around">
+          {[0, 1].map((reel) => (
+            <div
+              key={reel}
+              className={`w-14 h-14 rounded-full border-2 border-dashed border-amber-400/70 flex items-center justify-center ${
+                spinning ? 'animate-spin' : ''
+              }`}
+              style={{ animationDuration: '4s' }}
+            >
+              <div className="w-4 h-4 rounded-full border border-white/40" />
+            </div>
+          ))}
+        </div>
+
+        <div className="text-center">
+          <div className="font-display text-sm font-bold text-white">{track.track}</div>
+          <div className="text-[10px] text-neutral-400 mt-0.5">{track.artist}</div>
+        </div>
+      </div>
+
+      {/* Track List */}
+      <div className="lg:col-span-7 space-y-2">
+        {MIX_TRACKS.map((t, i) => (
+          <button
+            key={t.track}
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setIdx(i);
+              setSpinning(true);
+            }}
+            className={`w-full p-3 border text-left cursor-pointer transition-colors ${
+              idx === i
+                ? 'border-fuchsia-400/70 bg-fuchsia-950/20 text-white'
+                : 'border-white/10 bg-black text-neutral-400 hover:text-neutral-200'
+            }`}
+          >
+            <div className="flex justify-between text-[11px] font-bold">
+              <span>0{i + 1}. {t.track}</span>
+              <span className="text-neutral-500 font-normal">{t.artist}</span>
+            </div>
+            {idx === i && (
+              <p className="text-xs text-neutral-300 mt-1.5">{t.scene}</p>
+            )}
+          </button>
+        ))}
       </div>
     </div>
   );
