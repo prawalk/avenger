@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowLeft,
   ChevronLeft,
@@ -7,19 +7,10 @@ import {
   Play,
   Square,
   Sparkles,
-  Shield,
   Film,
-  Activity,
-  Cpu,
-  Quote,
   Maximize2,
   X,
-  Zap,
   Pause,
-  Users,
-  Skull,
-  AlertTriangle,
-  Crosshair,
 } from 'lucide-react';
 import { HEROES_DATA } from '../data/heroesData';
 import { HeroPortrait } from './HeroArtwork';
@@ -194,7 +185,7 @@ function HeroGalleryShowcase({ hero, parallax }) {
   const [isPaused, setIsPaused] = useState(false);
   const [failedMap, setFailedMap] = useState({});
 
-  const { primary, secondary, accent, glow } = hero.theme;
+  const { primary } = hero.theme;
   const safeIdx = activeIdx % images.length;
   const currentSrc = images[safeIdx];
 
@@ -211,16 +202,12 @@ function HeroGalleryShowcase({ hero, parallax }) {
   };
 
   return (
-    <div className="lg:col-span-5 flex flex-col gap-3.5">
-      {/* Crisp Widescreen 16:10 HD Showcase Frame */}
+    <div className="lg:col-span-5 flex flex-col gap-3">
+      {/* Sharp Editorial 16:10 HD Showcase Frame */}
       <div
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
-        className="group relative aspect-[16/10] w-full rounded-3xl hud-glass border overflow-hidden bg-slate-950"
-        style={{
-          borderColor: `${primary}66`,
-          boxShadow: `0 25px 60px -15px ${glow}`,
-        }}
+        className="group relative aspect-[16/10] w-full border border-white/15 overflow-hidden bg-black"
       >
         {/* Subtle Parallax Layer + 5s Auto-Crossfade + Ken Burns Slow-Zoom */}
         <motion.div
@@ -264,35 +251,22 @@ function HeroGalleryShowcase({ hero, parallax }) {
           </AnimatePresence>
         </motion.div>
 
-        {/* Cinematic Radial Vignette & Neon Rim-Lighting */}
+        {/* Subtle Edge Fade into Black */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle at 50% 45%, transparent 45%, rgba(4, 6, 12, 0.72) 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            boxShadow: `inset 0 0 42px ${primary}55, inset 0 1px 20px ${secondary}33`,
+              'radial-gradient(circle at 50% 45%, transparent 50%, rgba(0, 0, 0, 0.72) 100%)',
           }}
         />
 
-        {/* Top Corner Minimal HUD Frame */}
-        <div className="absolute top-3.5 left-4 right-4 z-10 flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono-hud pointer-events-none">
-          <span className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 text-slate-200 flex items-center gap-1.5">
-            <span
-              className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{ backgroundColor: primary }}
-            />
-            {hero.code} // STILL {String(safeIdx + 1).padStart(2, '0')}/
+        {/* Top Corner Minimal Archival Counter */}
+        <div className="absolute top-3 left-3.5 right-3.5 z-10 flex items-center justify-between gap-2 text-[10px] font-mono-hud tracking-[0.22em] pointer-events-none">
+          <span className="px-2 py-0.5 bg-black/80 border border-white/10 text-neutral-300">
+            {hero.code} · {String(safeIdx + 1).padStart(2, '0')}/
             {String(images.length).padStart(2, '0')}
           </span>
-          <span
-            className="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 flex items-center gap-1"
-            style={{ color: accent }}
-          >
+          <span className="px-2 py-0.5 bg-black/80 border border-white/10 text-neutral-300 flex items-center gap-1">
             {isPaused ? (
               <>
                 <Pause className="w-3 h-3" /> PAUSED
@@ -313,7 +287,7 @@ function HeroGalleryShowcase({ hero, parallax }) {
                 setActiveIdx((i) => (i - 1 + images.length) % images.length);
               }}
               aria-label="Previous hero still"
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/65 hover:bg-black/90 border border-white/15 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-md"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-black/75 hover:bg-black border border-white/20 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -324,27 +298,20 @@ function HeroGalleryShowcase({ hero, parallax }) {
                 setActiveIdx((i) => (i + 1) % images.length);
               }}
               aria-label="Next hero still"
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/65 hover:bg-black/90 border border-white/15 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-md"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-black/75 hover:bg-black border border-white/20 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </>
         )}
 
-        {/* Bottom Interactive Dot Indicators */}
+        {/* Bottom Minimal Dot Indicators */}
         {images.length > 1 && (
-          <div className="absolute bottom-3.5 left-4 right-4 z-10 flex items-center justify-between gap-2">
-            <span
-              className="px-2.5 py-0.5 rounded-full border backdrop-blur-md font-mono-hud text-[10px] font-semibold tracking-wider uppercase"
-              style={{
-                color: accent,
-                backgroundColor: `${primary}2b`,
-                borderColor: `${primary}66`,
-              }}
-            >
+          <div className="absolute bottom-3 left-3.5 right-3.5 z-10 flex items-center justify-between gap-2">
+            <span className="font-mono-hud text-[9px] tracking-[0.26em] uppercase text-neutral-300 bg-black/75 px-2 py-0.5 border border-white/10">
               {hero.category}
             </span>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/10">
+            <div className="flex items-center gap-1.5 px-2 py-1 bg-black/75 border border-white/10">
               {images.map((_, idx) => {
                 const isActive = idx === safeIdx;
                 return (
@@ -356,11 +323,10 @@ function HeroGalleryShowcase({ hero, parallax }) {
                       setActiveIdx(idx);
                     }}
                     aria-label={`View gallery photo ${idx + 1}`}
-                    className="h-2 rounded-full transition-all cursor-pointer"
+                    className="h-1 transition-all cursor-pointer"
                     style={{
-                      width: isActive ? 18 : 7,
+                      width: isActive ? 16 : 6,
                       backgroundColor: isActive ? primary : 'rgba(255,255,255,0.28)',
-                      boxShadow: isActive ? `0 0 8px ${primary}` : 'none',
                     }}
                   />
                 );
@@ -369,9 +335,9 @@ function HeroGalleryShowcase({ hero, parallax }) {
           </div>
         )}
 
-        {/* 5-Second Glowing Auto-Cycle Progress Bar */}
+        {/* 5-Second Auto-Cycle Progress Hairline */}
         {images.length > 1 && (
-          <div className="absolute inset-x-0 bottom-0 h-1 bg-black/60 z-20 overflow-hidden">
+          <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10 z-20 overflow-hidden">
             <motion.div
               key={`${hero.id}-bar-${safeIdx}-${isPaused ? 'pause' : 'run'}`}
               initial={{ scaleX: 0 }}
@@ -384,16 +350,15 @@ function HeroGalleryShowcase({ hero, parallax }) {
               style={{
                 transformOrigin: 'left',
                 backgroundColor: primary,
-                boxShadow: `0 0 12px ${primary}`,
               }}
             />
           </div>
         )}
       </div>
 
-      {/* Clickable HD Thumbnail Strip */}
+      {/* Sharp Thumbnail Strip */}
       {images.length > 1 && (
-        <div className="grid grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-4 gap-2">
           {images.map((src, idx) => {
             const isActive = idx === safeIdx;
             return (
@@ -405,11 +370,10 @@ function HeroGalleryShowcase({ hero, parallax }) {
                   setActiveIdx(idx);
                 }}
                 aria-label={`Select photo ${idx + 1}`}
-                className="group relative aspect-video rounded-xl overflow-hidden border transition-all cursor-pointer bg-slate-950"
+                className="group relative aspect-video overflow-hidden border transition-all cursor-pointer bg-black"
                 style={{
                   borderColor: isActive ? primary : 'rgba(255,255,255,0.12)',
-                  boxShadow: isActive ? `0 0 16px ${primary}55` : 'none',
-                  opacity: isActive ? 1 : 0.6,
+                  opacity: isActive ? 1 : 0.5,
                 }}
               >
                 {failedMap[idx] ? (
@@ -426,30 +390,16 @@ function HeroGalleryShowcase({ hero, parallax }) {
                     className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                   />
                 )}
-                {isActive && (
-                  <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{ boxShadow: `inset 0 0 12px ${primary}88` }}
-                  />
-                )}
               </button>
             );
           })}
         </div>
       )}
 
-      {/* Compact Biometric / Status Telemetry Bar */}
-      <div className="rounded-2xl hud-glass border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-hud">
-        <div className="flex items-center gap-2 text-slate-300">
-          <span
-            className="w-2 h-2 rounded-full"
-            style={{ backgroundColor: primary, boxShadow: `0 0 8px ${primary}` }}
-          />
-          <span>OPTICAL ARCHIVE // 16:10 HD</span>
-        </div>
-        <span className="text-slate-400">
-          STATUS: <strong className="text-white">{hero.status}</strong>
-        </span>
+      {/* Minimal Archival Status Hairline */}
+      <div className="border-y border-white/10 py-2.5 flex items-center justify-between text-[10px] font-mono-hud tracking-[0.2em] text-neutral-400">
+        <span>OPTICAL ARCHIVE · 16:10 HD</span>
+        <span className="text-white">{hero.status}</span>
       </div>
     </div>
   );
@@ -510,48 +460,97 @@ export function HeroDossier({
     }
   };
 
-  const { primary, secondary, accent, glow } = hero.theme;
+  const { primary, secondary, accent } = hero.theme;
+  const { scrollY } = useScroll();
+  const bgParallaxY = useTransform(scrollY, [0, 1800], [0, -140]);
+  const watermarkY = useTransform(scrollY, [0, 1800], [0, 110]);
+  const backdropStill = hero.gallery?.[0] || hero.portraitUrl;
 
   return (
     <motion.div
       key={hero.id}
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -12 }}
+      exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
       onMouseMove={handleMouseMove}
-      className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8"
+      className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-10"
     >
-      {/* Top Dossier Navigation Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-white/10">
+      {/* Fixed Cinema-Grade Scroll-Parallax Dossier Backdrop */}
+      <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-black">
+        <motion.div
+          style={{ y: bgParallaxY }}
+          className="absolute inset-0 scale-110"
+        >
+          <img
+            src={backdropStill}
+            alt=""
+            aria-hidden="true"
+            className="w-full h-full object-cover object-center grayscale blur-[14px] opacity-[0.1]"
+            style={{
+              WebkitMaskImage:
+                'radial-gradient(ellipse 75% 70% at 50% 42%, black 20%, transparent 90%)',
+              maskImage:
+                'radial-gradient(ellipse 75% 70% at 50% 42%, black 20%, transparent 90%)',
+            }}
+          />
+        </motion.div>
+
+        {/* Huge Faint Typographic Watermark */}
+        <motion.div
+          style={{ y: watermarkY }}
+          className="absolute inset-x-0 top-[14%] flex justify-center overflow-hidden"
+        >
+          <div
+            className="font-display font-black uppercase tracking-[0.2em] text-white/[0.035] whitespace-nowrap select-none"
+            style={{ fontSize: 'clamp(4rem, 16vw, 15rem)' }}
+          >
+            {hero.alias}
+          </div>
+        </motion.div>
+
+        {/* Faint Vertical Exhibition Light Shafts */}
+        <div
+          className="absolute top-0 left-[22%] w-40 h-full opacity-[0.04]"
+          style={{
+            background:
+              'linear-gradient(to bottom, transparent, rgba(255,255,255,0.8) 35%, transparent)',
+          }}
+        />
+        <div
+          className="absolute top-0 right-[24%] w-56 h-full opacity-[0.03]"
+          style={{
+            background:
+              'linear-gradient(to bottom, transparent, rgba(255,255,255,0.8) 45%, transparent)',
+          }}
+        />
+      </div>
+
+      {/* Top Dossier Navigation Hairline */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-4 border-b border-white/10">
         <button
           type="button"
           onClick={() => {
             soundEngine.playClick();
             onBack();
           }}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs sm:text-sm font-mono-hud tracking-wider text-slate-200 hover:text-white transition-all cursor-pointer"
+          className="flex items-center gap-2.5 font-mono-hud text-[11px] tracking-[0.24em] uppercase text-neutral-400 hover:text-white transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" style={{ color: primary }} />
-          <span>BACK TO ROSTER</span>
+          <ArrowLeft className="w-4 h-4" />
+          <span>BACK TO STAGE</span>
         </button>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-mono-hud text-[10px] tracking-[0.22em] uppercase">
           <button
             type="button"
             onClick={() => {
               soundEngine.playClick();
               onReplaySignature();
             }}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-mono-hud tracking-wider transition-all cursor-pointer"
-            style={{
-              borderColor: `${primary}66`,
-              backgroundColor: `${primary}1f`,
-              color: accent,
-            }}
+            className="flex items-center gap-1.5 text-neutral-300 hover:text-white transition-colors cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>REPLAY SIGNATURE FX</span>
+            <Sparkles className="w-3.5 h-3.5" style={{ color: primary }} />
+            <span>REPLAY SEQUENCE</span>
           </button>
 
           <button
@@ -560,17 +559,12 @@ export function HeroDossier({
               soundEngine.playClick();
               onToggleFxOnSwitch();
             }}
-            title="Toggle signature move animation when clicking Prev/Next"
-            className={`hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl border text-[11px] font-mono-hud tracking-wider transition-all cursor-pointer ${
-              fxOnSwitch
-                ? 'bg-white/10 border-white/25 text-slate-100'
-                : 'bg-white/5 border-white/10 text-slate-400'
-            }`}
+            className="hidden md:flex items-center gap-1.5 text-neutral-400 hover:text-white transition-colors cursor-pointer"
           >
             <span>SWITCH FX: {fxOnSwitch ? 'ON' : 'INSTANT'}</span>
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2 pl-2 border-l border-white/10">
             <button
               type="button"
               onClick={() => {
@@ -578,7 +572,7 @@ export function HeroDossier({
                 onPrev();
               }}
               aria-label="Previous Hero"
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 hover:text-white transition-all cursor-pointer"
+              className="p-1.5 text-neutral-400 hover:text-white border border-white/10 hover:border-white/30 transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -589,7 +583,7 @@ export function HeroDossier({
                 onNext();
               }}
               aria-label="Next Hero"
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-slate-200 hover:text-white transition-all cursor-pointer"
+              className="p-1.5 text-neutral-400 hover:text-white border border-white/10 hover:border-white/30 transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -597,68 +591,48 @@ export function HeroDossier({
         </div>
       </div>
 
-      {/* Main Spotlight + Metadata Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start mb-8">
-        {/* Left: Crisp Widescreen 16:10 5-Second Auto-Cycling HD Gallery */}
+      {/* Main Spotlight + Editorial Identity Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start mb-12">
+        {/* Left: Crisp 16:10 5-Second Auto-Cycling HD Gallery */}
         <HeroGalleryShowcase key={hero.id} hero={hero} parallax={parallax} />
 
-        {/* Right: Identity, Quote Banner, Bio & Power Stats */}
-        <div className="lg:col-span-7 flex flex-col gap-5">
-          {/* Header & Bio Card */}
-          <div className="rounded-3xl hud-glass border border-white/10 p-6 sm:p-8">
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span
-                className="px-3 py-0.5 rounded-full text-[11px] font-mono-hud font-semibold tracking-widest uppercase border"
-                style={{
-                  color: accent,
-                  backgroundColor: `${primary}22`,
-                  borderColor: `${primary}55`,
-                }}
-              >
-                {hero.affiliation}
-              </span>
-              <span className="text-xs font-mono-hud text-slate-400 flex items-center gap-1.5 ml-1">
-                <Film className="w-3.5 h-3.5" style={{ color: primary }} />
+        {/* Right: Editorial Bio, Quote Transmission & Power Grid */}
+        <div className="lg:col-span-7 flex flex-col gap-8">
+          {/* Open Editorial Header & Bio */}
+          <div className="relative pl-5 border-l-2" style={{ borderColor: primary }}>
+            <div className="flex flex-wrap items-center gap-3 font-mono-hud text-[10px] tracking-[0.26em] text-neutral-400 uppercase mb-3">
+              <span>{hero.affiliation}</span>
+              <span className="text-neutral-600">·</span>
+              <span className="flex items-center gap-1.5">
+                <Film className="w-3 h-3" />
                 {hero.firstAppearance}
               </span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-5xl font-black tracking-wide text-white mt-2">
+            <h1
+              className="font-display font-black uppercase text-white leading-[0.95] tracking-[0.06em]"
+              style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.8rem)' }}
+            >
               {hero.alias}
             </h1>
-            <p
-              className="font-tech text-lg sm:text-xl font-semibold tracking-wider uppercase mb-4"
-              style={{ color: secondary }}
-            >
+            <p className="font-mono-hud text-xs sm:text-sm tracking-[0.28em] text-neutral-400 uppercase mt-2 mb-5">
               {hero.realName}
             </p>
 
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+            <p className="text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl">
               {hero.bio}
             </p>
           </div>
 
-          {/* Iconic Quote Banner */}
-          <div
-            className="relative rounded-2xl border p-5 sm:p-6 overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-            style={{
-              borderColor: `${primary}55`,
-              background: `linear-gradient(120deg, ${primary}1f, rgba(9,13,24,0.92))`,
-            }}
-          >
-            <div className="flex items-start gap-3.5">
-              <Quote
-                className="w-7 h-7 shrink-0 mt-0.5 opacity-80"
-                style={{ color: primary }}
-              />
-              <div>
-                <p className="font-mono-hud text-[10px] tracking-[0.28em] text-slate-400 uppercase mb-1">
-                  ICONIC MCU TRANSMISSION
-                </p>
-                <blockquote className="font-display text-lg sm:text-xl font-bold text-white leading-snug">
-                  “{hero.quote}”
-                </blockquote>
-              </div>
+          {/* Open Quote Transmission */}
+          <div className="py-5 border-y border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-mono-hud text-[9px] tracking-[0.28em] text-neutral-500 uppercase mb-1">
+                ICONIC MCU TRANSMISSION
+              </p>
+              <blockquote className="font-display text-lg sm:text-xl font-bold text-white leading-snug">
+                “{hero.quote}”
+              </blockquote>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
@@ -671,22 +645,21 @@ export function HeroDossier({
               <button
                 type="button"
                 onClick={handleToggleQuote}
-                className="shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border font-mono-hud text-xs tracking-wider uppercase transition-all cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2.5 border font-mono-hud text-[10px] tracking-[0.24em] uppercase transition-colors cursor-pointer"
                 style={{
-                  borderColor: primary,
-                  backgroundColor: isSpeaking ? primary : `${primary}26`,
-                  color: isSpeaking ? '#03050a' : accent,
-                  boxShadow: `0 0 20px ${primary}33`,
+                  borderColor: isSpeaking ? primary : 'rgba(255,255,255,0.25)',
+                  backgroundColor: isSpeaking ? primary : 'transparent',
+                  color: isSpeaking ? '#000000' : '#ffffff',
                 }}
               >
                 {isSpeaking ? (
                   <>
-                    <Square className="w-3.5 h-3.5 fill-current" />
+                    <Square className="w-3 h-3 fill-current" />
                     <span>STOP VOICE</span>
                   </>
                 ) : (
                   <>
-                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <Play className="w-3 h-3 fill-current" />
                     <span>PLAY QUOTE</span>
                   </>
                 )}
@@ -694,14 +667,13 @@ export function HeroDossier({
             </div>
           </div>
 
-          {/* Power Stats Visualization */}
-          <div className="rounded-3xl hud-glass border border-white/10 p-6">
+          {/* Editorial Power Grid Telemetry */}
+          <div>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-display text-sm sm:text-base font-bold tracking-wider text-white flex items-center gap-2">
-                <Activity className="w-4 h-4" style={{ color: primary }} />
+              <h2 className="font-mono-hud text-[11px] tracking-[0.28em] text-neutral-300 uppercase">
                 POWER GRID TELEMETRY
               </h2>
-              <span className="font-mono-hud text-[11px] text-slate-400">
+              <span className="font-mono-hud text-[10px] tracking-[0.2em] text-neutral-500">
                 S.H.I.E.L.D. SCALE 0–100
               </span>
             </div>
@@ -711,28 +683,23 @@ export function HeroDossier({
                 const value = hero.stats[stat.key];
                 return (
                   <div key={stat.key}>
-                    <div className="flex items-center justify-between text-xs font-mono-hud mb-1.5">
-                      <span className="text-slate-300 uppercase tracking-wider">
+                    <div className="flex items-center justify-between text-[11px] font-mono-hud mb-1.5">
+                      <span className="text-neutral-400 uppercase tracking-[0.2em]">
                         {stat.label}
                       </span>
-                      <span className="font-bold" style={{ color: accent }}>
-                        {value} / 100
-                      </span>
+                      <span className="text-white font-bold">{value}</span>
                     </div>
-                    <div className="h-2.5 w-full rounded-full bg-slate-900/90 border border-white/10 overflow-hidden p-0.5">
+                    <div className="h-[3px] w-full bg-white/10 overflow-hidden">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${value}%` }}
                         transition={{
                           duration: 0.85,
-                          delay: 0.15 + idx * 0.08,
+                          delay: 0.12 + idx * 0.08,
                           ease: [0.22, 1, 0.36, 1],
                         }}
-                        className="h-full rounded-full"
-                        style={{
-                          background: `linear-gradient(90deg, ${primary}, ${secondary})`,
-                          boxShadow: `0 0 12px ${primary}`,
-                        }}
+                        className="h-full"
+                        style={{ backgroundColor: primary }}
                       />
                     </div>
                   </div>
@@ -743,104 +710,80 @@ export function HeroDossier({
         </div>
       </div>
 
-      {/* Weapons & Signature Gear Section */}
-      <section className="rounded-3xl hud-glass border border-white/10 p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+      {/* Weapons & Signature Gear — Open Editorial Gallery */}
+      <section className="border-t border-white/10 pt-10">
+        <div className="flex flex-wrap items-end justify-between gap-2 pb-4 border-b border-white/10 mb-6">
           <div>
-            <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
-              ARMORY & ARTIFACTS
+            <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase">
+              ARMORY &amp; ARTIFACTS
             </p>
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5 mt-0.5">
-              <Shield className="w-5 h-5" style={{ color: primary }} />
-              WEAPONS & SIGNATURE GEAR
+            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-1 flex items-center gap-3">
+              <span
+                className="w-4 h-[2px] inline-block"
+                style={{ backgroundColor: primary }}
+              />
+              WEAPONS &amp; SIGNATURE GEAR
             </h2>
           </div>
-          <span className="font-mono-hud text-xs text-slate-400 flex items-center gap-1.5">
-            <Cpu className="w-3.5 h-3.5" style={{ color: primary }} />
+          <span className="font-mono-hud text-[10px] tracking-[0.22em] text-neutral-500 uppercase">
             SELECT MODULE TO INSPECT
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {hero.gear.map((item, idx) => {
             const isActive = selectedGearIdx === idx;
             return (
               <motion.button
                 key={item.name}
                 type="button"
-                whileHover={{ y: -5 }}
-                whileTap={{ scale: 0.985 }}
+                whileHover={{ y: -3 }}
                 onClick={() => {
                   soundEngine.playClick();
                   soundEngine.playHover(720 + idx * 90);
                   setSelectedGearIdx(idx);
                   setInspectedGearIdx(idx);
                 }}
-                className="group text-left rounded-2xl border transition-all duration-300 cursor-pointer relative overflow-hidden flex flex-col bg-[#080d1a]/90"
+                className="group text-left border transition-colors duration-300 cursor-pointer relative flex flex-col bg-[#040406]"
                 style={{
                   borderColor: isActive ? primary : 'rgba(255,255,255,0.1)',
-                  boxShadow: isActive
-                    ? `0 16px 38px -12px ${glow}, 0 0 0 1px ${primary}77`
-                    : '0 8px 24px -12px rgba(0,0,0,0.75)',
                 }}
               >
-                {/* 16:9 Widescreen Weapon Image Showcase */}
-                <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
+                <div className="relative aspect-video w-full overflow-hidden bg-black">
                   <WeaponImage
                     item={item}
                     primary={primary}
                     accent={accent}
                     className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                   />
-
-                  {/* Subtle Dark Radial Vignette & Bottom Fade */}
                   <div
                     className="absolute inset-0 pointer-events-none"
                     style={{
                       background:
-                        'radial-gradient(circle at center, transparent 48%, rgba(4, 6, 12, 0.72) 100%)',
+                        'linear-gradient(to top, #040406 4%, transparent 50%)',
                     }}
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#080d1a] via-[#080d1a]/30 to-transparent pointer-events-none" />
-                  <div
-                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
-                    style={{
-                      boxShadow: `inset 0 0 28px ${primary}66`,
-                    }}
-                  />
-
-                  {/* Top-Right Glassmorphism Category Badge */}
-                  <span
-                    className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-full text-[10px] font-mono-hud font-semibold tracking-wider uppercase border backdrop-blur-md shadow-lg"
-                    style={{
-                      color: accent,
-                      borderColor: `${primary}66`,
-                      backgroundColor: 'rgba(4, 6, 12, 0.72)',
-                    }}
-                  >
+                  <span className="absolute top-3 right-3 z-10 px-2 py-0.5 text-[9px] font-mono-hud tracking-[0.2em] uppercase border border-white/15 bg-black/80 text-neutral-300">
                     {item.type}
                   </span>
-
-                  {/* Subtle Inspect Prompt Pill on Hover */}
-                  <span className="absolute bottom-2.5 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/75 border border-white/15 text-[10px] font-mono-hud tracking-wider text-slate-200">
-                    <Maximize2 className="w-3 h-3" style={{ color: primary }} />
+                  <span className="absolute bottom-2.5 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center gap-1 px-2 py-0.5 bg-black/85 border border-white/20 text-[9px] font-mono-hud tracking-[0.2em] text-white">
+                    <Maximize2 className="w-3 h-3" />
                     INSPECT
                   </span>
                 </div>
 
-                {/* Card Body */}
-                <div className="p-5 pt-3 flex-1 flex flex-col justify-between">
+                <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <h3 className="font-display text-base sm:text-lg font-bold text-white mb-2 group-hover:text-sky-100 transition-colors">
+                    <h3 className="font-display text-base font-bold text-white mb-2">
                       {item.name}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+                    <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed mb-4">
                       {item.description}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-white/10 font-mono-hud text-[11px] text-slate-400">
-                    <span style={{ color: secondary }}>{item.specs}</span>
+                  <div className="pt-3 border-t border-white/10 font-mono-hud text-[10px] tracking-wider text-neutral-400">
+                    {item.specs}
                   </div>
                 </div>
               </motion.button>
@@ -849,92 +792,83 @@ export function HeroDossier({
         </div>
       </section>
 
-      {/* S.H.I.E.L.D. Tactical Assessment + Core Superpowers & Combat Feats */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-8">
-        {/* S.H.I.E.L.D. Tactical Assessment */}
+      {/* Editorial Luxury: S.H.I.E.L.D. Tactical Assessment + Core Superpowers */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 border-t border-white/10 pt-10 mt-14">
+        {/* S.H.I.E.L.D. Tactical Assessment (Open Editorial Column) */}
         {hero.tactical && (
-          <section className="lg:col-span-5 rounded-3xl hud-glass border border-white/10 p-6 sm:p-7 flex flex-col justify-between">
+          <section className="lg:col-span-5 flex flex-col justify-between gap-6">
             <div>
-              <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
+              <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase">
                 THREAT EVALUATION
               </p>
-              <h2 className="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2 mt-0.5 mb-5">
-                <Crosshair className="w-5 h-5" style={{ color: primary }} />
-                S.H.I.E.L.D. TACTICAL ASSESSMENT
+              <h2 className="font-display text-xl font-bold tracking-[0.06em] text-white uppercase mt-1 mb-6 flex items-center gap-3">
+                <span
+                  className="w-4 h-[2px] inline-block"
+                  style={{ backgroundColor: primary }}
+                />
+                S.H.I.E.L.D. ASSESSMENT
               </h2>
 
-              <div className="grid grid-cols-2 gap-3 mb-5">
-                <div className="rounded-2xl bg-black/45 border border-white/10 p-4">
-                  <div className="font-mono-hud text-[10px] tracking-widest text-slate-400 uppercase mb-1">
+              <div className="grid grid-cols-2 border-y border-white/10 divide-x divide-white/10 mb-6">
+                <div className="py-4 pr-4">
+                  <div className="font-mono-hud text-[9px] tracking-[0.26em] text-neutral-500 uppercase mb-1.5">
                     THREAT TIER
                   </div>
-                  <div
-                    className="inline-flex items-center px-3 py-1 rounded-full font-display text-sm font-black tracking-wider border"
-                    style={{
-                      color: accent,
-                      borderColor: primary,
-                      backgroundColor: `${primary}26`,
-                      boxShadow: `0 0 18px ${primary}33`,
-                    }}
-                  >
+                  <div className="font-display text-base font-black tracking-[0.12em] text-white">
                     {hero.tactical.tier}
                   </div>
                 </div>
-
-                <div className="rounded-2xl bg-black/45 border border-white/10 p-4">
-                  <div className="font-mono-hud text-[10px] tracking-widest text-slate-400 uppercase mb-1">
+                <div className="py-4 pl-5">
+                  <div className="font-mono-hud text-[9px] tracking-[0.26em] text-neutral-500 uppercase mb-1.5">
                     COMBAT ROLE
                   </div>
-                  <div className="font-display text-base font-bold text-white">
+                  <div className="font-display text-base font-bold text-neutral-200">
                     {hero.tactical.role}
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-              <div>
-                <div className="font-mono-hud text-[10px] tracking-widest text-amber-300 uppercase mb-0.5">
-                  KNOWN VULNERABILITY / WEAKNESS
-                </div>
-                <p className="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
-                  {hero.tactical.weakness}
-                </p>
+            {/* Understated Vulnerability Note with Thin Left Accent Stripe Only */}
+            <div className="pl-4 py-1 border-l-2 border-rose-500/75">
+              <div className="font-mono-hud text-[9px] tracking-[0.26em] text-rose-400 uppercase mb-1">
+                KNOWN VULNERABILITY / WEAKNESS
               </div>
+              <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+                {hero.tactical.weakness}
+              </p>
             </div>
           </section>
         )}
 
-        {/* Core Superpowers & Combat Feats */}
+        {/* Core Superpowers & Combat Feats (Clean Hairline Rows) */}
         {hero.powers && (
-          <section className="lg:col-span-7 rounded-3xl hud-glass border border-white/10 p-6 sm:p-7">
-            <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
+          <section className="lg:col-span-7">
+            <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase">
               ENHANCED CAPABILITIES
             </p>
-            <h2 className="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2 mt-0.5 mb-5">
-              <Zap className="w-5 h-5" style={{ color: primary }} />
+            <h2 className="font-display text-xl font-bold tracking-[0.06em] text-white uppercase mt-1 mb-6 flex items-center gap-3">
+              <span
+                className="w-4 h-[2px] inline-block"
+                style={{ backgroundColor: primary }}
+              />
               CORE SUPERPOWERS &amp; COMBAT FEATS
             </h2>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 border-t border-white/10 pt-5">
               {hero.powers.map((pw) => (
                 <div
                   key={pw.name}
-                  className="rounded-2xl border p-4 bg-black/40 transition-colors hover:bg-black/60"
-                  style={{ borderColor: `${primary}44` }}
+                  className="pb-5 border-b border-white/10"
                 >
-                  <span
-                    className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-mono-hud font-semibold tracking-wider uppercase border mb-2"
-                    style={{
-                      color: accent,
-                      borderColor: `${primary}55`,
-                      backgroundColor: `${primary}1e`,
-                    }}
-                  >
+                  <div className="font-mono-hud text-[10px] tracking-[0.24em] uppercase text-white mb-1.5 flex items-center gap-2">
+                    <span
+                      className="w-1.5 h-1.5 inline-block"
+                      style={{ backgroundColor: primary }}
+                    />
                     {pw.name}
-                  </span>
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  </div>
+                  <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
                     {pw.detail}
                   </p>
                 </div>
@@ -944,23 +878,21 @@ export function HeroDossier({
         )}
       </div>
 
-      {/* Stark Holographic 3D Suit & Weapon Inspector */}
+      {/* Armory 3D Weapon Projection */}
       <HologramInspector key={`holo-${hero.id}`} hero={hero} />
 
       {/* Hero-Specific Interactive Tactical Console */}
       <HeroTacticalModule key={`tac-${hero.id}`} hero={hero} />
 
-      {/* Allies & Arch-Rivals */}
+      {/* Allies & Arch-Rivals — Clean Editorial Network */}
       {(hero.allies || hero.rivals) && (
-        <section className="rounded-3xl hud-glass border border-white/10 p-6 sm:p-8 mt-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Clickable Allies */}
+        <section className="border-t border-white/10 pt-10 mt-14">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
             <div>
-              <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
+              <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase">
                 ROSTER NETWORK
               </p>
-              <h2 className="font-display text-lg font-bold text-white flex items-center gap-2 mt-0.5 mb-4">
-                <Users className="w-5 h-5" style={{ color: primary }} />
+              <h2 className="font-display text-lg font-bold tracking-[0.08em] text-white uppercase mt-1 mb-5">
                 TRUSTED ALLIES (CLICK TO JUMP)
               </h2>
 
@@ -976,18 +908,15 @@ export function HeroDossier({
                         soundEngine.playClick();
                         onSelectHero?.(ally);
                       }}
-                      className="group flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 rounded-full bg-black/50 hover:bg-white/10 border border-white/15 hover:border-white/40 transition-all cursor-pointer"
+                      className="group flex items-center gap-2.5 pr-3.5 pl-1.5 py-1.5 bg-black hover:bg-white/[0.06] border border-white/15 hover:border-white/40 transition-colors cursor-pointer"
                     >
-                      <div
-                        className="w-8 h-8 rounded-full overflow-hidden border"
-                        style={{ borderColor: ally.theme.primary }}
-                      >
+                      <div className="w-7 h-7 overflow-hidden border border-white/15">
                         <HeroPortrait
                           hero={ally}
                           className="w-full h-full object-cover object-top"
                         />
                       </div>
-                      <span className="font-tech text-sm font-semibold text-slate-200 group-hover:text-white">
+                      <span className="font-mono-hud text-[11px] tracking-wider uppercase text-neutral-300 group-hover:text-white">
                         {ally.alias}
                       </span>
                     </button>
@@ -996,13 +925,11 @@ export function HeroDossier({
               </div>
             </div>
 
-            {/* Arch-Rivals */}
             <div>
-              <p className="font-mono-hud text-[11px] tracking-[0.28em] text-slate-400 uppercase">
+              <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase">
                 HOSTILE ENTITIES
               </p>
-              <h2 className="font-display text-lg font-bold text-white flex items-center gap-2 mt-0.5 mb-4">
-                <Skull className="w-5 h-5 text-rose-400" />
+              <h2 className="font-display text-lg font-bold tracking-[0.08em] text-white uppercase mt-1 mb-5">
                 ARCH-RIVALS &amp; THREATS
               </h2>
 
@@ -1010,7 +937,7 @@ export function HeroDossier({
                 {(hero.rivals || []).map((rival) => (
                   <span
                     key={rival}
-                    className="px-3.5 py-2 rounded-xl bg-rose-500/10 border border-rose-500/35 font-mono-hud text-xs tracking-wider text-rose-200"
+                    className="px-3.5 py-2 border-l-2 border-rose-500/70 bg-white/[0.02] font-mono-hud text-[11px] tracking-[0.18em] uppercase text-neutral-300"
                   >
                     {rival}
                   </span>
@@ -1021,7 +948,7 @@ export function HeroDossier({
         </section>
       )}
 
-      {/* Holographic Weapon Inspection Lightbox Modal */}
+      {/* Weapon Inspection Lightbox Modal */}
       <AnimatePresence>
         {inspectedGearIdx !== null && hero.gear[inspectedGearIdx] && (
           <motion.div
@@ -1030,31 +957,20 @@ export function HeroDossier({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
             onClick={() => setInspectedGearIdx(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-xl"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/90 backdrop-blur-xl"
           >
             <motion.div
-              initial={{ scale: 0.92, opacity: 0, y: 16 }}
+              initial={{ scale: 0.95, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.94, opacity: 0, y: 12 }}
-              transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+              exit={{ scale: 0.96, opacity: 0, y: 8 }}
+              transition={{ duration: 0.22 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl rounded-3xl hud-glass border overflow-hidden"
-              style={{
-                borderColor: `${primary}88`,
-                boxShadow: `0 30px 90px -15px ${glow}, inset 0 0 40px ${primary}22`,
-              }}
+              className="relative w-full max-w-3xl border border-white/20 bg-[#050507] overflow-hidden"
             >
-              {/* Top HUD Bar */}
-              <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-black/45">
-                <div className="flex items-center gap-2.5 font-mono-hud text-xs tracking-widest uppercase">
-                  <span
-                    className="w-2 h-2 rounded-full animate-pulse"
-                    style={{ backgroundColor: primary }}
-                  />
-                  <span className="text-slate-300">
-                    {hero.alias} // ARMORY TELEMETRY
-                  </span>
-                </div>
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-black">
+                <span className="font-mono-hud text-[10px] tracking-[0.26em] uppercase text-neutral-300">
+                  {hero.alias} · ARMORY TELEMETRY
+                </span>
                 <button
                   type="button"
                   onClick={() => {
@@ -1062,14 +978,13 @@ export function HeroDossier({
                     setInspectedGearIdx(null);
                   }}
                   aria-label="Close weapon inspection"
-                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
+                  className="p-1.5 border border-white/15 text-neutral-400 hover:text-white transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Large HD Weapon Image locked to 16:9 widescreen framing */}
-              <div className="relative aspect-video w-full max-h-[380px] bg-slate-950 overflow-hidden mx-auto">
+              <div className="relative aspect-video w-full max-h-[380px] bg-black overflow-hidden mx-auto">
                 <WeaponImage
                   item={hero.gear[inspectedGearIdx]}
                   primary={primary}
@@ -1080,45 +995,33 @@ export function HeroDossier({
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     background:
-                      'radial-gradient(circle at center, transparent 52%, rgba(4, 6, 12, 0.76) 100%)',
+                      'linear-gradient(to top, #050507 4%, transparent 45%)',
                   }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#060a14] via-transparent to-black/30 pointer-events-none" />
-                <span
-                  className="absolute top-4 left-4 px-3 py-1 rounded-full text-[11px] font-mono-hud font-semibold tracking-widest uppercase border backdrop-blur-md"
-                  style={{
-                    color: accent,
-                    borderColor: `${primary}77`,
-                    backgroundColor: 'rgba(4, 6, 12, 0.78)',
-                  }}
-                >
+                <span className="absolute top-4 left-4 px-2.5 py-1 text-[10px] font-mono-hud tracking-[0.24em] uppercase border border-white/20 bg-black/80 text-white">
                   {hero.gear[inspectedGearIdx].type}
                 </span>
               </div>
 
-              {/* Full Specs & Navigation */}
-              <div className="p-6 sm:p-7 bg-[#060a14]">
-                <h3 className="font-display text-2xl sm:text-3xl font-black text-white mb-2">
+              <div className="p-6 sm:p-8 bg-[#050507]">
+                <h3 className="font-display text-2xl sm:text-3xl font-black text-white uppercase mb-2">
                   {hero.gear[inspectedGearIdx].name}
                 </h3>
-                <p className="text-sm sm:text-base text-slate-300 leading-relaxed mb-5">
+                <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mb-5">
                   {hero.gear[inspectedGearIdx].description}
                 </p>
 
-                <div
-                  className="p-4 rounded-2xl border bg-black/40 font-mono-hud text-xs sm:text-sm mb-5"
-                  style={{ borderColor: `${primary}44` }}
-                >
-                  <div className="text-[10px] tracking-[0.25em] text-slate-400 uppercase mb-1">
+                <div className="p-4 border-l-2 bg-white/[0.02] font-mono-hud text-xs mb-6" style={{ borderColor: primary }}>
+                  <div className="text-[9px] tracking-[0.25em] text-neutral-500 uppercase mb-1">
                     SPECIFICATIONS &amp; TELEMETRY
                   </div>
-                  <div style={{ color: accent }}>
+                  <div className="text-white">
                     {hero.gear[inspectedGearIdx].specs}
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <span className="font-mono-hud text-xs text-slate-400">
+                <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                  <span className="font-mono-hud text-[10px] tracking-[0.22em] text-neutral-500">
                     MODULE {inspectedGearIdx + 1} OF {hero.gear.length}
                   </span>
                   <div className="flex items-center gap-2">
@@ -1130,7 +1033,7 @@ export function HeroDossier({
                           (inspectedGearIdx - 1 + hero.gear.length) % hero.gear.length
                         );
                       }}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-mono-hud text-slate-200 cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1.5 border border-white/15 hover:border-white/40 text-[10px] font-mono-hud tracking-widest text-neutral-300 hover:text-white cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                       PREV
@@ -1141,7 +1044,7 @@ export function HeroDossier({
                         soundEngine.playClick();
                         setInspectedGearIdx((inspectedGearIdx + 1) % hero.gear.length);
                       }}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-mono-hud text-slate-200 cursor-pointer"
+                      className="flex items-center gap-1 px-3 py-1.5 border border-white/15 hover:border-white/40 text-[10px] font-mono-hud tracking-widest text-neutral-300 hover:text-white cursor-pointer"
                     >
                       NEXT
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -1153,7 +1056,6 @@ export function HeroDossier({
           </motion.div>
         )}
       </AnimatePresence>
-
     </motion.div>
   );
 }

@@ -10,8 +10,8 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #04060c;
-    color: #e2e8f0;
+    background-color: #000000;
+    color: #f4f4f5;
   }
 }
 
@@ -46,11 +46,11 @@
   background-size: 44px 44px;
 }
 
-/* Corner Brackets Effect */
+/* Exhibition dark glass */
 .hud-glass {
-  background: linear-gradient(145deg, rgba(11, 17, 30, 0.84), rgba(5, 8, 16, 0.92));
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(6, 6, 9, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 /* Screen Shake Keyframes for Signature Moves */

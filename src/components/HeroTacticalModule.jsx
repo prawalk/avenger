@@ -179,25 +179,22 @@ export function HeroTacticalModule({ hero }) {
   };
 
   return (
-    <section className="rounded-3xl border border-slate-800 bg-[#05080f]/95 p-6 sm:p-8 mt-6">
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-slate-800/80">
+    <section className="border-t border-white/10 pt-10 mt-14">
+      <div className="flex flex-wrap items-end justify-between gap-2 pb-4 border-b border-white/10 mb-6">
         <div>
-          <p className="font-mono-hud text-[11px] tracking-[0.26em] text-slate-400 uppercase">
+          <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase">
             {meta.eyebrow}
           </p>
-          <h2 className="font-display text-lg sm:text-xl font-bold text-white mt-0.5 flex items-center gap-2.5">
+          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[0.06em] text-white uppercase mt-1 flex items-center gap-3">
             <span
-              className="w-2.5 h-2.5 rounded-full"
-              style={{
-                backgroundColor: hero.theme.primary,
-                boxShadow: `0 0 10px ${hero.theme.primary}`,
-              }}
+              className="w-4 h-[2px] inline-block"
+              style={{ backgroundColor: hero.theme.primary }}
             />
             {meta.title}
           </h2>
         </div>
-        <span className="font-mono-hud text-[10px] tracking-widest text-slate-500 uppercase">
-          OPERATIVE SYSTEM // {hero.code}
+        <span className="font-mono-hud text-[10px] tracking-[0.22em] text-neutral-500 uppercase">
+          OPERATIVE SYSTEM · {hero.code}
         </span>
       </div>
 
