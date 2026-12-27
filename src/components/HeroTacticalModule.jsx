@@ -1,34 +1,74 @@
-import React from 'react';
-import { SpideyTrackerConsole } from './tactical/SpideyTrackerConsole';
-import {
-  IronManCutawayLab,
-  BlackPantherHitLab,
-  CaptainAmericaRicochetRange,
-  WinterSoldierCipherRings,
-  BlackWidowLaserStealth,
-  SamWilsonWindTunnel,
-} from './tactical/TechArmorConsoles';
-import {
-  ThorMjolnirLightningLab,
-  DoctorStrangePortalCanvas,
-  ScarletWitchHexCloth,
-  ShangChiSilkRingsLab,
-  CaptainMarvelGravityOrbits,
-  StarLordSynthWalkman,
-} from './tactical/MysticCosmicConsoles';
-import {
-  HulkDemolitionWall,
-  HawkeyeTrickArrowLab,
-  AntManScaleChamber,
-  VisionNeuralPhaseLab,
-} from './tactical/ScienceOpsConsoles';
-import {
-  DeadpoolFourthWallPeel,
-  LokiYggdrasilTree,
-  DaredevilRainSonarArena,
-  MoonKnightArcShadow,
-  WolverineClawHealLab,
-} from './tactical/NocturnalTimelineConsoles';
+import React, { lazy, Suspense } from 'react';
+
+// Batch 1 WebGL GLSL Shader + 3-Pass Bloom Showcase Modules
+const LokiModule = lazy(() =>
+  import('./interactive/heroes/LokiModule').then((m) => ({ default: m.LokiModule }))
+);
+const IronManModule = lazy(() =>
+  import('./interactive/heroes/IronManModule').then((m) => ({ default: m.IronManModule }))
+);
+const BlackPantherModule = lazy(() =>
+  import('./interactive/heroes/BlackPantherModule').then((m) => ({ default: m.BlackPantherModule }))
+);
+const DoctorStrangeModule = lazy(() =>
+  import('./interactive/heroes/DoctorStrangeModule').then((m) => ({ default: m.DoctorStrangeModule }))
+);
+const ScarletWitchModule = lazy(() =>
+  import('./interactive/heroes/ScarletWitchModule').then((m) => ({ default: m.ScarletWitchModule }))
+);
+
+// Remaining Hero Modules (Batches 2-4 Pending Full GLSL Refactor)
+const SpideyTrackerConsole = lazy(() =>
+  import('./tactical/SpideyTrackerConsole').then((m) => ({ default: m.SpideyTrackerConsole }))
+);
+const CaptainAmericaRicochetRange = lazy(() =>
+  import('./tactical/TechArmorConsoles').then((m) => ({ default: m.CaptainAmericaRicochetRange }))
+);
+const WinterSoldierCipherRings = lazy(() =>
+  import('./tactical/TechArmorConsoles').then((m) => ({ default: m.WinterSoldierCipherRings }))
+);
+const BlackWidowLaserStealth = lazy(() =>
+  import('./tactical/TechArmorConsoles').then((m) => ({ default: m.BlackWidowLaserStealth }))
+);
+const SamWilsonWindTunnel = lazy(() =>
+  import('./tactical/TechArmorConsoles').then((m) => ({ default: m.SamWilsonWindTunnel }))
+);
+const ThorMjolnirLightningLab = lazy(() =>
+  import('./tactical/MysticCosmicConsoles').then((m) => ({ default: m.ThorMjolnirLightningLab }))
+);
+const ShangChiSilkRingsLab = lazy(() =>
+  import('./tactical/MysticCosmicConsoles').then((m) => ({ default: m.ShangChiSilkRingsLab }))
+);
+const CaptainMarvelGravityOrbits = lazy(() =>
+  import('./tactical/MysticCosmicConsoles').then((m) => ({ default: m.CaptainMarvelGravityOrbits }))
+);
+const StarLordSynthWalkman = lazy(() =>
+  import('./tactical/MysticCosmicConsoles').then((m) => ({ default: m.StarLordSynthWalkman }))
+);
+const HulkDemolitionWall = lazy(() =>
+  import('./tactical/ScienceOpsConsoles').then((m) => ({ default: m.HulkDemolitionWall }))
+);
+const HawkeyeTrickArrowLab = lazy(() =>
+  import('./tactical/ScienceOpsConsoles').then((m) => ({ default: m.HawkeyeTrickArrowLab }))
+);
+const AntManScaleChamber = lazy(() =>
+  import('./tactical/ScienceOpsConsoles').then((m) => ({ default: m.AntManScaleChamber }))
+);
+const VisionNeuralPhaseLab = lazy(() =>
+  import('./tactical/ScienceOpsConsoles').then((m) => ({ default: m.VisionNeuralPhaseLab }))
+);
+const DeadpoolFourthWallPeel = lazy(() =>
+  import('./tactical/NocturnalTimelineConsoles').then((m) => ({ default: m.DeadpoolFourthWallPeel }))
+);
+const DaredevilRainSonarArena = lazy(() =>
+  import('./tactical/NocturnalTimelineConsoles').then((m) => ({ default: m.DaredevilRainSonarArena }))
+);
+const MoonKnightArcShadow = lazy(() =>
+  import('./tactical/NocturnalTimelineConsoles').then((m) => ({ default: m.MoonKnightArcShadow }))
+);
+const WolverineClawHealLab = lazy(() =>
+  import('./tactical/NocturnalTimelineConsoles').then((m) => ({ default: m.WolverineClawHealLab }))
+);
 
 const CONSOLE_META = {
   'spider-man': {
@@ -36,28 +76,28 @@ const CONSOLE_META = {
     title: 'NYC SPIDEY TRACKER & WEB-SHOOTER SANDBOX',
   },
   'iron-man': {
-    eyebrow: 'F.R.I.D.A.Y. · MARK LXXXV',
-    title: 'ARMOR X-RAY CUTAWAY PEEL & SERVO',
+    eyebrow: 'F.R.I.D.A.Y. · MARK LXXXV GLSL',
+    title: 'OPTICAL SOBEL X-RAY CUTAWAY PEEL',
   },
   thor: {
     eyebrow: 'ASGARDIAN ENCHANTMENT · MJOLNIR',
     title: 'WORTHINESS LIFT & LIGHTNING SANDBOX',
   },
   'black-panther': {
-    eyebrow: 'SHURI LAB · VIBRANIUM WEAVE',
-    title: 'KINETIC IMPACT CHARGE & DISCHARGE CHAMBER',
+    eyebrow: 'SHURI LAB · VIBRANIUM SHADER',
+    title: 'KINETIC REFRACTION MESH & DISCHARGE',
   },
   'captain-america': {
     eyebrow: 'VIBRANIUM BALLISTICS · SHIELD OPS',
     title: 'RICOCHET ANGLE & BOUNCE TARGET RANGE',
   },
   'doctor-strange': {
-    eyebrow: 'KAMAR-TAJ · ELDRITCH PORTAL',
-    title: 'GESTURE SLING RING & TIME STONE SCRUBBER',
+    eyebrow: 'KAMAR-TAJ · GLSL PORTAL',
+    title: 'SLING RING APERTURE & EMBER SWIRL',
   },
   'scarlet-witch': {
     eyebrow: 'WESTVIEW ANOMALY · CHAOS HEX',
-    title: 'PROBABILITY CLOTH MESH & HEX MORPH',
+    title: 'RGB HEX PROBABILITY FIELD & ERA MORPH',
   },
   hulk: {
     eyebrow: 'GAMMA STRUCTURAL TEST',
@@ -127,26 +167,26 @@ export function HeroTacticalModule({ hero }) {
     title: `${hero.alias.toUpperCase()} INTERACTIVE LAB`,
   };
 
-  const renderFeature = () => {
+  const renderModule = () => {
     switch (hero.id) {
+      case 'loki':
+        return <LokiModule />;
+      case 'iron-man':
+        return <IronManModule />;
+      case 'black-panther':
+        return <BlackPantherModule />;
+      case 'doctor-strange':
+        return <DoctorStrangeModule />;
+      case 'scarlet-witch':
+        return <ScarletWitchModule />;
       case 'spider-man':
         return <SpideyTrackerConsole hero={hero} />;
-      case 'iron-man':
-        return <IronManCutawayLab />;
       case 'thor':
         return <ThorMjolnirLightningLab />;
-      case 'black-panther':
-        return <BlackPantherHitLab />;
       case 'captain-america':
         return <CaptainAmericaRicochetRange />;
-      case 'doctor-strange':
-        return <DoctorStrangePortalCanvas />;
-      case 'scarlet-witch':
-        return <ScarletWitchHexCloth />;
       case 'hulk':
         return <HulkDemolitionWall />;
-      case 'loki':
-        return <LokiYggdrasilTree />;
       case 'ant-man':
         return <AntManScaleChamber />;
       case 'vision':
@@ -194,11 +234,19 @@ export function HeroTacticalModule({ hero }) {
           </h2>
         </div>
         <span className="font-mono-hud text-[10px] tracking-[0.22em] text-neutral-500 uppercase">
-          INTERACTIVE SANDBOX · {hero.code}
+          INTERACTIVE STAGE · {hero.code}
         </span>
       </div>
 
-      {renderFeature()}
+      <Suspense
+        fallback={
+          <div className="aspect-[16/9] w-full border border-white/10 bg-[#040507] flex items-center justify-center font-mono-hud text-[10px] tracking-[0.26em] text-neutral-500 uppercase">
+            INITIALIZING WEBGL STAGE...
+          </div>
+        }
+      >
+        {renderModule()}
+      </Suspense>
     </section>
   );
 }
