@@ -1,6 +1,6 @@
 import React, { lazy, Suspense } from 'react';
 
-// Batch 1 WebGL GLSL Shader + 3-Pass Bloom Showcase Modules
+// Batch 1 & Batch 2 WebGL GLSL Shader + 3-Pass Bloom Showcase Modules
 const LokiModule = lazy(() =>
   import('./interactive/heroes/LokiModule').then((m) => ({ default: m.LokiModule }))
 );
@@ -16,13 +16,28 @@ const DoctorStrangeModule = lazy(() =>
 const ScarletWitchModule = lazy(() =>
   import('./interactive/heroes/ScarletWitchModule').then((m) => ({ default: m.ScarletWitchModule }))
 );
+const ThorModule = lazy(() =>
+  import('./interactive/heroes/ThorModule').then((m) => ({ default: m.ThorModule }))
+);
+const CaptainAmericaModule = lazy(() =>
+  import('./interactive/heroes/CaptainAmericaModule').then((m) => ({ default: m.CaptainAmericaModule }))
+);
+const HulkModule = lazy(() =>
+  import('./interactive/heroes/HulkModule').then((m) => ({ default: m.HulkModule }))
+);
+const WolverineModule = lazy(() =>
+  import('./interactive/heroes/WolverineModule').then((m) => ({ default: m.WolverineModule }))
+);
+const DaredevilModule = lazy(() =>
+  import('./interactive/heroes/DaredevilModule').then((m) => ({ default: m.DaredevilModule }))
+);
+const MoonKnightModule = lazy(() =>
+  import('./interactive/heroes/MoonKnightModule').then((m) => ({ default: m.MoonKnightModule }))
+);
 
-// Remaining Hero Modules (Batches 2-4 Pending Full GLSL Refactor)
+// Remaining Hero Modules (Batches 3-4 Pending Full GLSL Refactor)
 const SpideyTrackerConsole = lazy(() =>
   import('./tactical/SpideyTrackerConsole').then((m) => ({ default: m.SpideyTrackerConsole }))
-);
-const CaptainAmericaRicochetRange = lazy(() =>
-  import('./tactical/TechArmorConsoles').then((m) => ({ default: m.CaptainAmericaRicochetRange }))
 );
 const WinterSoldierCipherRings = lazy(() =>
   import('./tactical/TechArmorConsoles').then((m) => ({ default: m.WinterSoldierCipherRings }))
@@ -33,9 +48,6 @@ const BlackWidowLaserStealth = lazy(() =>
 const SamWilsonWindTunnel = lazy(() =>
   import('./tactical/TechArmorConsoles').then((m) => ({ default: m.SamWilsonWindTunnel }))
 );
-const ThorMjolnirLightningLab = lazy(() =>
-  import('./tactical/MysticCosmicConsoles').then((m) => ({ default: m.ThorMjolnirLightningLab }))
-);
 const ShangChiSilkRingsLab = lazy(() =>
   import('./tactical/MysticCosmicConsoles').then((m) => ({ default: m.ShangChiSilkRingsLab }))
 );
@@ -44,9 +56,6 @@ const CaptainMarvelGravityOrbits = lazy(() =>
 );
 const StarLordSynthWalkman = lazy(() =>
   import('./tactical/MysticCosmicConsoles').then((m) => ({ default: m.StarLordSynthWalkman }))
-);
-const HulkDemolitionWall = lazy(() =>
-  import('./tactical/ScienceOpsConsoles').then((m) => ({ default: m.HulkDemolitionWall }))
 );
 const HawkeyeTrickArrowLab = lazy(() =>
   import('./tactical/ScienceOpsConsoles').then((m) => ({ default: m.HawkeyeTrickArrowLab }))
@@ -59,15 +68,6 @@ const VisionNeuralPhaseLab = lazy(() =>
 );
 const DeadpoolFourthWallPeel = lazy(() =>
   import('./tactical/NocturnalTimelineConsoles').then((m) => ({ default: m.DeadpoolFourthWallPeel }))
-);
-const DaredevilRainSonarArena = lazy(() =>
-  import('./tactical/NocturnalTimelineConsoles').then((m) => ({ default: m.DaredevilRainSonarArena }))
-);
-const MoonKnightArcShadow = lazy(() =>
-  import('./tactical/NocturnalTimelineConsoles').then((m) => ({ default: m.MoonKnightArcShadow }))
-);
-const WolverineClawHealLab = lazy(() =>
-  import('./tactical/NocturnalTimelineConsoles').then((m) => ({ default: m.WolverineClawHealLab }))
 );
 
 const CONSOLE_META = {
@@ -182,11 +182,11 @@ export function HeroTacticalModule({ hero }) {
       case 'spider-man':
         return <SpideyTrackerConsole hero={hero} />;
       case 'thor':
-        return <ThorMjolnirLightningLab />;
+        return <ThorModule />;
       case 'captain-america':
-        return <CaptainAmericaRicochetRange />;
+        return <CaptainAmericaModule />;
       case 'hulk':
-        return <HulkDemolitionWall />;
+        return <HulkModule />;
       case 'ant-man':
         return <AntManScaleChamber />;
       case 'vision':
@@ -206,11 +206,11 @@ export function HeroTacticalModule({ hero }) {
       case 'star-lord':
         return <StarLordSynthWalkman />;
       case 'daredevil':
-        return <DaredevilRainSonarArena />;
+        return <DaredevilModule />;
       case 'moon-knight':
-        return <MoonKnightArcShadow />;
+        return <MoonKnightModule />;
       case 'wolverine':
-        return <WolverineClawHealLab />;
+        return <WolverineModule />;
       case 'deadpool':
         return <DeadpoolFourthWallPeel />;
       default:
