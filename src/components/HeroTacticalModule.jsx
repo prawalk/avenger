@@ -1,130 +1,130 @@
 import React from 'react';
 import { SpideyTrackerConsole } from './tactical/SpideyTrackerConsole';
 import {
-  IronManSuitEvolution,
-  BlackPantherTribesConsole,
-  CaptainAmericaAccordsConsole,
-  BlackWidowCoversConsole,
-  WinterSoldierHistoryConsole,
-  SamWilsonLegacyConsole,
+  IronManRepulsorLab,
+  BlackPantherHitLab,
+  CaptainAmericaRicochetRange,
+  WinterSoldierSwitchLab,
+  BlackWidowOscilloscope,
+  SamWilsonSteerableHUD,
 } from './tactical/TechArmorConsoles';
 import {
-  ThorRealmsAndMjolnir,
-  DoctorStrangeGrimoire,
-  WandaVisionTuner,
-  ShangChiStyleConsole,
-  CaptainMarvelModeConsole,
-  StarLordCassetteDeck,
+  ThorMjolnirLightningLab,
+  DoctorStrangePortalCanvas,
+  ScarletWitchWarpCanvas,
+  ShangChiRingsSandbox,
+  CaptainMarvelBinaryReactor,
+  StarLordWalkmanAndGuns,
 } from './tactical/MysticCosmicConsoles';
 import {
-  HulkEraTracker,
-  AntManSizeVisualizer,
-  VisionLineageConsole,
-  HawkeyeArrowRack,
+  HulkRageSmashChamber,
+  HawkeyeBowRange,
+  AntManScaleChamber,
+  VisionPhaseBeamArena,
 } from './tactical/ScienceOpsConsoles';
 import {
-  LokiVariantsConsole,
-  DaredevilIdentityConsole,
-  MoonKnightMirrorConsole,
-  WolverineArchiveConsole,
-  DeadpoolScriptTerminal,
+  DeadpoolShootingScriptLab,
+  LokiTvaPruneGame,
+  DaredevilSonarArena,
+  MoonKnightMirrorDarts,
+  WolverineClawHealLab,
 } from './tactical/NocturnalTimelineConsoles';
 
 const CONSOLE_META = {
   'spider-man': {
     eyebrow: 'KAREN AI · NEW YORK CITY',
-    title: 'NYC SPIDEY TRACKER & SUIT PROTOCOLS',
+    title: 'NYC SPIDEY TRACKER & WEB-SHOOTER SANDBOX',
   },
   'iron-man': {
-    eyebrow: 'STARK ARCHIVE · HALL OF ARMOR',
-    title: 'SUIT EVOLUTION LAB',
+    eyebrow: 'F.R.I.D.A.Y. · MARK LXXXV LAB',
+    title: 'POWER ALLOCATOR & REPULSOR TARGET RANGE',
   },
   thor: {
-    eyebrow: 'ASGARDIAN ARCHIVES · MJOLNIR ENCHANTMENT',
-    title: 'NINE REALMS VISUAL ATLAS & WORTHINESS BOARD',
+    eyebrow: 'ASGARDIAN ENCHANTMENT · MJOLNIR',
+    title: 'WORTHINESS LIFT & LIGHTNING SANDBOX',
   },
   'black-panther': {
-    eyebrow: 'WAKANDA COUNCIL · VIBRANIUM WEAVE',
-    title: 'WAKANDA TRIBES & KINETIC SUIT CHARGE',
+    eyebrow: 'SHURI LAB · VIBRANIUM WEAVE',
+    title: 'KINETIC IMPACT CHARGE & DISCHARGE CHAMBER',
   },
   'captain-america': {
-    eyebrow: 'SOKOVIA ACCORDS · 2016 SCHISM',
-    title: 'CIVIL WAR ACCORDS: CHOOSE A SIDE',
+    eyebrow: 'VIBRANIUM BALLISTICS · SHIELD OPS',
+    title: 'RICOCHET ANGLE & BOUNCE TARGET RANGE',
   },
   'doctor-strange': {
-    eyebrow: 'KAMAR-TAJ · BOOK OF CAGLIOSTRO',
-    title: 'MULTIVERSE SPELLS & DORMAMMU TIME LOOP',
+    eyebrow: 'KAMAR-TAJ · ELDRITCH PORTAL',
+    title: 'GESTURE SLING RING & TIME STONE SCRUBBER',
   },
   'scarlet-witch': {
-    eyebrow: 'WESTVIEW ANOMALY · HEX BROADCAST',
-    title: 'WANDAVISION TV ERA TUNER',
+    eyebrow: 'WESTVIEW ANOMALY · CHAOS HEX',
+    title: 'REALITY GRID WARP & ERA MORPH CONSOLE',
   },
   hulk: {
-    eyebrow: 'GAMMA CHRONOLOGY',
-    title: 'BANNER-TO-HULK ERA TRACKER',
+    eyebrow: 'BANNER BIO-TELEMETRY · GAMMA',
+    title: 'LIVE HEARTBEAT RAGE & GLASS SMASH CHAMBER',
   },
   loki: {
-    eyebrow: 'TIME VARIANCE AUTHORITY',
-    title: 'TVA VARIANT CASE FILES',
+    eyebrow: 'TIME VARIANCE AUTHORITY · TEMPAD',
+    title: 'SACRED TIMELINE PRUNING SANDBOX',
   },
   'ant-man': {
-    eyebrow: 'PYM PARTICLES · SCALE COMPARISON',
-    title: 'REAL-WORLD SIZE VISUALIZER',
+    eyebrow: 'PYM PARTICLES · SCALE REGULATOR',
+    title: 'REAL-TIME GIANT TO QUANTUM ZOOM CHAMBER',
   },
   vision: {
-    eyebrow: 'SYNTHETIC ORIGIN LINEAGE',
-    title: 'VISION CREATION LINEAGE',
+    eyebrow: 'MIND STONE · DENSITY MATRIX',
+    title: 'SOLAR BEAM & INTANGIBLE PHASE ARENA',
   },
   hawkeye: {
-    eyebrow: 'STARK QUIVER · ARCHERY ARMORY',
-    title: 'TRICK ARROW RACK',
+    eyebrow: 'STARK QUIVER · RECURVE BALLISTICS',
+    title: 'DRAW-TENSION & TRICK ARROW RANGE',
   },
   'black-widow': {
-    eyebrow: 'ESPIONAGE & COVERT OPS',
-    title: 'RED ROOM COVER IDENTITIES',
+    eyebrow: 'RED ROOM · SIGNAL INTERCEPT',
+    title: 'CRYPTIC FREQUENCY OSCILLOSCOPE & BITE VOLTAGE',
   },
   'winter-soldier': {
-    eyebrow: 'REDEMPTION & WAKANDA RECOVERY',
-    title: 'FROM HYDRA ASSET TO WHITE WOLF',
+    eyebrow: 'HYDRA OVERRIDE · WAKANDAN ARM',
+    title: 'CODEWORD PURGE & CYBERNETIC TORQUE LAB',
   },
   'sam-wilson': {
-    eyebrow: 'PARARESCUE TO SENTINEL',
-    title: 'SHIELD LEGACY TRACKER',
+    eyebrow: 'EXO-7 FALCON · REDWING FLIGHT',
+    title: 'STEERABLE AERIAL HUD & MISSILE LOCK',
   },
   'shang-chi': {
-    eyebrow: 'TA LO MARTIAL DOCTRINE',
-    title: 'TA LO FIGHTING PHILOSOPHY',
+    eyebrow: 'TA LO · MYSTIC ARTIFACT',
+    title: 'TEN RINGS SPRING-PHYSICS SANDBOX',
   },
   'captain-marvel': {
-    eyebrow: 'KREE & TESSERACT POWER',
-    title: 'KREE VS. BINARY SWITCHER',
+    eyebrow: 'KREE PHOTON CORE · BINARY',
+    title: 'ABSORPTION & SUPERNOVA DISCHARGE LAB',
   },
   'star-lord': {
-    eyebrow: 'SONY TPS-L2 · MILANO BRIDGE',
-    title: 'AWESOME MIX VOL. 1 & 2 CASSETTE DECK',
+    eyebrow: 'SONY TPS-L2 · ELEMENT BLASTER',
+    title: 'INTERACTIVE WALKMAN DECK & TARGET GALLERY',
   },
   daredevil: {
-    eyebrow: "HELL'S KITCHEN DUAL IDENTITY",
-    title: 'MATT MURDOCK VS. DAREDEVIL IDENTITY TOGGLE',
+    eyebrow: "HELL'S KITCHEN · ACOUSTIC SENSE",
+    title: 'PITCH-BLACK SONAR PING SURVEILLANCE',
   },
   'moon-knight': {
-    eyebrow: 'SYSTEM RECONSTRUCTION',
-    title: 'BROKEN MIRROR ALTER SWITCHER',
+    eyebrow: 'KHONSHU · FRACTURED SYSTEM',
+    title: 'SLIDABLE MIRROR ALTERS & CRESCENT DARTS',
   },
   wolverine: {
-    eyebrow: 'WEAPON X ARCHIVE',
-    title: 'TIMELINE & WEAPON X ARCHIVE',
+    eyebrow: 'WEAPON X · ADAMANTIUM LAB',
+    title: 'CLAW SLASH CARVING & HEALING FACTOR',
   },
   deadpool: {
-    eyebrow: 'EARTH-10005 // META LOG',
-    title: 'FOURTH-WALL SCRIPT TERMINAL',
+    eyebrow: 'EARTH-10005 · FOURTH-WALL BREAK',
+    title: 'SHOOTABLE SCRIPT PAGE & CENSOR BAR',
   },
 };
 
-export function HeroTacticalModule({ hero, onSelectHero }) {
+export function HeroTacticalModule({ hero }) {
   const meta = CONSOLE_META[hero.id] || {
     eyebrow: 'MCU FEATURED ARCHIVE',
-    title: `${hero.alias.toUpperCase()} SPECIAL FEATURE`,
+    title: `${hero.alias.toUpperCase()} INTERACTIVE LAB`,
   };
 
   const renderFeature = () => {
@@ -132,47 +132,47 @@ export function HeroTacticalModule({ hero, onSelectHero }) {
       case 'spider-man':
         return <SpideyTrackerConsole hero={hero} />;
       case 'iron-man':
-        return <IronManSuitEvolution />;
+        return <IronManRepulsorLab />;
       case 'thor':
-        return <ThorRealmsAndMjolnir />;
+        return <ThorMjolnirLightningLab />;
       case 'black-panther':
-        return <BlackPantherTribesConsole />;
+        return <BlackPantherHitLab />;
       case 'captain-america':
-        return <CaptainAmericaAccordsConsole onSelectHero={onSelectHero} />;
+        return <CaptainAmericaRicochetRange />;
       case 'doctor-strange':
-        return <DoctorStrangeGrimoire />;
+        return <DoctorStrangePortalCanvas />;
       case 'scarlet-witch':
-        return <WandaVisionTuner />;
+        return <ScarletWitchWarpCanvas />;
       case 'hulk':
-        return <HulkEraTracker />;
+        return <HulkRageSmashChamber />;
       case 'loki':
-        return <LokiVariantsConsole />;
+        return <LokiTvaPruneGame />;
       case 'ant-man':
-        return <AntManSizeVisualizer />;
+        return <AntManScaleChamber />;
       case 'vision':
-        return <VisionLineageConsole />;
+        return <VisionPhaseBeamArena />;
       case 'hawkeye':
-        return <HawkeyeArrowRack />;
+        return <HawkeyeBowRange />;
       case 'black-widow':
-        return <BlackWidowCoversConsole />;
+        return <BlackWidowOscilloscope />;
       case 'winter-soldier':
-        return <WinterSoldierHistoryConsole />;
+        return <WinterSoldierSwitchLab />;
       case 'sam-wilson':
-        return <SamWilsonLegacyConsole />;
+        return <SamWilsonSteerableHUD />;
       case 'shang-chi':
-        return <ShangChiStyleConsole />;
+        return <ShangChiRingsSandbox />;
       case 'captain-marvel':
-        return <CaptainMarvelModeConsole />;
+        return <CaptainMarvelBinaryReactor />;
       case 'star-lord':
-        return <StarLordCassetteDeck />;
+        return <StarLordWalkmanAndGuns />;
       case 'daredevil':
-        return <DaredevilIdentityConsole />;
+        return <DaredevilSonarArena />;
       case 'moon-knight':
-        return <MoonKnightMirrorConsole />;
+        return <MoonKnightMirrorDarts />;
       case 'wolverine':
-        return <WolverineArchiveConsole />;
+        return <WolverineClawHealLab />;
       case 'deadpool':
-        return <DeadpoolScriptTerminal />;
+        return <DeadpoolShootingScriptLab />;
       default:
         return null;
     }
@@ -194,7 +194,7 @@ export function HeroTacticalModule({ hero, onSelectHero }) {
           </h2>
         </div>
         <span className="font-mono-hud text-[10px] tracking-[0.22em] text-neutral-500 uppercase">
-          ARCHIVAL MODULE · {hero.code}
+          INTERACTIVE SANDBOX · {hero.code}
         </span>
       </div>
 

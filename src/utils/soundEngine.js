@@ -1836,6 +1836,88 @@ class SoundEngine {
       });
     });
   }
+
+  playGunshot() {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    this.playNoise({ duration: 0.11, gain: 0.36, filterType: 'bandpass', freq: 1850, endFreq: 260, q: 0.9, reverb: 0.35 });
+    this.playTone({ type: 'sine', freq: 165, endFreq: 38, duration: 0.14, gain: 0.32, attack: 0.001, reverb: 0.3 });
+  }
+
+  playBowRelease() {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    this.playTone({ type: 'triangle', freq: 380, endFreq: 140, duration: 0.14, gain: 0.18, attack: 0.001, reverb: 0.25 });
+    this.playNoise({ duration: 0.12, gain: 0.16, filterType: 'highpass', freq: 2400, reverb: 0.2 });
+  }
+
+  playClang(pitch = 1.0) {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    [680, 1020, 1540].forEach((f, i) => {
+      this.playTone({
+        type: 'triangle',
+        freq: f * pitch,
+        endFreq: f * pitch * 0.98,
+        duration: 0.45 - i * 0.1,
+        gain: 0.16 / (i + 1),
+        attack: 0.001,
+        reverb: 0.48,
+      });
+    });
+  }
+
+  playServo() {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    this.playNoise({ duration: 0.16, gain: 0.14, filterType: 'bandpass', freq: 700, endFreq: 1750, q: 4, reverb: 0.2 });
+    this.playTone({ type: 'sine', freq: 420, endFreq: 760, duration: 0.14, gain: 0.1, attack: 0.01, reverb: 0.2 });
+  }
+
+  playGlassShatter() {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    this.playNoise({ duration: 0.32, gain: 0.34, filterType: 'highpass', freq: 2400, reverb: 0.5 });
+    this.playTone({ type: 'sine', freq: 140, endFreq: 28, duration: 0.55, gain: 0.45, attack: 0.002, reverb: 0.55 });
+  }
+
+  playSnikt() {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    this.playNoise({ duration: 0.13, gain: 0.24, filterType: 'bandpass', freq: 4200, endFreq: 2000, q: 3.4, reverb: 0.35 });
+    [2200, 3200, 4500].forEach((f, idx) => {
+      this.playTone({ type: 'triangle', freq: f, duration: 0.28 - idx * 0.05, gain: 0.11 / (idx + 1), attack: 0.001, reverb: 0.38 });
+    });
+  }
+
+  playHeartbeat() {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    this.playTone({ type: 'sine', freq: 72, endFreq: 28, duration: 0.14, gain: 0.32, attack: 0.004, reverb: 0.2 });
+    this.playTone({ type: 'sine', freq: 64, endFreq: 26, startTime: 0.12, duration: 0.12, gain: 0.2, attack: 0.004, reverb: 0.2 });
+  }
+
+  playThwip() {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    this.playNoise({ duration: 0.09, gain: 0.24, filterType: 'bandpass', freq: 3200, endFreq: 950, q: 2.2, reverb: 0.2 });
+    this.playTone({ type: 'sine', freq: 880, endFreq: 260, duration: 0.08, gain: 0.14, attack: 0.001, reverb: 0.15 });
+  }
+
+  playSonicPing() {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    this.playTone({ type: 'sine', freq: 1180, endFreq: 840, duration: 0.35, gain: 0.1, attack: 0.004, reverb: 0.65 });
+  }
 }
 
 export const soundEngine = new SoundEngine();

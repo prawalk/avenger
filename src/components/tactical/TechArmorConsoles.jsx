@@ -1,492 +1,653 @@
-import React, { useState } from 'react';
-import { HEROES_DATA } from '../../data/heroesData';
-import { HeroPortrait } from '../HeroArtwork';
+import React, { useRef, useState } from 'react';
 import { soundEngine } from '../../utils/soundEngine';
+import { useHiDpiCanvas } from './useHiDpiCanvas';
 
-// 1. IRON MAN — SUIT EVOLUTION LAB
-const IRON_MAN_MARKS = [
-  {
-    mark: 'MARK I',
-    title: 'AFGHANISTAN CAVE ARMOR',
-    year: '2008',
-    power: 'Palladium Arc Reactor I (3 GJ/s)',
-    upgrade: 'Flamethrowers, hand-hammered iron scrap & single-use thruster jets',
-    why: 'Built in captivity by Tony Stark and Ho Yinsen to survive shrapnel and escape the Ten Rings.',
-    img: '/images/gallery/iron-man/4.jpg?v=1',
-  },
-  {
-    mark: 'MARK III',
-    title: 'CLASSIC GOLD-TITANIUM',
-    year: '2008',
-    power: 'Palladium RT Reactor II',
-    upgrade: 'Solved high-altitude icing with satellite titanium-gold alloy & hot-rod crimson finish',
-    why: 'Designed to eliminate Stark weapons trafficking cleanly with precision targeting.',
-    img: '/images/gallery/iron-man/3.jpg?v=1',
-  },
-  {
-    mark: 'MARK VII',
-    title: 'BATTLE OF NEW YORK',
-    year: '2012',
-    power: 'Synthesized New Element Core',
-    upgrade: 'Auto-deploying flight pods & laser wrist arrays tracking biometric bracelets',
-    why: 'Engineered for rapid mid-air suit-up after Loki threw Tony from Stark Tower.',
-    img: '/images/gallery/iron-man/2.jpg?v=1',
-  },
-  {
-    mark: 'MARK XLIV',
-    title: 'HULKBUSTER (VERONICA)',
-    year: '2015',
-    power: 'Eleven Integrated Arc Reactors',
-    upgrade: 'Orbital satellite drop-cage deploying instant replaceable hydraulic limb pods',
-    why: 'Co-designed with Bruce Banner as an emergency containment measure if Hulk lost control.',
-    img: '/images/weapons/iron-man-new-element-arc-reactor.jpg?v=3',
-  },
-  {
-    mark: 'MARK LXXXV',
-    title: 'ENDGAME NANOTECH',
-    year: '2023',
-    power: 'Nano-Housing RT Core (Infinite Gauntlet Capable)',
-    upgrade: 'Liquid nanite reconfiguration, energy shields, Lightning Refocuser & Infinity Stone transfer',
-    why: 'Final masterpiece forged after Titan defeat—capable of wielding all six Infinity Stones.',
-    img: '/images/suits/iron-man-suit.jpg?v=1',
-  },
-];
+// 1. IRON MAN — INTERACTIVE MARK LXXXV REPULSOR & FACEPLATE LAB
+export function IronManRepulsorLab() {
+  const [faceplateClosed, setFaceplateClosed] = useState(true);
+  const [charge, setCharge] = useState(0);
+  const [heat, setHeat] = useState(12);
+  const holdingRef = useRef(false);
+  const chargeValRef = useRef(0);
+  const blastFlashRef = useRef(0);
 
-export function IronManSuitEvolution() {
-  const [idx, setIdx] = useState(4);
-  const current = IRON_MAN_MARKS[idx];
+  const canvasRef = useHiDpiCanvas((ctx, w, h, now) => {
+    ctx.clearRect(0, 0, w, h);
+
+    if (holdingRef.current) {
+      chargeValRef.current = Math.min(100, chargeValRef.current + 1.8);
+      setCharge(Math.round(chargeValRef.current));
+    } else if (chargeValRef.current > 0) {
+      chargeValRef.current = Math.max(0, chargeValRef.current - 3);
+      setCharge(Math.round(chargeValRef.current));
+    }
+
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const c = chargeValRef.current;
+
+    // Concentric Arc Reactor HUD circles
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Glowing plasma core
+    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 35 + c * 0.7);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.35, '#38bdf8');
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 35 + c * 0.7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Blast beam flash on release
+    if (now - blastFlashRef.current < 420) {
+      const bAlpha = 1 - (now - blastFlashRef.current) / 420;
+      ctx.fillStyle = `rgba(224, 242, 254, ${bAlpha * 0.85})`;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }, []);
+
+  const startHold = () => {
+    holdingRef.current = true;
+    soundEngine.playHover(620);
+  };
+
+  const releaseHold = () => {
+    if (!holdingRef.current) return;
+    holdingRef.current = false;
+    if (chargeValRef.current >= 20) {
+      blastFlashRef.current = performance.now();
+      soundEngine.playHeroSignature({ id: 'iron-man' });
+      setHeat((h) => Math.min(100, h + Math.round(chargeValRef.current * 0.35)));
+    }
+    chargeValRef.current = 0;
+    setCharge(0);
+  };
 
   return (
-    <div className="space-y-5 font-mono-hud">
-      {/* Timeline Selector Tabs */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 border border-white/10 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
-        {IRON_MAN_MARKS.map((m, i) => {
-          const active = i === idx;
-          return (
-            <button
-              key={m.mark}
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setIdx(i);
-              }}
-              className={`p-3 text-left transition-colors cursor-pointer ${
-                active ? 'bg-white/[0.07] text-white' : 'bg-black text-neutral-500 hover:text-neutral-200'
-              }`}
-            >
-              <div className="text-[9px] tracking-[0.22em]">{m.year}</div>
-              <div className="font-display text-xs font-bold mt-0.5">{m.mark}</div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Visual Showcase */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-        <div className="lg:col-span-6 relative aspect-video border border-white/15 bg-black overflow-hidden">
-          <img
-            src={current.img}
-            alt={current.title}
-            className="w-full h-full object-cover object-center"
-          />
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{ background: 'linear-gradient(to top, #000000 4%, transparent 50%)' }}
-          />
-          <span className="absolute bottom-3 left-3 text-[10px] tracking-[0.24em] text-white bg-black/80 px-2.5 py-1 border border-white/15">
-            {current.mark} · {current.year}
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud items-center">
+      {/* Interactive Mark 85 Helmet SVG + Toggle */}
+      <div className="lg:col-span-5 border border-white/10 bg-[#040406] p-5 flex flex-col items-center gap-4">
+        <div className="w-full flex justify-between text-[10px] text-neutral-400">
+          <span>MARK LXXXV HELMET</span>
+          <span className={faceplateClosed ? 'text-sky-300' : 'text-amber-300'}>
+            {faceplateClosed ? 'SEALED · HUD ACTIVE' : 'FACEPLATE OPEN'}
           </span>
         </div>
 
-        <div className="lg:col-span-6 space-y-4">
-          <div className="border-b border-white/10 pb-3">
-            <div className="text-[9px] tracking-[0.26em] text-neutral-500">ARMOR EVOLUTION</div>
-            <h4 className="font-display text-xl font-bold text-white mt-0.5">{current.title}</h4>
-          </div>
-          <div className="space-y-3 text-xs">
-            <div className="border-l-2 border-red-500/80 pl-3.5">
-              <div className="text-[9px] tracking-[0.22em] text-neutral-500">POWER SOURCE</div>
-              <div className="text-white mt-0.5">{current.power}</div>
-            </div>
-            <div className="border-l-2 border-sky-400/80 pl-3.5">
-              <div className="text-[9px] tracking-[0.22em] text-neutral-500">KEY UPGRADE</div>
-              <div className="text-neutral-200 mt-0.5">{current.upgrade}</div>
-            </div>
-            <div className="border-l-2 border-white/25 pl-3.5">
-              <div className="text-[9px] tracking-[0.22em] text-neutral-500">WHY HE BUILT IT</div>
-              <div className="text-neutral-300 mt-0.5 leading-relaxed">{current.why}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// 2. BLACK PANTHER — WAKANDA TRIBES & KINETIC SUIT CHARGE
-const TRIBES = [
-  { name: 'GOLDEN TRIBE', leader: "T'Challa / Shuri", specialty: 'Royal House & Vibranium Governance', allegiance: 'SOVEREIGN CROWN' },
-  { name: 'BORDER TRIBE', leader: "W'Kabi (Reformed)", specialty: 'Vibranium Cloak Shields & Armored Rhinos', allegiance: 'WAKANDA DEFENSE' },
-  { name: 'RIVER TRIBE', leader: 'Nakia / Elder', specialty: 'Covert Foreign Intelligence & Stealth Recon', allegiance: 'ALLIED / CROWN' },
-  { name: 'MINING TRIBE', leader: 'Great Mound Council', specialty: 'Sound-Damped Vibranium Extraction & Maglev', allegiance: 'ALLIED / CROWN' },
-  { name: 'JABARI TRIBE', leader: "M'Baku", specialty: 'High-Altitude Mountain Infantry & Hanumans', allegiance: 'RECONCILED ALLY' },
-];
-
-export function BlackPantherTribesConsole() {
-  const [tribeIdx, setTribeIdx] = useState(0);
-  const [charge, setCharge] = useState(36);
-  const [discharging, setDischarging] = useState(false);
-  const tribe = TRIBES[tribeIdx];
-
-  const handleStrike = () => {
-    soundEngine.playHover(420 + charge * 3);
-    setCharge((c) => Math.min(100, c + 22));
-  };
-
-  const handleDischarge = () => {
-    soundEngine.playHeroSignature({ id: 'black-panther' });
-    setDischarging(true);
-    setCharge(0);
-    setTimeout(() => setDischarging(false), 850);
-  };
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud">
-      {/* Interactive Kinetic Charge Over Real Suit Photo */}
-      <div className="lg:col-span-6 space-y-3">
-        <div
-          onClick={handleStrike}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => e.key === 'Enter' && handleStrike()}
-          className="relative aspect-video border border-white/15 bg-black overflow-hidden cursor-pointer group select-none"
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playServo();
+            setFaceplateClosed((v) => !v);
+          }}
+          className="cursor-pointer group focus:outline-none"
+          title="Click Helmet to Open / Close Faceplate"
         >
-          <img
-            src="/images/suits/black-panther-suit.jpg?v=1"
-            alt="Black Panther Vibranium Suit"
-            className="w-full h-full object-cover object-center transition-transform duration-300 group-active:scale-[1.03]"
-          />
-          <div
-            className="absolute inset-0 pointer-events-none transition-all duration-300"
-            style={{
-              background: `radial-gradient(circle at 50% 45%, rgba(147,51,234,${
-                discharging ? 0.9 : charge / 145
-              }) 0%, rgba(0,0,0,0.65) 85%)`,
-            }}
-          />
-          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[10px]">
-            <span className="px-2.5 py-1 bg-black/85 border border-white/15 text-purple-300">
-              CLICK SUIT TO CHARGE KINETICS · {charge}%
-            </span>
-            {charge > 0 && (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleDischarge();
-                }}
-                className="px-3 py-1 bg-purple-600 hover:bg-purple-500 text-white font-bold cursor-pointer"
-              >
-                DISCHARGE PULSE
-              </button>
+          <svg viewBox="0 0 180 200" className="w-40 h-44">
+            <path d="M45,45 C45,15 135,15 135,45 L142,125 L118,176 L62,176 L38,125 Z" fill="#7f1d1d" stroke="#f8fafc" strokeWidth="1.4" />
+            <g
+              style={{
+                transform: faceplateClosed ? 'translateY(0px)' : 'translateY(-36px) scaleY(0.75)',
+                transformOrigin: 'center top',
+                transition: 'transform 0.38s cubic-bezier(0.22,1,0.36,1)',
+              }}
+            >
+              <path d="M56,54 L124,54 L128,124 L110,164 L70,164 L52,124 Z" fill="#ca8a04" stroke="#fef08a" strokeWidth="1.2" />
+              <rect x="64" y="88" width="20" height="7" fill={faceplateClosed ? '#38bdf8' : '#1e293b'} />
+              <rect x="96" y="88" width="20" height="7" fill={faceplateClosed ? '#38bdf8' : '#1e293b'} />
+            </g>
+            {!faceplateClosed && (
+              <text x="90" y="114" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily="monospace">
+                TONY STARK
+              </text>
             )}
-          </div>
-        </div>
-        <div className="h-[3px] w-full bg-white/10">
-          <div
-            className="h-full bg-purple-500 transition-all duration-200"
-            style={{ width: `${charge}%` }}
-          />
-        </div>
+          </svg>
+        </button>
+
+        <span className="text-[10px] text-neutral-500 tracking-[0.22em]">
+          CLICK HELMET TO TOGGLE FACEPLATE
+        </span>
       </div>
 
-      {/* 5 Wakandan Tribes Switcher */}
-      <div className="lg:col-span-6 space-y-4">
-        <div className="grid grid-cols-2 sm:grid-cols-5 border border-white/10 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
-          {TRIBES.map((t, i) => (
-            <button
-              key={t.name}
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setTribeIdx(i);
-              }}
-              className={`p-2.5 text-left text-[10px] cursor-pointer ${
-                tribeIdx === i ? 'bg-white/[0.08] text-white font-bold' : 'bg-black text-neutral-500 hover:text-neutral-200'
-              }`}
-            >
-              {t.name.split(' ')[0]}
-            </button>
-          ))}
+      {/* Hold-to-Charge Repulsor Blast Canvas */}
+      <div className="lg:col-span-7 space-y-3">
+        <div className="flex justify-between text-[10px]">
+          <span className="text-sky-300">PRESS &amp; HOLD CORE TO CHARGE REPULSOR ({charge}%)</span>
+          <span className="text-neutral-400">THERMAL VENT: {heat}°C</span>
         </div>
 
-        <div className="border border-white/10 bg-[#040406] p-5 space-y-3">
-          <div className="flex justify-between items-center border-b border-white/10 pb-2.5">
-            <h4 className="font-display text-lg font-bold text-white">{tribe.name}</h4>
-            <span className="text-[10px] text-purple-300 tracking-[0.2em]">{tribe.allegiance}</span>
+        <canvas
+          ref={canvasRef}
+          onPointerDown={startHold}
+          onPointerUp={releaseHold}
+          onPointerLeave={releaseHold}
+          className="w-full h-56 border border-white/15 bg-black cursor-crosshair select-none"
+        />
+
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex-1 h-[3px] bg-white/10">
+            <div className="h-full bg-sky-400 transition-all" style={{ width: `${charge}%` }} />
           </div>
-          <div className="text-xs space-y-2">
-            <div>
-              <span className="text-neutral-500">COUNCIL LEADERSHIP: </span>
-              <span className="text-white">{tribe.leader}</span>
-            </div>
-            <div>
-              <span className="text-neutral-500">SPECIALTY: </span>
-              <span className="text-neutral-300">{tribe.specialty}</span>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => { soundEngine.playServo(); setHeat(12); }}
+            className="px-3 py-1.5 border border-white/20 text-[10px] text-neutral-300 hover:text-white cursor-pointer"
+          >
+            [ VENT HEAT ]
+          </button>
         </div>
       </div>
     </div>
   );
 }
 
-// 3. CAPTAIN AMERICA (STEVE ROGERS) — CIVIL WAR ACCORDS: CHOOSE A SIDE + ERA SWITCHER
-const TEAM_CAP_IDS = ['captain-america', 'winter-soldier', 'sam-wilson', 'scarlet-witch', 'hawkeye', 'ant-man'];
-const TEAM_IRON_IDS = ['iron-man', 'black-widow', 'black-panther', 'vision', 'spider-man'];
+// 2. BLACK PANTHER — PLAYABLE VIBRANIUM KINETIC HIT LAB
+export function BlackPantherHitLab() {
+  const [buffer, setBuffer] = useState(32);
+  const bufferRef = useRef(32);
+  const ripplesRef = useRef([]);
 
-const CAP_ERAS = [
-  { era: '1943 WWII', note: 'Original USO triangle shield evolved to Howard Stark Vibranium disc against HYDRA.', img: '/images/gallery/captain-america/4.jpg?v=1' },
-  { era: '2012 AVENGERS', note: 'Chitauri Manhattan defense; tactical leadership of Earth’s newly united roster.', img: '/images/gallery/captain-america/3.jpg?v=1' },
-  { era: 'NOMAD (2018)', note: 'Post-Accords covert missions with Natasha & Sam using stealth black suit & Wakandan shields.', img: '/images/gallery/captain-america/2.jpg?v=1' },
-  { era: 'WORTHY ENDGAME', note: 'Summoned Mjolnir at Avengers Compound ruins; led final "Avengers... Assemble" charge.', img: '/images/gallery/captain-america/1.jpg?v=1' },
-];
+  const canvasRef = useHiDpiCanvas((ctx, w, h, now) => {
+    ctx.clearRect(0, 0, w, h);
 
-export function CaptainAmericaAccordsConsole({ onSelectHero }) {
-  const [side, setSide] = useState('cap');
-  const [eraIdx, setEraIdx] = useState(3);
+    // Crisp hexagonal Vibranium mesh background
+    ctx.strokeStyle = `rgba(147, 51, 234, ${0.14 + bufferRef.current * 0.004})`;
+    ctx.lineWidth = 1;
+    const step = 28;
+    for (let y = 0; y < h + step; y += step * 0.86) {
+      for (let x = 0; x < w + step; x += step) {
+        const ox = (Math.floor(y / (step * 0.86)) % 2) * (step * 0.5);
+        ctx.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
+          const px = x + ox + Math.cos(a) * 14;
+          const py = y + Math.sin(a) * 14;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
 
-  const rosterIds = side === 'cap' ? TEAM_CAP_IDS : TEAM_IRON_IDS;
-  const members = rosterIds.map((id) => HEROES_DATA.find((h) => h.id === id)).filter(Boolean);
-  const era = CAP_ERAS[eraIdx];
+    // Localized kinetic ripples
+    ripplesRef.current = ripplesRef.current.filter((r) => now - r.t < 900);
+    ripplesRef.current.forEach((r) => {
+      const p = (now - r.t) / 900;
+      const rad = p * (r.big ? w * 0.9 : 140);
+      ctx.strokeStyle = `rgba(192, 132, 252, ${1 - p})`;
+      ctx.lineWidth = r.big ? 4 : 2.2;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+  }, []);
+
+  const hitWeave = (e) => {
+    const rect = canvasRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    ripplesRef.current.push({ x, y, t: performance.now(), big: false });
+    soundEngine.playClang(0.75);
+    const next = Math.min(100, bufferRef.current + 17);
+    bufferRef.current = next;
+    setBuffer(next);
+  };
+
+  const discharge = () => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    ripplesRef.current.push({
+      x: (rect?.width || 400) / 2,
+      y: (rect?.height || 240) / 2,
+      t: performance.now(),
+      big: true,
+    });
+    soundEngine.playHeroSignature({ id: 'black-panther' });
+    bufferRef.current = 0;
+    setBuffer(0);
+  };
+
+  return (
+    <div className="space-y-4 font-mono-hud">
+      <div className="flex flex-wrap justify-between items-center gap-2 text-[10px]">
+        <span className="text-purple-300">CLICK / STRIKE HEXAGONAL WEAVE TO CHARGE KINETIC BUFFER</span>
+        <span className="text-white font-bold">BUFFER: {buffer}%</span>
+      </div>
+
+      <canvas
+        ref={canvasRef}
+        onClick={hitWeave}
+        onDoubleClick={() => { if (buffer >= 95) discharge(); }}
+        className="w-full h-60 border border-white/15 bg-black cursor-crosshair"
+      />
+
+      <div className="flex items-center gap-4">
+        <div className="flex-1 h-[3px] bg-white/10">
+          <div className="h-full bg-purple-500 transition-all" style={{ width: `${buffer}%` }} />
+        </div>
+        <button
+          type="button"
+          onClick={discharge}
+          className="px-4 py-2 border border-purple-400/60 bg-purple-950/30 hover:bg-purple-900/40 text-[10px] text-purple-200 tracking-[0.22em] cursor-pointer"
+        >
+          [ DISCHARGE PULSE ]
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// 3. CAPTAIN AMERICA (STEVE ROGERS) — PLAYABLE SHIELD RICOCHET RANGE
+export function CaptainAmericaRicochetRange() {
+  const [hits, setHits] = useState(0);
+  const pointerRef = useRef({ x: 300, y: 80 });
+  const shieldRef = useRef({ active: false, x: 50, y: 120, vx: 0, vy: 0, bounces: 0 });
+  const targetsRef = useRef([
+    { x: 0.72, y: 0.25, r: 16, alive: true, phase: 0 },
+    { x: 0.82, y: 0.68, r: 16, alive: true, phase: 1.8 },
+    { x: 0.56, y: 0.8, r: 15, alive: true, phase: 3.1 },
+  ]);
+
+  const canvasRef = useHiDpiCanvas((ctx, w, h, now) => {
+    ctx.clearRect(0, 0, w, h);
+    const sx0 = 44;
+    const sy0 = h * 0.5;
+    const t = now * 0.002;
+
+    // Aim dotted preview
+    if (!shieldRef.current.active) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.moveTo(sx0, sy0);
+      ctx.lineTo(pointerRef.current.x, pointerRef.current.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Moving tactical targets
+    targetsRef.current.forEach((tg) => {
+      if (!tg.alive) return;
+      const tx = tg.x * w;
+      const ty = tg.y * h + Math.sin(t + tg.phase) * 18;
+      tg.screenX = tx;
+      tg.screenY = ty;
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(tx, ty, tg.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(tx, ty, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
+    });
+
+    // Update flying Vibranium shield
+    const sh = shieldRef.current;
+    if (sh.active) {
+      sh.x += sh.vx;
+      sh.y += sh.vy;
+      if (sh.y < 18 || sh.y > h - 18) {
+        sh.vy *= -1;
+        sh.bounces += 1;
+        soundEngine.playClang(1.1);
+      }
+      if (sh.x > w - 18) {
+        sh.vx *= -1;
+        sh.bounces += 1;
+        soundEngine.playClang(1.0);
+      }
+      if (sh.x < 18 || sh.bounces > 4) {
+        sh.active = false;
+      }
+
+      // Check target collisions
+      targetsRef.current.forEach((tg) => {
+        if (tg.alive && Math.hypot(sh.x - tg.screenX, sh.y - tg.screenY) < tg.r + 16) {
+          tg.alive = false;
+          soundEngine.playClang(1.3);
+          setHits((c) => c + 1);
+          setTimeout(() => { tg.alive = true; }, 1600);
+        }
+      });
+    }
+
+    const drawX = sh.active ? sh.x : sx0;
+    const drawY = sh.active ? sh.y : sy0;
+    ctx.beginPath();
+    ctx.arc(drawX, drawY, 15, 0, Math.PI * 2);
+    ctx.fillStyle = '#dc2626';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(drawX, drawY, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#2563eb';
+    ctx.fill();
+  }, []);
+
+  const throwShield = (e) => {
+    const rect = canvasRef.current.getBoundingClientRect();
+    const tx = e.clientX - rect.left;
+    const ty = e.clientY - rect.top;
+    const sx0 = 44;
+    const sy0 = rect.height * 0.5;
+    const ang = Math.atan2(ty - sy0, tx - sx0);
+    shieldRef.current = {
+      active: true,
+      x: sx0,
+      y: sy0,
+      vx: Math.cos(ang) * 11,
+      vy: Math.sin(ang) * 11,
+      bounces: 0,
+    };
+    soundEngine.playBowRelease();
+  };
+
+  return (
+    <div className="space-y-3 font-mono-hud">
+      <div className="flex justify-between text-[10px]">
+        <span className="text-blue-300">AIM CURSOR &amp; CLICK TO RICOCHET VIBRANIUM SHIELD</span>
+        <span className="text-white font-bold">TARGETS SHATTERED: {hits}</span>
+      </div>
+      <canvas
+        ref={canvasRef}
+        onMouseMove={(e) => {
+          const rect = canvasRef.current.getBoundingClientRect();
+          pointerRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }}
+        onClick={throwShield}
+        className="w-full h-60 border border-white/15 bg-black cursor-crosshair"
+      />
+    </div>
+  );
+}
+
+// 4. WINTER SOLDIER — HYDRA SWITCH PURGE & HOLD-TO-SQUEEZE GRIP GAUGE
+const CIPHER_CODES = ['LONGING', 'RUSTED', 'SEVENTEEN', 'DAYBREAK', 'FURNACE', 'NINE', 'BENIGN', 'HOMECOMING'];
+
+export function WinterSoldierSwitchLab() {
+  const [cleared, setCleared] = useState({});
+  const [grip, setGrip] = useState(0);
+  const holdingRef = useRef(false);
+  const gripRef = useRef(0);
+
+  const clearedCount = Object.values(cleared).filter(Boolean).length;
+
+  const gaugeCanvasRef = useHiDpiCanvas((ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    if (holdingRef.current) {
+      gripRef.current = Math.min(100, gripRef.current + 2.2);
+      setGrip(Math.round(gripRef.current));
+    } else if (gripRef.current > 0) {
+      gripRef.current = Math.max(0, gripRef.current - 3.5);
+      setGrip(Math.round(gripRef.current));
+    }
+    const barW = (gripRef.current / 100) * (w - 20);
+    ctx.fillStyle = gripRef.current > 80 ? '#38bdf8' : '#94a3b8';
+    ctx.fillRect(10, 14, barW, h - 28);
+  }, []);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud">
-      {/* Civil War Accords Roster */}
-      <div className="lg:col-span-7 border border-white/10 bg-[#040406] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-          <div>
-            <div className="text-[9px] tracking-[0.26em] text-neutral-500">SOKOVIA ACCORDS · 2016 SCHISM</div>
-            <h4 className="font-display text-base font-bold text-white">CHOOSE A SIDE (CLICK HERO TO INSPECT)</h4>
+      <div className="lg:col-span-7 border border-white/10 bg-[#040406] p-5 space-y-3">
+        <div className="flex justify-between text-[10px]">
+          <span className="text-rose-400">TOGGLE MECHANICAL OVERRIDE SWITCHES TO PURGE</span>
+          <span className="text-sky-300">{clearedCount}/{CIPHER_CODES.length} CLEARED</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {CIPHER_CODES.map((code, idx) => {
+            const ok = Boolean(cleared[idx]);
+            return (
+              <button
+                key={code}
+                type="button"
+                onClick={() => {
+                  soundEngine.playDecrypt();
+                  setCleared((prev) => ({ ...prev, [idx]: !ok }));
+                }}
+                className={`p-3 border text-[10px] font-bold cursor-pointer transition-colors ${
+                  ok
+                    ? 'border-sky-400/60 bg-sky-950/35 text-sky-200'
+                    : 'border-rose-500/60 bg-rose-950/35 text-rose-300 animate-pulse'
+                }`}
+              >
+                {code}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="lg:col-span-5 border border-white/10 bg-[#040406] p-5 flex flex-col justify-between gap-4">
+        <div>
+          <div className="text-[10px] text-neutral-400">WAKANDAN VIBRANIUM SERVO TORQUE</div>
+          <div className="font-display text-lg font-bold text-white mt-1">
+            {(grip * 22).toFixed(0)} N·m CLAMP FORCE
           </div>
-          <div className="flex border border-white/15 divide-x divide-white/15 text-[10px]">
-            <button
-              type="button"
-              onClick={() => { soundEngine.playClick(); setSide('cap'); }}
-              className={`px-3 py-1.5 cursor-pointer ${side === 'cap' ? 'bg-blue-600/30 text-white font-bold' : 'text-neutral-400'}`}
-            >
-              TEAM CAP (OPPOSED)
-            </button>
-            <button
-              type="button"
-              onClick={() => { soundEngine.playClick(); setSide('iron'); }}
-              className={`px-3 py-1.5 cursor-pointer ${side === 'iron' ? 'bg-red-600/30 text-white font-bold' : 'text-neutral-400'}`}
-            >
-              TEAM IRON MAN (SIGNED)
-            </button>
+        </div>
+        <canvas ref={gaugeCanvasRef} className="w-full h-14 border border-white/15 bg-black" />
+        <button
+          type="button"
+          onPointerDown={() => { holdingRef.current = true; soundEngine.playServo(); }}
+          onPointerUp={() => { holdingRef.current = false; }}
+          onPointerLeave={() => { holdingRef.current = false; }}
+          className="w-full py-3 border border-white/25 hover:border-sky-400 text-[10px] text-white tracking-[0.24em] cursor-pointer select-none"
+        >
+          [ HOLD TO SQUEEZE VIBRANIUM GRIP ]
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// 5. BLACK WIDOW — LIVE SIGNAL DECRYPTION OSCILLOSCOPE
+export function BlackWidowOscilloscope() {
+  const [userFreq, setUserFreq] = useState(26);
+  const [userAmp, setUserAmp] = useState(32);
+  const targetFreq = 48;
+  const targetAmp = 62;
+
+  const lockScore = Math.max(
+    0,
+    Math.round(100 - (Math.abs(userFreq - targetFreq) * 1.4 + Math.abs(userAmp - targetAmp) * 1.2))
+  );
+  const unlocked = lockScore >= 94;
+
+  const canvasRef = useHiDpiCanvas((ctx, w, h, now) => {
+    ctx.clearRect(0, 0, w, h);
+    const t = now * 0.004;
+
+    // Target encrypted Red Room wave
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x < w; x++) {
+      const y = h / 2 + Math.sin((x / w) * (targetFreq * 0.35) + t) * (targetAmp * 0.65);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // User tuner wave
+    ctx.strokeStyle = unlocked ? '#22c55e' : '#38bdf8';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let x = 0; x < w; x++) {
+      const y = h / 2 + Math.sin((x / w) * (userFreq * 0.35) + t) * (userAmp * 0.65);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }, [userFreq, userAmp, unlocked]);
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud items-center">
+      <div className="lg:col-span-7 space-y-2">
+        <div className="flex justify-between text-[10px]">
+          <span className="text-neutral-400">MATCH CYAN WAVEFORM TO ENCRYPTED RED ROOM CARRIER</span>
+          <span className={unlocked ? 'text-emerald-400 font-bold' : 'text-sky-300'}>
+            LOCK: {lockScore}%
+          </span>
+        </div>
+        <canvas ref={canvasRef} className="w-full h-52 border border-white/15 bg-black" />
+      </div>
+
+      <div className="lg:col-span-5 border border-white/10 bg-[#040406] p-5 space-y-4">
+        <div>
+          <div className="flex justify-between text-[10px] mb-1">
+            <span className="text-neutral-400">FREQUENCY TUNER (TARGET: {targetFreq})</span>
+            <span className="text-white">{userFreq} MHz</span>
           </div>
+          <input type="range" min="15" max="80" value={userFreq} onChange={(e) => setUserFreq(Number(e.target.value))} className="w-full accent-sky-400 cursor-pointer" />
+        </div>
+        <div>
+          <div className="flex justify-between text-[10px] mb-1">
+            <span className="text-neutral-400">AMPLITUDE GAIN (TARGET: {targetAmp})</span>
+            <span className="text-white">{userAmp} dB</span>
+          </div>
+          <input type="range" min="15" max="85" value={userAmp} onChange={(e) => setUserAmp(Number(e.target.value))} className="w-full accent-rose-500 cursor-pointer" />
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          {members.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                onSelectHero?.(m);
-              }}
-              className="group flex items-center gap-2.5 p-2 border border-white/10 hover:border-white/40 bg-black text-left cursor-pointer"
-            >
-              <div className="w-10 h-10 shrink-0 overflow-hidden bg-neutral-900">
-                <HeroPortrait hero={m} className="w-full h-full object-cover object-top" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[11px] font-bold text-white truncate">{m.alias}</div>
-                <div className="text-[9px] text-neutral-500 truncate">{m.realName}</div>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Steve's Era Switcher */}
-      <div className="lg:col-span-5 space-y-3">
-        <div className="grid grid-cols-4 border border-white/10 divide-x divide-white/10 text-[9px]">
-          {CAP_ERAS.map((e, i) => (
-            <button
-              key={e.era}
-              type="button"
-              onClick={() => { soundEngine.playClick(); setEraIdx(i); }}
-              className={`p-2 text-center cursor-pointer ${eraIdx === i ? 'bg-white/[0.08] text-white font-bold' : 'text-neutral-500'}`}
-            >
-              {e.era}
-            </button>
-          ))}
-        </div>
-        <div className="relative aspect-video border border-white/15 bg-black overflow-hidden">
-          <img src={era.img} alt={era.era} className="w-full h-full object-cover object-center" />
-        </div>
-        <p className="text-xs text-neutral-300 leading-relaxed">{era.note}</p>
-      </div>
-    </div>
-  );
-}
-
-// 4. BLACK WIDOW — RED ROOM COVER IDENTITIES
-const COVERS = [
-  { alias: 'NATALIE RUSHMAN', role: 'Stark Industries Legal', secret: 'Cover deployed by Nick Fury to evaluate Tony Stark during Palladium crisis (2010).', img: '/images/gallery/black-widow/1.jpg?v=1' },
-  { alias: 'BUDAPEST OPERATIVE', role: 'S.H.I.E.L.D. Strike Defect', secret: 'Joint extraction with Clint Barton detonating Dreykov headquarters in Budapest.', img: '/images/gallery/black-widow/2.jpg?v=1' },
-  { alias: 'COUNCIL INFILTRATOR', role: 'Councilwoman Hawley Disguise', secret: 'Used Photostatic Veil inside Triskelion to help Fury & Rogers expose HYDRA Insight.', img: '/images/gallery/black-widow/3.jpg?v=1' },
-  { alias: 'AVENGERS INTERIM LEAD', role: 'Blip Command (2018–2023)', secret: 'Coordinated global crisis response for five years before sacrificing herself on Vormir.', img: '/images/suits/black-widow-suit.jpg?v=1' },
-];
-
-export function BlackWidowCoversConsole() {
-  const [idx, setIdx] = useState(0);
-  const [revealed, setRevealed] = useState({});
-  const cover = COVERS[idx];
-  const open = Boolean(revealed[idx]);
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud items-center">
-      <div className="lg:col-span-6 relative aspect-video border border-white/15 bg-black overflow-hidden">
-        <img src={cover.img} alt={cover.alias} className="w-full h-full object-cover object-center" />
-        <span className="absolute bottom-3 left-3 px-2.5 py-1 bg-black/85 border border-white/15 text-[10px] text-white">
-          ALIAS · {cover.alias}
-        </span>
-      </div>
-
-      <div className="lg:col-span-6 space-y-4">
-        <div className="grid grid-cols-2 sm:grid-cols-4 border border-white/10 divide-x divide-white/10 text-[9px]">
-          {COVERS.map((c, i) => (
-            <button
-              key={c.alias}
-              type="button"
-              onClick={() => { soundEngine.playClick(); setIdx(i); }}
-              className={`p-2 text-left cursor-pointer ${idx === i ? 'bg-white/[0.08] text-white font-bold' : 'text-neutral-500'}`}
-            >
-              {c.alias.split(' ')[0]}
-            </button>
-          ))}
-        </div>
-
-        <div className="border border-white/10 bg-[#040406] p-5 space-y-3">
-          <div className="text-[10px] text-rose-400">{cover.role}</div>
-          <h4 className="font-display text-lg font-bold text-white">{cover.alias}</h4>
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playDecrypt();
-              setRevealed((r) => ({ ...r, [idx]: !open }));
-            }}
-            className="w-full p-3 border border-white/10 bg-black text-left cursor-pointer"
-          >
-            <div className="text-[9px] text-neutral-500 mb-1">
-              {open ? 'CLASSIFIED DOSSIER UNREDACTED' : 'CLICK TO UNREDACT MISSION NOTE'}
-            </div>
-            <div className="text-xs text-neutral-200 leading-relaxed">
-              {open ? cover.secret : '██████████████████████████████████████'}
-            </div>
-          </button>
+        <div className={`p-3 border text-xs ${unlocked ? 'border-emerald-500/50 text-emerald-200 bg-emerald-950/25' : 'border-white/10 text-neutral-500 bg-black'}`}>
+          {unlocked
+            ? 'DECLASSIFIED: Dreykov’s airborne Red Room HQ tracked at 45,000 ft over Siberia.'
+            : 'ADJUST SLIDERS UNTIL LOCK REACHES 94%+ TO DECRYPT TRANSMISSION'}
         </div>
       </div>
     </div>
   );
 }
 
-// 5. WINTER SOLDIER — FROM HYDRA ASSET TO WHITE WOLF
-const BUCKY_ERAS = [
-  { era: '1943 SGT. BARNES', status: 'HOWLING COMMANDO', note: 'Saved Steve Rogers before falling from the Zola Alps train; recovered by HYDRA.', img: '/images/gallery/winter-soldier/4.jpg?v=1' },
-  { era: 'HYDRA WINTER SOLDIER', status: 'COMPROMISED ASSET', note: 'Cybernetic titanium arm & cryo-stasis conditioning across Cold War assassinations.', img: '/images/gallery/winter-soldier/2.jpg?v=1' },
-  { era: 'CIVIL WAR FUGITIVE', status: 'FRAMED BY ZEMO', note: 'Protected by Steve Rogers and T’Challa until granted refuge in Wakanda.', img: '/images/gallery/winter-soldier/3.jpg?v=1' },
-  { era: 'WHITE WOLF', status: 'TRIGGER WORDS PURGED', note: 'Shuri erased HYDRA brainwashing cleanly; gifted black-gold Vibranium arm.', img: '/images/suits/winter-soldier-suit.jpg?v=1' },
-];
+// 6. SAM WILSON — STEERABLE EXO-7 TARGET HUD & REDWING
+export function SamWilsonSteerableHUD() {
+  const [boosting, setBoosting] = useState(false);
+  const [lockedCount, setLockedCount] = useState(0);
+  const cursorRef = useRef({ x: 240, y: 120 });
+  const boostRef = useRef(false);
+  const scanRef = useRef(0);
+  const targetsRef = useRef([
+    { x: 0.25, y: 0.3, locked: false },
+    { x: 0.65, y: 0.45, locked: false },
+    { x: 0.48, y: 0.72, locked: false },
+  ]);
 
-export function WinterSoldierHistoryConsole() {
-  const [idx, setIdx] = useState(3);
-  const [purged, setPurged] = useState(true);
-  const era = BUCKY_ERAS[idx];
+  const canvasRef = useHiDpiCanvas((ctx, w, h, now) => {
+    ctx.clearRect(0, 0, w, h);
+    const { x: cx, y: cy } = cursorRef.current;
+    const roll = ((cx / w) - 0.5) * 0.45;
+
+    // Speed starfield streaks during Mach Boost
+    if (boostRef.current) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 1.4;
+      for (let i = 0; i < 22; i++) {
+        const sx = ((i * 73 + now * 0.9) % w);
+        const sy = ((i * 47) % h);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx - 35, sy);
+        ctx.stroke();
+      }
+    }
+
+    // Horizon line tilting with mouse
+    ctx.save();
+    ctx.translate(w * 0.5, cy);
+    ctx.rotate(roll);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(-w, 0);
+    ctx.lineTo(w, 0);
+    ctx.stroke();
+    ctx.restore();
+
+    // Targets
+    targetsRef.current.forEach((tg) => {
+      const tx = tg.x * w;
+      const ty = tg.y * h;
+      ctx.strokeStyle = tg.locked ? '#22c55e' : '#ef4444';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(tx - 14, ty - 14, 28, 28);
+    });
+
+    // Redwing pulse
+    if (now - scanRef.current < 900) {
+      const p = (now - scanRef.current) / 900;
+      ctx.strokeStyle = `rgba(56, 189, 248, ${1 - p})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, p * 180, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Reticle following cursor
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+    ctx.stroke();
+  }, []);
+
+  const launchRedwing = () => {
+    scanRef.current = performance.now();
+    soundEngine.playSonicPing();
+    const rect = canvasRef.current.getBoundingClientRect();
+    let count = 0;
+    targetsRef.current.forEach((tg) => {
+      if (Math.hypot(tg.x * rect.width - cursorRef.current.x, tg.y * rect.height - cursorRef.current.y) < 120) {
+        tg.locked = true;
+      }
+      if (tg.locked) count += 1;
+    });
+    setLockedCount(count);
+  };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud items-center">
-      <div className="lg:col-span-6 relative aspect-video border border-white/15 bg-black overflow-hidden">
-        <img src={era.img} alt={era.era} className="w-full h-full object-cover object-center" />
-        <span className="absolute bottom-3 left-3 px-2.5 py-1 bg-black/85 border border-white/15 text-[10px] text-white">
-          {era.era}
-        </span>
+    <div className="space-y-3 font-mono-hud">
+      <div className="flex flex-wrap justify-between items-center gap-2 text-[10px]">
+        <span className="text-sky-300">STEER RETICLE WITH MOUSE · CLICK TO LAUNCH REDWING SCAN</span>
+        <span className="text-white font-bold">DRONES LOCKED: {lockedCount}/3</span>
       </div>
-
-      <div className="lg:col-span-6 space-y-4">
-        <div className="grid grid-cols-2 sm:grid-cols-4 border border-white/10 divide-x divide-white/10 text-[9px]">
-          {BUCKY_ERAS.map((e, i) => (
-            <button
-              key={e.era}
-              type="button"
-              onClick={() => { soundEngine.playClick(); setIdx(i); }}
-              className={`p-2 text-left cursor-pointer ${idx === i ? 'bg-white/[0.08] text-white font-bold' : 'text-neutral-500'}`}
-            >
-              {e.era.split(' ')[0]}
-            </button>
-          ))}
-        </div>
-
-        <div className="border border-white/10 bg-[#040406] p-5 space-y-3">
-          <div className="text-[10px] text-neutral-400">{era.status}</div>
-          <h4 className="font-display text-lg font-bold text-white">{era.era}</h4>
-          <p className="text-xs text-neutral-300 leading-relaxed">{era.note}</p>
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playDecrypt();
-              setPurged((v) => !v);
-            }}
-            className={`w-full py-2.5 border text-[10px] tracking-[0.22em] cursor-pointer ${
-              purged ? 'border-emerald-500/50 text-emerald-300' : 'border-rose-500/50 text-rose-300'
-            }`}
-          >
-            {purged ? 'SHURI NEURAL PURGE: FREE (ZERO TRIGGERS)' : 'TRIGGER CONDITIONING SIMULATION ACTIVE — CLICK TO PURGE'}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// 6. SAM WILSON — SHIELD LEGACY TRACKER
-const SAM_STEPS = [
-  { stage: 'PARARESCUE', note: 'USAF combat rescue specialist counseling fellow veterans after losing wingman Riley.', img: '/images/gallery/sam-wilson/4.jpg?v=1' },
-  { stage: 'EXO-7 FALCON', note: 'Joined Steve Rogers to bring down HYDRA’s Project Insight Helicarriers over Washington D.C.', img: '/images/gallery/sam-wilson/2.jpg?v=1' },
-  { stage: 'INHERITED SHIELD', note: 'Passed the Vibranium shield by an elderly Steve Rogers on the shores of Upstate NY (2023).', img: '/images/gallery/sam-wilson/3.jpg?v=1' },
-  { stage: 'CAPTAIN AMERICA', note: 'Soared through New York wearing Wakandan Vibranium wings to stop the Flag Smashers.', img: '/images/suits/sam-wilson-suit.jpg?v=1' },
-];
-
-export function SamWilsonLegacyConsole() {
-  const [idx, setIdx] = useState(3);
-  const step = SAM_STEPS[idx];
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud items-center">
-      <div className="lg:col-span-6 relative aspect-video border border-white/15 bg-black overflow-hidden">
-        <img src={step.img} alt={step.stage} className="w-full h-full object-cover object-center" />
-      </div>
-      <div className="lg:col-span-6 space-y-4">
-        <div className="grid grid-cols-2 sm:grid-cols-4 border border-white/10 divide-x divide-white/10 text-[9px]">
-          {SAM_STEPS.map((s, i) => (
-            <button
-              key={s.stage}
-              type="button"
-              onClick={() => { soundEngine.playClick(); setIdx(i); }}
-              className={`p-2 text-left cursor-pointer ${idx === i ? 'bg-white/[0.08] text-white font-bold' : 'text-neutral-500'}`}
-            >
-              {s.stage}
-            </button>
-          ))}
-        </div>
-        <div className="border border-white/10 bg-[#040406] p-5 space-y-2">
-          <div className="text-[10px] text-blue-400">STAGE 0{idx + 1} / 04</div>
-          <h4 className="font-display text-lg font-bold text-white">{step.stage}</h4>
-          <p className="text-xs text-neutral-300 leading-relaxed">{step.note}</p>
-        </div>
+      <canvas
+        ref={canvasRef}
+        onMouseMove={(e) => {
+          const rect = canvasRef.current.getBoundingClientRect();
+          cursorRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        }}
+        onClick={launchRedwing}
+        className="w-full h-56 border border-white/15 bg-black cursor-crosshair"
+      />
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onPointerDown={() => { boostRef.current = true; setBoosting(true); soundEngine.playServo(); }}
+          onPointerUp={() => { boostRef.current = false; setBoosting(false); }}
+          onPointerLeave={() => { boostRef.current = false; setBoosting(false); }}
+          className={`flex-1 py-2.5 border text-[10px] tracking-[0.24em] cursor-pointer select-none ${
+            boosting ? 'border-sky-400 bg-sky-500/20 text-white' : 'border-white/20 text-neutral-300'
+          }`}
+        >
+          {boosting ? '[ MACH BOOST ENGAGED ]' : '[ HOLD FOR MACH BOOST ]'}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            targetsRef.current.forEach((t) => { t.locked = false; });
+            setLockedCount(0);
+          }}
+          className="px-4 py-2.5 border border-white/15 text-[10px] text-neutral-400 hover:text-white cursor-pointer"
+        >
+          RESET DRONES
+        </button>
       </div>
     </div>
   );
