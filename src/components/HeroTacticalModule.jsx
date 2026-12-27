@@ -35,36 +35,38 @@ const MoonKnightModule = lazy(() =>
   import('./interactive/heroes/MoonKnightModule').then((m) => ({ default: m.MoonKnightModule }))
 );
 
-// Remaining Hero Modules (Batches 3-4 Pending Full GLSL Refactor)
-const SpideyTrackerConsole = lazy(() =>
-  import('./tactical/SpideyTrackerConsole').then((m) => ({ default: m.SpideyTrackerConsole }))
+// Batch 3 WebGL GLSL Shader + 3-Pass Bloom + Keyless NYC Map Modules
+const HawkeyeModule = lazy(() =>
+  import('./interactive/heroes/HawkeyeModule').then((m) => ({ default: m.HawkeyeModule }))
 );
+const BlackWidowModule = lazy(() =>
+  import('./interactive/heroes/BlackWidowModule').then((m) => ({ default: m.BlackWidowModule }))
+);
+const ShangChiModule = lazy(() =>
+  import('./interactive/heroes/ShangChiModule').then((m) => ({ default: m.ShangChiModule }))
+);
+const CaptainMarvelModule = lazy(() =>
+  import('./interactive/heroes/CaptainMarvelModule').then((m) => ({ default: m.CaptainMarvelModule }))
+);
+const VisionModule = lazy(() =>
+  import('./interactive/heroes/VisionModule').then((m) => ({ default: m.VisionModule }))
+);
+const SpiderManModule = lazy(() =>
+  import('./interactive/heroes/SpiderManModule').then((m) => ({ default: m.SpiderManModule }))
+);
+
+// Remaining Hero Modules (Batch 4 Pending Full GLSL Refactor)
 const WinterSoldierCipherRings = lazy(() =>
   import('./tactical/TechArmorConsoles').then((m) => ({ default: m.WinterSoldierCipherRings }))
-);
-const BlackWidowLaserStealth = lazy(() =>
-  import('./tactical/TechArmorConsoles').then((m) => ({ default: m.BlackWidowLaserStealth }))
 );
 const SamWilsonWindTunnel = lazy(() =>
   import('./tactical/TechArmorConsoles').then((m) => ({ default: m.SamWilsonWindTunnel }))
 );
-const ShangChiSilkRingsLab = lazy(() =>
-  import('./tactical/MysticCosmicConsoles').then((m) => ({ default: m.ShangChiSilkRingsLab }))
-);
-const CaptainMarvelGravityOrbits = lazy(() =>
-  import('./tactical/MysticCosmicConsoles').then((m) => ({ default: m.CaptainMarvelGravityOrbits }))
-);
 const StarLordSynthWalkman = lazy(() =>
   import('./tactical/MysticCosmicConsoles').then((m) => ({ default: m.StarLordSynthWalkman }))
 );
-const HawkeyeTrickArrowLab = lazy(() =>
-  import('./tactical/ScienceOpsConsoles').then((m) => ({ default: m.HawkeyeTrickArrowLab }))
-);
 const AntManScaleChamber = lazy(() =>
   import('./tactical/ScienceOpsConsoles').then((m) => ({ default: m.AntManScaleChamber }))
-);
-const VisionNeuralPhaseLab = lazy(() =>
-  import('./tactical/ScienceOpsConsoles').then((m) => ({ default: m.VisionNeuralPhaseLab }))
 );
 const DeadpoolFourthWallPeel = lazy(() =>
   import('./tactical/NocturnalTimelineConsoles').then((m) => ({ default: m.DeadpoolFourthWallPeel }))
@@ -180,7 +182,7 @@ export function HeroTacticalModule({ hero }) {
       case 'scarlet-witch':
         return <ScarletWitchModule />;
       case 'spider-man':
-        return <SpideyTrackerConsole hero={hero} />;
+        return <SpiderManModule hero={hero} />;
       case 'thor':
         return <ThorModule />;
       case 'captain-america':
@@ -190,19 +192,19 @@ export function HeroTacticalModule({ hero }) {
       case 'ant-man':
         return <AntManScaleChamber />;
       case 'vision':
-        return <VisionNeuralPhaseLab />;
+        return <VisionModule />;
       case 'hawkeye':
-        return <HawkeyeTrickArrowLab />;
+        return <HawkeyeModule />;
       case 'black-widow':
-        return <BlackWidowLaserStealth />;
+        return <BlackWidowModule />;
       case 'winter-soldier':
         return <WinterSoldierCipherRings />;
       case 'sam-wilson':
         return <SamWilsonWindTunnel />;
       case 'shang-chi':
-        return <ShangChiSilkRingsLab />;
+        return <ShangChiModule />;
       case 'captain-marvel':
-        return <CaptainMarvelGravityOrbits />;
+        return <CaptainMarvelModule />;
       case 'star-lord':
         return <StarLordSynthWalkman />;
       case 'daredevil':
