@@ -504,7 +504,11 @@ class SoundEngine {
     }
 
     const ctx = this.ensureContext();
-    const mp3Path = hero.customAudioUrl || `/audio/${hero.id}.mp3?v=5`;
+    const mp3Path = hero.audio || hero.customAudioUrl;
+    if (!mp3Path) {
+      if (onEnd) onEnd();
+      return;
+    }
     this.duckAmbient(true);
 
     try {

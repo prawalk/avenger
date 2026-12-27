@@ -1,50 +1,43 @@
 import { useEffect, useRef } from 'react';
 
-/**
- * Attaches a ResizeObserver to a canvas element and scales its backing store cleanly
- * up to 3x devicePixelRatio (4K sharpness) while drawing callbacks receive CSS px coordinates.
- */
 export function useHiDpiCanvas(drawLoop, deps = []) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return undefined;
 
-    let width = canvas.clientWidth || 500;
-    let height = canvas.clientHeight || 260;
     let dpr = Math.min(window.devicePixelRatio || 1, 3);
+    let width = canvas.clientWidth || 640;
+    let height = canvas.clientHeight || 340;
 
     const resize = () => {
-      if (!canvas) return;
       dpr = Math.min(window.devicePixelRatio || 1, 3);
-      width = canvas.clientWidth || 500;
-      height = canvas.clientHeight || 260;
+      width = canvas.clientWidth || 640;
+      height = canvas.clientHeight || 340;
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
     resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+    ro?.observe(canvas);
+    window.addEventListener('resize', resize);
 
-    let animId = 0;
-    let running = true;
-
-    const frame = (now) => {
-      if (!running) return;
+    let rafId = 0;
+    const tick = (now) => {
       drawLoop(ctx, width, height, now, dpr);
-      animId = requestAnimationFrame(frame);
+      rafId = requestAnimationFrame(tick);
     };
+    rafId = requestAnimationFrame(tick);
 
-    animId = requestAnimationFrame(frame);
     return () => {
-      running = false;
-      cancelAnimationFrame(animId);
-      ro.disconnect();
+      cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      window.removeEventListener('resize', resize);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
@@ -52,3 +45,38 @@ export function useHiDpiCanvas(drawLoop, deps = []) {
   return canvasRef;
 }
 
+export function useCachedImage(src) {
+  const imgRef = useRef(null);
+  useEffect(() => {
+    if (!src) {
+      imgRef.current = null;
+      return undefined;
+    }
+    let cancelled = false;
+    const img = new Image();
+    img.src = src;
+    img.onload = () => {
+      if (!cancelled) imgRef.current = img;
+    };
+    return () => {
+      cancelled = true;
+    };
+  }, [src]);
+  return imgRef;
+}
+
+export function drawCoverImage(ctx, img, width, height, alpha = 1, offsetX = 0, offsetY = 0, zoom = 1) {
+  if (!img || !img.complete || !img.naturalWidth) return false;
+  const iw = img.naturalWidth;
+  const ih = img.naturalHeight;
+  const scale = Math.max(width / iw, height / ih) * zoom;
+  const dw = iw * scale;
+  const dh = ih * scale;
+  const dx = (width - dw) * 0.5 + offsetX;
+  const dy = (height - dh) * 0.5 + offsetY;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.restore();
+  return true;
+}

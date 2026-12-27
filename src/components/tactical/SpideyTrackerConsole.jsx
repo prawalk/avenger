@@ -13,9 +13,9 @@ const INITIAL_ALERTS = [
 ];
 
 const WEB_TYPES = [
-  { id: 'rapid', label: 'RAPID-FIRE', color: '#e2e8f0' },
+  { id: 'rapid', label: 'RAPID-FIRE', color: '#f8fafc' },
   { id: 'taser', label: 'TASER WEB', color: '#38bdf8' },
-  { id: 'splitter', label: 'SPLITTER', color: '#f43f5e' },
+  { id: 'splitter', label: 'SPLITTER', color: '#fb7185' },
 ];
 
 export function SpideyTrackerConsole({ hero }) {
@@ -34,7 +34,7 @@ export function SpideyTrackerConsole({ hero }) {
 
   useEffect(() => {
     const el = mapBoxRef.current;
-    if (!el || mapRef.current) return;
+    if (!el || mapRef.current) return undefined;
     const map = L.map(el, { center: [40.738, -73.975], zoom: 12, minZoom: 10, maxZoom: 19 });
     mapRef.current = map;
 
@@ -75,23 +75,36 @@ export function SpideyTrackerConsole({ hero }) {
   const webCanvasRef = useHiDpiCanvas((ctx, w, h, now) => {
     ctx.clearRect(0, 0, w, h);
     strandsRef.current = strandsRef.current.filter((s) => now - s.born < 1800);
+
     strandsRef.current.forEach((s) => {
       const age = (now - s.born) / 1800;
       const alpha = Math.max(0, 1 - age);
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = s.width;
-      ctx.globalAlpha = alpha;
+
+      // Soft drop shadow strand
+      ctx.save();
+      ctx.strokeStyle = `rgba(0,0,0,${alpha * 0.55})`;
+      ctx.lineWidth = s.width + 2.5;
       ctx.beginPath();
-      ctx.moveTo(s.ox, s.oy);
-      ctx.lineTo(s.tx, s.ty);
+      ctx.moveTo(s.ox + 3, s.oy + 4);
+      ctx.lineTo(s.tx + 3, s.ty + 4);
       ctx.stroke();
 
-      // Impact web splatter node
+      // Luminous main silk strand + radial radar ring
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = s.color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = s.width;
       ctx.beginPath();
-      ctx.arc(s.tx, s.ty, 10 + age * 12, 0, Math.PI * 2);
+      ctx.moveTo(s.ox, s.oy);
+      ctx.quadraticCurveTo((s.ox + s.tx) * 0.5, (s.oy + s.ty) * 0.48, s.tx, s.ty);
       ctx.stroke();
+
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(s.tx, s.ty, 8 + age * 26, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     });
-    ctx.globalAlpha = 1;
   }, []);
 
   const shootWebAt = (e) => {
@@ -114,12 +127,11 @@ export function SpideyTrackerConsole({ hero }) {
         tx: tx + dx,
         ty: ty + (dx ? -18 : 0),
         color: activeWeb.color,
-        width: webType === 'taser' ? 2.4 : 1.6,
+        width: webType === 'taser' ? 2.5 : 1.7,
         born,
       });
     });
 
-    // Clear selected hostile if webbed
     setWebbedIds((prev) => ({ ...prev, [selectedId]: true }));
   };
 
@@ -133,8 +145,8 @@ export function SpideyTrackerConsole({ hero }) {
           <button
             type="button"
             onClick={() => { soundEngine.playClick(); setShooterArmed((v) => !v); }}
-            className={`px-3 py-1 border text-[9px] tracking-[0.2em] cursor-pointer ${
-              shooterArmed ? 'border-rose-500 text-rose-300 bg-rose-950/30' : 'border-white/20 text-neutral-300'
+            className={`px-3 py-1 backdrop-blur-md border text-[9px] tracking-[0.2em] cursor-pointer ${
+              shooterArmed ? 'border-rose-500/70 text-rose-200 bg-rose-950/40' : 'border-white/20 bg-black/60 text-neutral-300'
             }`}
           >
             {shooterArmed ? '[ MODE: WEB SHOOTER ]' : '[ MODE: PAN MAP ]'}
@@ -165,8 +177,8 @@ export function SpideyTrackerConsole({ hero }) {
                   setSelectedId(a.id);
                   mapRef.current?.flyTo([a.lat, a.lng], 14, { duration: 1.1 });
                 }}
-                className={`p-2.5 border text-left text-[10px] cursor-pointer ${
-                  sel ? 'border-white/45 bg-white/[0.06] text-white' : 'border-white/10 bg-black text-neutral-400'
+                className={`p-2.5 backdrop-blur-md border text-left text-[10px] cursor-pointer transition-colors ${
+                  sel ? 'border-white/45 bg-white/[0.08] text-white' : 'border-white/10 bg-black/60 text-neutral-400 hover:border-white/25'
                 }`}
               >
                 <div className="flex justify-between text-[8px] tracking-widest">
@@ -181,12 +193,12 @@ export function SpideyTrackerConsole({ hero }) {
         </div>
       </div>
 
-      <div className="lg:col-span-5 border border-white/10 bg-[#050507] p-5 flex flex-col justify-between gap-4">
+      <div className="lg:col-span-5 backdrop-blur-md border border-white/15 bg-black/65 p-5 flex flex-col justify-between gap-4">
         <div className="space-y-4">
           <div className="border-b border-white/10 pb-3">
             <div className="text-[9px] text-neutral-500 tracking-[0.26em]">KAREN AI · {hero.code}</div>
             <h4 className="font-display text-base font-bold text-white mt-0.5">{activeAlert.label}</h4>
-            <p className="text-xs text-neutral-300 mt-1.5">{activeAlert.tip}</p>
+            <p className="font-body text-xs text-neutral-300 mt-1.5">{activeAlert.tip}</p>
           </div>
 
           <div>

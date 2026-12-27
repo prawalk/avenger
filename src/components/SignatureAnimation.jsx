@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { INTERACTIVE_ASSETS } from '../data/interactiveAssets';
 import { HeroPortrait } from './HeroArtwork';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -117,28 +118,32 @@ export function SignatureAnimation({ hero, onComplete }) {
     if (soundEngine.isMuted) {
       startFallbackTimer();
     } else {
-      const mp3Path = hero.customAudioUrl || `/audio/${hero.id}.mp3?v=5`;
-      try {
-        const audio = new Audio(mp3Path);
-        audio.preload = 'auto';
-        audio.volume = 0.95;
-        audioRef.current = audio;
+      const mp3Path = hero.audio || hero.customAudioUrl;
+      if (!mp3Path) {
+        startFallbackTimer();
+      } else {
+        try {
+          const audio = new Audio(mp3Path);
+          audio.preload = 'auto';
+          audio.volume = 0.95;
+          audioRef.current = audio;
 
-        audio.onended = () => beginApertureReveal();
-        audio.onerror = () => {
-          stopAudioImmediately();
-          startFallbackTimer();
-        };
-
-        const playPromise = audio.play();
-        if (playPromise && typeof playPromise.catch === 'function') {
-          playPromise.catch(() => {
+          audio.onended = () => beginApertureReveal();
+          audio.onerror = () => {
             stopAudioImmediately();
             startFallbackTimer();
-          });
+          };
+
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+              stopAudioImmediately();
+              startFallbackTimer();
+            });
+          }
+        } catch {
+          startFallbackTimer();
         }
-      } catch {
-        startFallbackTimer();
       }
     }
 
@@ -215,98 +220,43 @@ export function SignatureAnimation({ hero, onComplete }) {
       ctx.clearRect(0, 0, w, h);
 
       if (hero.id === 'loki') {
-        // Yggdrasil World Tree growing from interwoven emerald-green and antique-gold timeline strands
-        const grow = Math.min(1, t / 2.2);
+        // Blended volumetric emerald-gold god-rays & glowing spores over Loki's Yggdrasil backdrop
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
         const cx = w * 0.5;
-        const baseY = h;
-
-        // Interwoven root-to-trunk strands flanking sides and converging softly into canopy
-        const trunkStrands = [
-          { side: -1, spread: 0.14, hue: '#10b981' },
-          { side: -1, spread: 0.08, hue: '#d4af37' },
-          { side: 1, spread: 0.14, hue: '#10b981' },
-          { side: 1, spread: 0.08, hue: '#d4af37' },
-          { side: -1, spread: 0.22, hue: '#059669' },
-          { side: 1, spread: 0.22, hue: '#059669' },
-        ];
-
-        trunkStrands.forEach((st, idx) => {
-          const rootX = cx + st.side * w * (0.28 + idx * 0.03);
-          const waistX = cx + st.side * w * (0.12 + st.spread * 0.35);
-          const tipX = cx + st.side * w * (0.34 + idx * 0.045);
-          const tipY = h * (0.08 + (idx % 3) * 0.07);
-
-          ctx.strokeStyle = st.hue;
-          ctx.globalAlpha = 0.32 + 0.28 * grow;
-          ctx.lineWidth = idx < 2 ? 1.8 : 1.15;
+        for (let r = 0; r < 5; r++) {
+          const rayGrad = ctx.createLinearGradient(cx + (r - 2) * 85, 0, cx + (r - 2) * 165, h);
+          rayGrad.addColorStop(0, 'rgba(16, 185, 129, 0.09)');
+          rayGrad.addColorStop(0.5, 'rgba(212, 175, 55, 0.055)');
+          rayGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = rayGrad;
           ctx.beginPath();
-          ctx.moveTo(rootX, baseY);
-          const midY = baseY - (baseY - tipY) * grow * 0.5;
-          const curTipY = baseY - (baseY - tipY) * grow;
-          const curTipX = rootX + (tipX - rootX) * grow;
-          ctx.bezierCurveTo(
-            waistX,
-            baseY - h * 0.25 * grow,
-            cx + st.side * w * 0.18,
-            midY,
-            curTipX,
-            curTipY
+          ctx.moveTo(cx + (r - 2) * 70 - 30, 0);
+          ctx.lineTo(cx + (r - 2) * 70 + 30, 0);
+          ctx.lineTo(cx + (r - 2) * 190 + 90, h);
+          ctx.lineTo(cx + (r - 2) * 190 - 90, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        particles.forEach((p, idx) => {
+          p.x += Math.sin(t * 0.8 + p.phase) * 0.35;
+          p.y -= p.z * 0.55;
+          if (p.y < -15) p.y = h + 15;
+          const isEmerald = idx % 2 === 0;
+          const rad = p.size * 3.4;
+          const spGrad = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, rad);
+          spGrad.addColorStop(
+            0,
+            isEmerald ? `rgba(52, 211, 153, ${p.alpha * 0.95})` : `rgba(245, 208, 111, ${p.alpha * 0.95})`
           );
-          ctx.stroke();
-
-          // Sub-branches arching across the cosmic canopy
-          if (grow > 0.35) {
-            const subProg = Math.min(1, (grow - 0.35) / 0.65);
-            for (let b = 0; b < 3; b++) {
-              const branchStartY = baseY - (baseY - tipY) * (0.45 + b * 0.16) * grow;
-              const branchStartX = cx + st.side * w * (0.15 + b * 0.05);
-              const bx = branchStartX + st.side * w * (0.12 + b * 0.06) * subProg;
-              const by = branchStartY - h * (0.09 + b * 0.04) * subProg;
-              ctx.globalAlpha = 0.28 * subProg;
-              ctx.lineWidth = 0.9;
-              ctx.beginPath();
-              ctx.moveTo(branchStartX, branchStartY);
-              ctx.quadraticCurveTo(
-                branchStartX + st.side * w * 0.04,
-                branchStartY - h * 0.08 * subProg,
-                bx,
-                by
-              );
-              ctx.stroke();
-            }
-          }
-
-          // Luminous emerald/gold sap pulse rising upward from roots to canopy
-          const pulseT = (t * 0.55 + idx * 0.17) % 1;
-          const px =
-            (1 - pulseT) ** 3 * rootX +
-            3 * (1 - pulseT) ** 2 * pulseT * waistX +
-            3 * (1 - pulseT) * pulseT ** 2 * (cx + st.side * w * 0.18) +
-            pulseT ** 3 * curTipX;
-          const py =
-            (1 - pulseT) ** 3 * baseY +
-            3 * (1 - pulseT) ** 2 * pulseT * (baseY - h * 0.25 * grow) +
-            3 * (1 - pulseT) * pulseT ** 2 * midY +
-            pulseT ** 3 * curTipY;
-
-          ctx.globalAlpha = 0.85;
-          ctx.fillStyle = idx % 2 === 0 ? '#34d399' : '#f5d06f';
+          spGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = spGrad;
           ctx.beginPath();
-          ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
           ctx.fill();
         });
-
-        // Fine drifting gold dust motes
-        ctx.globalAlpha = 1;
-        particles.forEach((p) => {
-          p.x += Math.sin(t * 0.9 + p.phase) * 0.25;
-          p.y -= p.z * 0.45;
-          if (p.y < -10) p.y = h + 10;
-          ctx.fillStyle = `rgba(212, 175, 55, ${p.alpha * 0.65})`;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 0.75, 0, Math.PI * 2);
-          ctx.fill();
-        });
+        ctx.restore();
 
         rafId = requestAnimationFrame(render);
         return;
@@ -440,6 +390,14 @@ export function SignatureAnimation({ hero, onComplete }) {
               hero={hero}
               className="w-full h-full object-cover object-center brightness-90 contrast-110"
             />
+            {hero.id === 'loki' && INTERACTIVE_ASSETS['loki-yggdrasil'] && (
+              <img
+                src={INTERACTIVE_ASSETS['loki-yggdrasil']}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover object-center mix-blend-screen opacity-55"
+              />
+            )}
           </motion.div>
 
           {/* Realistic Edge Vignette */}
