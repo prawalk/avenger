@@ -2,56 +2,60 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useHiDpiCanvas } from './useHiDpiCanvas';
 import { soundEngine } from '../../utils/soundEngine';
 
-export function HulkRageSmashChamber() {
-  const [bpm, setBpm] = useState(72);
-  const [shattered, setShattered] = useState(false);
+// HULK — LAYERED STRUCTURAL DEMOLITION WALL (CONCRETE -> REBAR -> TITANIUM VAULT)
+const WALL_LAYERS = [
+  { name: 'REINFORCED CONCRETE', hpMax: 100, color: '#64748b' },
+  { name: 'STEEL REBAR GRID', hpMax: 120, color: '#94a3b8' },
+  { name: 'TITANIUM VAULT DOOR', hpMax: 150, color: '#22c55e' },
+];
 
-  const simRef = useRef({
-    bpm: 72,
-    shattered: false,
-    shards: [],
+export function HulkDemolitionWall() {
+  const [layerIdx, setLayerIdx] = useState(0);
+  const [layerHp, setLayerHp] = useState(100);
+  const [bpm, setBpm] = useState(82);
+  const wallRef = useRef({
+    layerIdx: 0,
     cracks: [],
-    wavePhase: 0,
+    rubble: [],
+    shake: 0,
   });
-  useEffect(() => {
-    simRef.current.bpm = bpm;
-    simRef.current.shattered = shattered;
-  }, [bpm, shattered]);
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setBpm((prev) => Math.max(68, prev - 2));
-    }, 650);
-    return () => clearInterval(id);
-  }, []);
+    wallRef.current.layerIdx = layerIdx;
+  }, [layerIdx]);
 
   const canvasRef = useHiDpiCanvas((ctx, width, height) => {
-    const s = simRef.current;
-    const rageRatio = Math.max(0, Math.min(1, (s.bpm - 68) / 172));
-    s.wavePhase += 0.06 + rageRatio * 0.18;
+    const s = wallRef.current;
+    const layer = WALL_LAYERS[s.layerIdx];
 
-    ctx.fillStyle = rageRatio > 0.65 ? '#041207' : '#040805';
+    ctx.save();
+    if (s.shake > 0.2) {
+      ctx.translate((Math.random() - 0.5) * s.shake, (Math.random() - 0.5) * s.shake);
+      s.shake *= 0.85;
+    }
+
+    ctx.fillStyle = s.layerIdx === 0 ? '#111827' : s.layerIdx === 1 ? '#0f172a' : '#05140b';
     ctx.fillRect(0, 0, width, height);
 
-    // ECG pulse line
-    ctx.strokeStyle = rageRatio > 0.6 ? '#22c55e' : '#86efac';
-    ctx.lineWidth = 2.2;
-    ctx.shadowColor = '#22c55e';
-    ctx.shadowBlur = 10 + rageRatio * 14;
-    ctx.beginPath();
-    for (let x = 0; x <= width; x += 4) {
-      const local = (x * 0.04 + s.wavePhase) % (Math.PI * 2);
-      const spike = local > 2.6 && local < 3.4 ? Math.sin((local - 2.6) * 8) * (22 + rageRatio * 64) : 0;
-      const y = height * 0.5 + spike + (Math.random() - 0.5) * rageRatio * 6;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    // Structural layer texture
+    if (s.layerIdx === 1) {
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 4;
+      for (let x = 28; x < width; x += 48) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
+        ctx.stroke();
+      }
+    } else if (s.layerIdx === 2) {
+      ctx.strokeStyle = 'rgba(34, 197, 94, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, width - 48, height - 48);
     }
-    ctx.stroke();
-    ctx.shadowBlur = 0;
 
-    // Glass cracks if shattered
-    ctx.strokeStyle = 'rgba(220, 252, 231, 0.72)';
-    ctx.lineWidth = 1.4;
+    // Expanding impact cracks
+    ctx.strokeStyle = s.layerIdx === 2 ? '#4ade80' : '#e2e8f0';
+    ctx.lineWidth = 1.6;
     s.cracks.forEach((c) => {
       ctx.beginPath();
       ctx.moveTo(c.x, c.y);
@@ -59,278 +63,358 @@ export function HulkRageSmashChamber() {
       ctx.stroke();
     });
 
-    for (let i = s.shards.length - 1; i >= 0; i -= 1) {
-      const sh = s.shards[i];
-      sh.x += sh.vx;
-      sh.y += sh.vy;
-      sh.vy += 0.25;
-      sh.life -= 0.015;
-      if (sh.life <= 0) {
-        s.shards.splice(i, 1);
-      } else {
-        ctx.fillStyle = `rgba(187, 247, 208, ${sh.life})`;
-        ctx.beginPath();
-        ctx.moveTo(sh.x, sh.y);
-        ctx.lineTo(sh.x + sh.size, sh.y + 4);
-        ctx.lineTo(sh.x + 3, sh.y + sh.size);
-        ctx.closePath();
-        ctx.fill();
+    // Tumbling rubble shards
+    for (let i = s.rubble.length - 1; i >= 0; i--) {
+      const rb = s.rubble[i];
+      rb.x += rb.vx;
+      rb.y += rb.vy;
+      rb.vy += 0.35;
+      rb.life -= 0.018;
+      if (rb.life <= 0) s.rubble.splice(i, 1);
+      else {
+        ctx.fillStyle = layer.color;
+        ctx.globalAlpha = rb.life;
+        ctx.fillRect(rb.x, rb.y, rb.size, rb.size);
+        ctx.globalAlpha = 1;
       }
     }
 
-    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.restore();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
     ctx.font = '10px monospace';
-    ctx.fillText(
-      `BIO-PULSE: ${Math.round(s.bpm)} BPM // RAPID CLICK PANEL OR HIT SMASH TO BREACH CONTAINMENT`,
-      14,
-      22
-    );
+    ctx.fillText(`CLICK / STRIKE FAST TO DEMOLISH LAYER: ${layer.name}`, 14, 22);
   }, []);
 
-  const spikeRage = () => {
+  const strikeWall = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const s = wallRef.current;
+
+    s.shake = 14;
     soundEngine.playHeartbeat();
-    setBpm((prev) => Math.min(240, prev + 22));
+    setBpm((prev) => Math.min(240, prev + 16));
+
+    for (let i = 0; i < 6; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const len = 28 + Math.random() * 68;
+      s.cracks.push({ x, y, ex: x + Math.cos(ang) * len, ey: y + Math.sin(ang) * len });
+    }
+    for (let i = 0; i < 10; i++) {
+      s.rubble.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 7,
+        vy: (Math.random() - 0.8) * 6,
+        size: 4 + Math.random() * 6,
+        life: 1,
+      });
+    }
+    if (s.cracks.length > 90) s.cracks.splice(0, 12);
+
+    const nextHp = layerHp - 28;
+    if (nextHp <= 0) {
+      soundEngine.playGlassShatter();
+      if (layerIdx < WALL_LAYERS.length - 1) {
+        const nl = layerIdx + 1;
+        setLayerIdx(nl);
+        setLayerHp(WALL_LAYERS[nl].hpMax);
+        s.cracks = [];
+      } else {
+        setLayerHp(0);
+      }
+    } else {
+      setLayerHp(nextHp);
+    }
   };
 
-  const triggerSmash = () => {
-    const s = simRef.current;
-    soundEngine.playGlassShatter();
-    setBpm(240);
-    setShattered(true);
-    const cx = 240;
-    const cy = 130;
-    s.cracks = Array.from({ length: 24 }, (_, idx) => {
-      const a = (idx / 24) * Math.PI * 2 + Math.random() * 0.2;
-      const len = 60 + Math.random() * 200;
-      return { x: cx, y: cy, ex: cx + Math.cos(a) * len, ey: cy + Math.sin(a) * len };
-    });
-    s.shards = Array.from({ length: 28 }, () => ({
-      x: cx + (Math.random() - 0.5) * 40,
-      y: cy + (Math.random() - 0.5) * 40,
-      vx: (Math.random() - 0.5) * 9,
-      vy: (Math.random() - 0.7) * 8,
-      size: 6 + Math.random() * 10,
-      life: 1,
-    }));
-  };
-
-  const calmDown = () => {
+  const resetWall = () => {
     soundEngine.playClick();
+    wallRef.current.cracks = [];
+    wallRef.current.rubble = [];
+    setLayerIdx(0);
+    setLayerHp(WALL_LAYERS[0].hpMax);
     setBpm(72);
-    setShattered(false);
-    simRef.current.cracks = [];
-    simRef.current.shards = [];
   };
 
   return (
-    <div className="space-y-4">
-      <div className="relative h-68 w-full border border-white/10 bg-[#040805] overflow-hidden">
-        <canvas ref={canvasRef} onPointerDown={spikeRage} className="w-full h-full cursor-pointer touch-none" />
+    <div className="space-y-4 font-mono-hud">
+      <div className="relative h-68 w-full border border-white/10 bg-black overflow-hidden">
+        <canvas ref={canvasRef} onPointerDown={strikeWall} className="w-full h-full cursor-pointer touch-none" />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[11px] font-mono">
-        <span className={bpm >= 200 ? 'text-emerald-300 tracking-[0.18em]' : 'text-neutral-300 tracking-[0.18em]'}>
-          {bpm >= 200 ? 'TRANSFORMATION THRESHOLD BREACHED' : shattered ? 'GLASS BREACHED' : 'BANNER STABILIZED'} —{' '}
-          {bpm} BPM
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[11px]">
+        <span className="text-emerald-300">
+          LAYER {layerIdx + 1}/3: {WALL_LAYERS[layerIdx].name} ({layerHp} HP) · {bpm} BPM
         </span>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={triggerSmash}
-            className="px-3.5 py-1.5 border border-emerald-400/60 bg-emerald-500/20 text-emerald-200 tracking-[0.18em]"
-          >
-            SMASH
-          </button>
-          <button
-            type="button"
-            onClick={calmDown}
-            className="px-3.5 py-1.5 border border-white/15 text-neutral-300 hover:text-white tracking-[0.18em]"
-          >
-            LULLABY // REPAIR
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={resetWall}
+          className="px-3.5 py-1.5 border border-white/15 text-neutral-300 hover:text-white tracking-[0.18em] cursor-pointer"
+        >
+          BANNER RESET
+        </button>
       </div>
     </div>
   );
 }
 
-const ARROW_TIPS = ['EXPLOSIVE', 'EMP', 'GRAPPLE', 'PYM SHRINK'];
+// HAWKEYE — MODULAR TRICK-ARROW WORKBENCH & CHAIN-REACTION RANGE
+const TRICK_TIPS = [
+  { id: 'emp', name: 'EMP ARROW', desc: 'BLACKS OUT CIRCUITRY & LIGHTS' },
+  { id: 'pym', name: 'PYM SHRINK', desc: 'SHRINKS CARGO CONTAINER' },
+  { id: 'grapple', name: 'GRAPPLE WINCH', desc: 'YANKS OVERHEAD STEEL BEAM' },
+  { id: 'sonic', name: 'SONIC WHISTLE', desc: 'SHATTERS GLASS BARRIERS' },
+  { id: 'explosive', name: 'EXPLOSIVE', desc: 'DETONATES REINFORCED CRATES' },
+];
 
-export function HawkeyeBowRange() {
-  const [tip, setTip] = useState('EXPLOSIVE');
-  const [hits, setHits] = useState(0);
-  const tipRef = useRef(tip);
-  useEffect(() => {
-    tipRef.current = tip;
-  }, [tip]);
+export function HawkeyeTrickArrowLab() {
+  const [selectedTip, setSelectedTip] = useState(TRICK_TIPS[0]);
+  const [windDrift, setWindDrift] = useState(0);
+  const [lastEvent, setLastEvent] = useState('SNAP AN ARROWHEAD ONTO SHAFT -> PULL LEFT & RELEASE TO FIRE');
 
-  const bowRef = useRef({
+  const simRef = useRef({
     drawing: false,
-    pullX: 64,
-    pullY: 135,
-    arrows: [],
-    drones: [
-      { x: 380, y: 70, vy: 1.2 },
-      { x: 470, y: 150, vy: -1.4 },
-    ],
-    blasts: [],
+    pullX: 62,
+    pullY: 140,
+    arrow: null,
+    tipId: 'emp',
+    wind: 0,
+    lightsOut: false,
+    crateScale: 1,
+    beamShift: 0,
+    glassBroken: false,
+    blastAlpha: 0,
+    sonicR: 0,
   });
 
-  const canvasRef = useHiDpiCanvas((ctx, width, height) => {
-    const b = bowRef.current;
-    const anchorX = 64;
-    const anchorY = height * 0.55;
+  useEffect(() => {
+    simRef.current.tipId = selectedTip.id;
+    simRef.current.wind = windDrift;
+  }, [selectedTip, windDrift]);
 
-    ctx.fillStyle = '#06040a';
+  const canvasRef = useHiDpiCanvas((ctx, width, height) => {
+    const s = simRef.current;
+    const anchorX = 64;
+    const anchorY = height * 0.56;
+
+    ctx.fillStyle = s.lightsOut ? '#020203' : '#08070d';
     ctx.fillRect(0, 0, width, height);
 
-    // Drones
-    b.drones.forEach((d) => {
-      d.y += d.vy;
-      if (d.y < 36 || d.y > height - 30) d.vy *= -1;
-      ctx.strokeStyle = '#c084fc';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, 16, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, 5, 0, Math.PI * 2);
-      ctx.stroke();
-    });
+    // Overhead warehouse lamp + circuits (affected by EMP)
+    ctx.fillStyle = s.lightsOut ? 'rgba(100,116,139,0.2)' : 'rgba(250, 204, 21, 0.75)';
+    ctx.fillRect(width * 0.55 - 24, 10, 48, 8);
+    if (!s.lightsOut) {
+      const glow = ctx.createRadialGradient(width * 0.55, 22, 4, width * 0.55, 110, 140);
+      glow.addColorStop(0, 'rgba(250,204,21,0.16)');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+    }
 
-    // Bowstring & predictive trajectory arc
+    // Steel beam (yanked left by Grapple Winch)
+    const beamX = width * 0.62 - s.beamShift;
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(beamX, 56, 110, 12);
+
+    // Glass pane (shattered by Sonic Whistle)
+    const glassX = width * 0.8;
+    if (!s.glassBroken) {
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.7)';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      ctx.fillRect(glassX, 86, 10, 96);
+      ctx.strokeRect(glassX, 86, 10, 96);
+    } else {
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(glassX, 86);
+      ctx.lineTo(glassX + 12, 120);
+      ctx.lineTo(glassX - 6, 180);
+      ctx.stroke();
+    }
+
+    // Cargo container (shrunk by Pym arrow)
+    const boxW = 92 * s.crateScale;
+    const boxH = 56 * s.crateScale;
+    ctx.fillStyle = '#3b0764';
+    ctx.strokeStyle = '#c084fc';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(width * 0.7 - boxW * 0.5, height - 24 - boxH, boxW, boxH);
+    ctx.strokeRect(width * 0.7 - boxW * 0.5, height - 24 - boxH, boxW, boxH);
+
+    // Bowstring
     ctx.strokeStyle = '#a855f7';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(anchorX, anchorY - 38);
-    ctx.lineTo(b.drawing ? b.pullX : anchorX, b.drawing ? b.pullY : anchorY);
+    ctx.lineTo(s.drawing ? s.pullX : anchorX, s.drawing ? s.pullY : anchorY);
     ctx.lineTo(anchorX, anchorY + 38);
     ctx.stroke();
 
-    if (b.drawing) {
-      const vx = (anchorX - b.pullX) * 0.28;
-      const vy = (anchorY - b.pullY) * 0.28;
-      ctx.strokeStyle = 'rgba(192, 132, 252, 0.45)';
+    if (s.drawing) {
+      const vx = (anchorX - s.pullX) * 0.3;
+      const vy = (anchorY - s.pullY) * 0.3;
+      ctx.strokeStyle = 'rgba(192,132,252,0.45)';
       ctx.setLineDash([4, 5]);
       ctx.beginPath();
       let px = anchorX;
       let py = anchorY;
       let pvy = vy;
       ctx.moveTo(px, py);
-      for (let step = 0; step < 26; step += 1) {
-        px += vx;
+      for (let i = 0; i < 24; i++) {
+        px += vx + s.wind * 0.15;
         py += pvy;
-        pvy += 0.22;
+        pvy += 0.24;
         ctx.lineTo(px, py);
       }
       ctx.stroke();
       ctx.setLineDash([]);
     }
 
-    // Arrows in flight
-    for (let i = b.arrows.length - 1; i >= 0; i -= 1) {
-      const arr = b.arrows[i];
-      arr.x += arr.vx;
-      arr.y += arr.vy;
-      arr.vy += 0.22;
+    if (s.arrow) {
+      s.arrow.x += s.arrow.vx + s.wind * 0.15;
+      s.arrow.y += s.arrow.vy;
+      s.arrow.vy += 0.24;
       ctx.strokeStyle = '#f3e8ff';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.moveTo(arr.x, arr.y);
-      ctx.lineTo(arr.x - arr.vx * 1.4, arr.y - arr.vy * 1.4);
+      ctx.moveTo(s.arrow.x, s.arrow.y);
+      ctx.lineTo(s.arrow.x - s.arrow.vx * 1.4, s.arrow.y - s.arrow.vy * 1.4);
       ctx.stroke();
 
-      let removed = false;
-      b.drones.forEach((d) => {
-        if (Math.hypot(arr.x - d.x, arr.y - d.y) < 22) {
-          b.blasts.push({ x: d.x, y: d.y, r: 6, alpha: 1 });
-          d.y = 40 + Math.random() * (height - 80);
-          setHits((prev) => prev + 1);
-          soundEngine.playClang(1.25);
-          removed = true;
+      if (s.arrow.x > width * 0.65 || s.arrow.y > height - 22) {
+        const hitTip = s.arrow.tip;
+        s.arrow = null;
+        soundEngine.playClang(1.1);
+        if (hitTip === 'emp') {
+          s.lightsOut = true;
+          setLastEvent('EMP DETONATED — WAREHOUSE GRID & OVERHEAD LIGHTS OFFLINE');
+        } else if (hitTip === 'pym') {
+          s.crateScale = 0.22;
+          setLastEvent('PYM PARTICLE IMPACT — STEEL CONTAINER SHRUNK TO ANT-SCALE');
+        } else if (hitTip === 'grapple') {
+          s.beamShift = 115;
+          setLastEvent('GRAPPLE WINCH LOCKED — OVERHEAD BEAM PULLED ACROSS BAY');
+        } else if (hitTip === 'sonic') {
+          s.glassBroken = true;
+          s.sonicR = 10;
+          setLastEvent('SONIC RESONANCE — REINFORCED GLASS BARRIER SHATTERED');
+        } else {
+          s.blastAlpha = 0.9;
+          setLastEvent('EXPLOSIVE PAYLOAD — SHOCKWAVE CLEARED TARGET ZONE');
         }
-      });
-
-      if (removed || arr.x > width + 20 || arr.y > height + 20) {
-        b.arrows.splice(i, 1);
       }
     }
 
-    for (let i = b.blasts.length - 1; i >= 0; i -= 1) {
-      const bl = b.blasts[i];
-      bl.r += 4;
-      bl.alpha -= 0.05;
-      if (bl.alpha <= 0) b.blasts.splice(i, 1);
-      else {
-        ctx.strokeStyle = `rgba(192, 132, 252, ${bl.alpha})`;
-        ctx.beginPath();
-        ctx.arc(bl.x, bl.y, bl.r, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+    if (s.sonicR > 0 && s.sonicR < 220) {
+      s.sonicR += 6;
+      ctx.strokeStyle = `rgba(186, 230, 253, ${1 - s.sonicR / 220})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(width * 0.72, height * 0.5, s.sonicR, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
-    ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    ctx.font = '10px monospace';
-    ctx.fillText(`HOLD & PULL LEFT TO AIM RECURVE BOW // TIP: ${tipRef.current}`, 14, 22);
+    if (s.blastAlpha > 0.03) {
+      ctx.fillStyle = `rgba(251, 146, 60, ${s.blastAlpha})`;
+      ctx.fillRect(0, 0, width, height);
+      s.blastAlpha *= 0.85;
+    }
   }, []);
 
+  const resetScene = () => {
+    soundEngine.playClick();
+    Object.assign(simRef.current, {
+      lightsOut: false,
+      crateScale: 1,
+      beamShift: 0,
+      glassBroken: false,
+      blastAlpha: 0,
+      sonicR: 0,
+    });
+    setLastEvent('RANGE RESET — SNAP NEXT ARROWHEAD TO TEST PHYSICS');
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap justify-between items-center gap-2">
-        <div className="flex flex-wrap gap-2">
-          {ARROW_TIPS.map((t) => (
+    <div className="space-y-4 font-mono-hud">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1.5">
+          {TRICK_TIPS.map((t) => (
             <button
-              key={t}
+              key={t.id}
               type="button"
               onClick={() => {
                 soundEngine.playClick();
-                setTip(t);
+                setSelectedTip(t);
               }}
-              className={`px-3 py-1.5 text-[11px] font-mono tracking-[0.16em] border ${
-                tip === t
-                  ? 'border-purple-400 bg-purple-500/15 text-white'
+              className={`px-3 py-1.5 text-[10px] tracking-[0.16em] border cursor-pointer ${
+                t.id === selectedTip.id
+                  ? 'border-purple-400 bg-purple-500/20 text-white'
                   : 'border-white/10 text-neutral-400 hover:text-white'
               }`}
             >
-              {t}
+              {t.name}
             </button>
           ))}
         </div>
-        <span className="text-[11px] font-mono text-purple-300 tracking-[0.18em]">TARGET HITS: {hits}</span>
+        <button
+          type="button"
+          onClick={resetScene}
+          className="px-3 py-1.5 border border-white/15 text-[10px] text-neutral-300 hover:text-white cursor-pointer"
+        >
+          RESET RANGE
+        </button>
       </div>
 
-      <div className="relative h-68 w-full border border-white/10 bg-[#06040a] overflow-hidden">
+      <div className="relative h-68 w-full border border-white/10 bg-[#08070d] overflow-hidden">
         <canvas
           ref={canvasRef}
           onPointerDown={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
-            bowRef.current.drawing = true;
-            bowRef.current.pullX = Math.min(rect.width * 0.35, e.clientX - rect.left);
-            bowRef.current.pullY = e.clientY - rect.top;
+            simRef.current.drawing = true;
+            simRef.current.pullX = Math.min(rect.width * 0.3, e.clientX - rect.left);
+            simRef.current.pullY = e.clientY - rect.top;
             e.currentTarget.setPointerCapture(e.pointerId);
           }}
           onPointerMove={(e) => {
-            if (!bowRef.current.drawing) return;
+            if (!simRef.current.drawing) return;
             const rect = e.currentTarget.getBoundingClientRect();
-            bowRef.current.pullX = Math.max(10, Math.min(90, e.clientX - rect.left));
-            bowRef.current.pullY = e.clientY - rect.top;
+            simRef.current.pullX = Math.max(8, Math.min(88, e.clientX - rect.left));
+            simRef.current.pullY = e.clientY - rect.top;
           }}
           onPointerUp={(e) => {
-            if (!bowRef.current.drawing) return;
+            if (!simRef.current.drawing) return;
             const rect = e.currentTarget.getBoundingClientRect();
             const anchorX = 64;
-            const anchorY = rect.height * 0.55;
-            bowRef.current.arrows.push({
+            const anchorY = rect.height * 0.56;
+            simRef.current.arrow = {
               x: anchorX,
               y: anchorY,
-              vx: Math.max(4, (anchorX - bowRef.current.pullX) * 0.28),
-              vy: (anchorY - bowRef.current.pullY) * 0.28,
-            });
-            bowRef.current.drawing = false;
+              vx: Math.max(5, (anchorX - simRef.current.pullX) * 0.3),
+              vy: (anchorY - simRef.current.pullY) * 0.3,
+              tip: selectedTip.id,
+            };
+            simRef.current.drawing = false;
             soundEngine.playBowRelease();
           }}
           className="w-full h-full cursor-crosshair touch-none"
         />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-white/10 bg-white/[0.02] px-4 py-2 text-[10px]">
+        <span className="text-purple-300">{lastEvent}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-neutral-400">WIND DRIFT</span>
+          <input
+            type="range"
+            min={-6}
+            max={6}
+            value={windDrift}
+            onChange={(e) => setWindDrift(Number(e.target.value))}
+            className="w-24 accent-purple-400"
+          />
+        </div>
       </div>
     </div>
   );
@@ -352,7 +436,6 @@ export function AntManScaleChamber() {
     const cy = height * 0.55;
 
     if (val > 72) {
-      // Quantum realm subatomic swirling rings
       const sub = (val - 72) / 28;
       for (let i = 0; i < 16; i += 1) {
         ctx.strokeStyle = `rgba(244, 63, 94, ${0.18 + sub * 0.45})`;
@@ -371,7 +454,6 @@ export function AntManScaleChamber() {
       }
     }
 
-    // Suit silhouette scaling smoothly from Giant (left) -> Macro -> Ant -> Quantum
     const suitSize = Math.max(6, 175 * Math.pow(0.955, val));
     ctx.fillStyle = '#f43f5e';
     ctx.strokeStyle = '#fda4af';
@@ -381,7 +463,6 @@ export function AntManScaleChamber() {
     ctx.fill();
     ctx.stroke();
 
-    // Reference ferry / ruler scale beside Scott
     ctx.strokeStyle = 'rgba(255,255,255,0.22)';
     ctx.beginPath();
     ctx.moveTo(width * 0.16, cy + 68);
@@ -407,7 +488,7 @@ export function AntManScaleChamber() {
         <canvas ref={canvasRef} className="w-full h-full" />
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[11px] font-mono">
+      <div className="flex flex-wrap items-center gap-4 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[11px] font-mono-hud">
         <span className="text-rose-400 tracking-[0.16em]">GIANT</span>
         <input
           type="range"
@@ -426,137 +507,128 @@ export function AntManScaleChamber() {
   );
 }
 
-export function VisionPhaseBeamArena() {
-  const [phasing, setPhasing] = useState(false);
-  const [destroyed, setDestroyed] = useState(0);
-
-  const arenaRef = useRef({
-    phasing: false,
-    cursorX: 340,
-    cursorY: 130,
-    firing: false,
-    drones: [
-      { x: 360, y: 70 },
-      { x: 430, y: 185 },
-      { x: 480, y: 110 },
+// VISION — MIND STONE NEURAL LATTICE & MOLECULAR DENSITY PHASE SIMULATOR
+export function VisionNeuralPhaseLab() {
+  const [densityPct, setDensityPct] = useState(50);
+  const simRef = useRef({
+    density: 50,
+    dragIdx: -1,
+    nodes: [
+      { label: 'J.A.R.V.I.S.', x: 110, y: 75 },
+      { label: 'ULTRON', x: 110, y: 175 },
+      { label: 'MIND STONE', x: 240, y: 125 },
+      { label: 'CRADLE', x: 360, y: 75 },
+      { label: 'VIBRANIUM', x: 360, y: 175 },
     ],
-    enemyBolts: [],
+    projectiles: [],
   });
+
   useEffect(() => {
-    arenaRef.current.phasing = phasing;
-  }, [phasing]);
+    simRef.current.density = densityPct;
+  }, [densityPct]);
 
   const canvasRef = useHiDpiCanvas((ctx, width, height) => {
-    const a = arenaRef.current;
-    const vx = 72;
-    const vy = height * 0.52;
+    const s = simRef.current;
+    const isIntangible = s.density < 25;
+    const isDiamond = s.density > 80;
 
     ctx.fillStyle = '#070604';
     ctx.fillRect(0, 0, width, height);
 
-    if (Math.random() < 0.045) {
-      a.enemyBolts.push({ x: width - 30, y: 40 + Math.random() * (height - 80), vx: -5 });
+    // Spawn incoming steel bolts from right edge testing density wall
+    if (Math.random() < 0.05) {
+      s.projectiles.push({ x: width - 10, y: 40 + Math.random() * (height - 80), vx: -4.5 });
     }
 
-    for (let i = a.enemyBolts.length - 1; i >= 0; i -= 1) {
-      const b = a.enemyBolts[i];
-      b.x += b.vx;
+    const core = s.nodes[2];
+    for (let i = s.projectiles.length - 1; i >= 0; i--) {
+      const p = s.projectiles[i];
+      p.x += p.vx;
       ctx.fillStyle = '#ef4444';
-      ctx.fillRect(b.x, b.y, 16, 3);
-      if (b.x < -20) a.enemyBolts.splice(i, 1);
-    }
+      ctx.fillRect(p.x, p.y, 12, 2.5);
 
-    // Vision node
-    ctx.save();
-    ctx.globalAlpha = a.phasing ? 0.28 : 1;
-    ctx.fillStyle = '#eab308';
-    ctx.strokeStyle = '#fef08a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(vx, vy, 22, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // Mind Stone Beam
-    if (a.firing && !a.phasing) {
-      ctx.strokeStyle = '#facc15';
-      ctx.shadowColor = '#eab308';
-      ctx.shadowBlur = 16;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(vx + 16, vy - 4);
-      ctx.lineTo(a.cursorX, a.cursorY);
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-
-      a.drones.forEach((d) => {
-        if (Math.hypot(a.cursorX - d.x, a.cursorY - d.y) < 26) {
-          d.x = 240 + Math.random() * (width - 280);
-          d.y = 40 + Math.random() * (height - 80);
-          setDestroyed((prev) => prev + 1);
-          soundEngine.playServo();
+      if (!isIntangible && Math.abs(p.x - core.x) < 16 && Math.abs(p.y - core.y) < 36) {
+        if (isDiamond) {
+          p.vx = Math.abs(p.vx); // Ricochet off diamond Vibranium wall
+          soundEngine.playClang(1.3);
+        } else {
+          s.projectiles.splice(i, 1);
         }
-      });
+      } else if (p.x < -20 || p.x > width + 20) {
+        s.projectiles.splice(i, 1);
+      }
     }
 
-    a.drones.forEach((d) => {
-      ctx.strokeStyle = '#94a3b8';
-      ctx.lineWidth = 2;
+    // Neural web links
+    ctx.strokeStyle = isIntangible ? 'rgba(250, 204, 21, 0.25)' : 'rgba(234, 179, 8, 0.65)';
+    ctx.lineWidth = isDiamond ? 2.6 : 1.4;
+    s.nodes.forEach((n, idx) => {
+      if (idx === 2) return;
       ctx.beginPath();
-      ctx.arc(d.x, d.y, 15, 0, Math.PI * 2);
+      ctx.moveTo(core.x, core.y);
+      ctx.lineTo(n.x, n.y);
       ctx.stroke();
+    });
+
+    // Draggable synapse nodes
+    s.nodes.forEach((n, idx) => {
+      ctx.save();
+      ctx.globalAlpha = isIntangible ? 0.35 : 1;
+      ctx.fillStyle = idx === 2 ? '#facc15' : '#ca8a04';
+      ctx.strokeStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, idx === 2 ? 16 : 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '9px monospace';
+      ctx.fillText(n.label, n.x - 24, n.y - 16);
+      ctx.restore();
     });
 
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
     ctx.font = '10px monospace';
-    ctx.fillText(
-      `HOLD CLICK TO FIRE MIND STONE BEAM // HOLD PHASE DENSITY TO PASS THROUGH FIRE`,
-      14,
-      22
-    );
+    ctx.fillText('DRAG NEURAL NODES // ADJUST DENSITY TO PHASE PROJECTILES OR DEFLECT AT DIAMOND', 14, 22);
   }, []);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 font-mono-hud">
       <div className="relative h-64 w-full border border-white/10 bg-[#070604] overflow-hidden">
         <canvas
           ref={canvasRef}
-          onPointerMove={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            arenaRef.current.cursorX = e.clientX - rect.left;
-            arenaRef.current.cursorY = e.clientY - rect.top;
-          }}
           onPointerDown={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
-            arenaRef.current.cursorX = e.clientX - rect.left;
-            arenaRef.current.cursorY = e.clientY - rect.top;
-            arenaRef.current.firing = true;
-            soundEngine.playHeroSignature({ id: 'vision' });
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const idx = simRef.current.nodes.findIndex((n) => Math.hypot(n.x - x, n.y - y) < 24);
+            if (idx !== -1) {
+              simRef.current.dragIdx = idx;
+              e.currentTarget.setPointerCapture(e.pointerId);
+            }
           }}
-          onPointerUp={() => {
-            arenaRef.current.firing = false;
+          onPointerMove={(e) => {
+            if (simRef.current.dragIdx === -1) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const n = simRef.current.nodes[simRef.current.dragIdx];
+            n.x = Math.max(30, Math.min(rect.width - 30, e.clientX - rect.left));
+            n.y = Math.max(35, Math.min(rect.height - 20, e.clientY - rect.top));
           }}
-          onPointerLeave={() => {
-            arenaRef.current.firing = false;
-          }}
-          className="w-full h-full cursor-crosshair touch-none"
+          onPointerUp={() => { simRef.current.dragIdx = -1; }}
+          className="w-full h-full cursor-grab touch-none"
         />
       </div>
 
-      <div className="flex items-center justify-between border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[11px] font-mono">
-        <button
-          type="button"
-          onPointerDown={() => setPhasing(true)}
-          onPointerUp={() => setPhasing(false)}
-          onPointerLeave={() => setPhasing(false)}
-          className={`px-4 py-1.5 border tracking-[0.18em] ${
-            phasing ? 'border-cyan-400 bg-cyan-500/20 text-white' : 'border-yellow-400/50 text-yellow-200'
-          }`}
-        >
-          {phasing ? 'INTANGIBLE PHASE ACTIVE' : 'HOLD TO PHASE DENSITY'}
-        </button>
-        <span className="text-yellow-300 tracking-[0.18em]">DRONES VAPORIZED: {destroyed}</span>
+      <div className="flex items-center gap-4 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[10px]">
+        <span className="text-sky-300">0.01 g/cm³ PHASE</span>
+        <input
+          type="range"
+          min={0}
+          max={100}
+          value={densityPct}
+          onChange={(e) => setDensityPct(Number(e.target.value))}
+          className="flex-1 accent-yellow-400"
+        />
+        <span className="text-yellow-300">500 g/cm³ DIAMOND</span>
       </div>
     </div>
   );

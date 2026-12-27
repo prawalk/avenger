@@ -90,7 +90,6 @@ export function ThorMjolnirLightningLab() {
       }
     }
 
-    // Background storm & Bifrost pedestal
     ctx.fillStyle = '#04060a';
     ctx.fillRect(0, 0, width, height);
 
@@ -101,40 +100,32 @@ export function ThorMjolnirLightningLab() {
     ctx.fillRect(0, 0, width, height);
     s.flash *= 0.88;
 
-    // Stone pedestal
     ctx.strokeStyle = 'rgba(255,255,255,0.16)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.ellipse(baseX, baseY + 26, 95, 18, 0, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Active lightning bolts
     for (let i = s.bolts.length - 1; i >= 0; i -= 1) {
       const b = s.bolts[i];
       b.life -= 0.06;
-      if (b.life <= 0) {
-        s.bolts.splice(i, 1);
-      } else {
-        drawLightning(ctx, b.x1, b.y1, b.x2, b.y2, 1, b.life, '#e0f2fe');
-      }
+      if (b.life <= 0) s.bolts.splice(i, 1);
+      else drawLightning(ctx, b.x1, b.y1, b.x2, b.y2, 1, b.life, '#e0f2fe');
     }
 
-    // Sparks
     for (let i = s.sparks.length - 1; i >= 0; i -= 1) {
       const sp = s.sparks[i];
       sp.x += sp.vx;
       sp.y += sp.vy;
       sp.vy += 0.12;
       sp.life -= 0.03;
-      if (sp.life <= 0) {
-        s.sparks.splice(i, 1);
-      } else {
+      if (sp.life <= 0) s.sparks.splice(i, 1);
+      else {
         ctx.fillStyle = `rgba(56, 189, 248, ${sp.life})`;
         ctx.fillRect(sp.x, sp.y, 2.5, 2.5);
       }
     }
 
-    // Mjolnir render
     const hx = s.hammerX;
     const hy = s.hammerY;
     const wobble = s.dragging && !candidateRef.current.liftable ? Math.sin(now * 0.08) * 3 : 0;
@@ -146,14 +137,12 @@ export function ThorMjolnirLightningLab() {
       ctx.shadowBlur = 24;
     }
 
-    // Leather grip & pommel
     ctx.fillStyle = '#4b3322';
     ctx.fillRect(-5, 8, 10, 46);
     ctx.strokeStyle = '#94a3b8';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(-5, 8, 10, 46);
 
-    // Uru Hammerhead
     const headGrad = ctx.createLinearGradient(-34, -22, 34, 14);
     headGrad.addColorStop(0, '#94a3b8');
     headGrad.addColorStop(0.5, '#cbd5e1');
@@ -166,7 +155,6 @@ export function ThorMjolnirLightningLab() {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Triquetra engraving
     ctx.strokeStyle = s.lifted ? '#38bdf8' : 'rgba(15,23,42,0.75)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
@@ -238,34 +226,27 @@ export function ThorMjolnirLightningLab() {
     }
   };
 
-  const handlePointerUp = () => {
-    stateRef.current.dragging = false;
-  };
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2">
-        {THOR_CANDIDATES.map((c) => {
-          const active = c.id === candidate.id;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setCandidate(c);
-                setStatusText(`${c.name} SELECTED — DRAG MJOLNIR TO TEST`);
-              }}
-              className={`px-3 py-1.5 text-[11px] font-mono tracking-[0.18em] border transition-colors ${
-                active
-                  ? 'bg-sky-500/15 border-sky-400 text-white'
-                  : 'bg-black/60 border-white/10 text-neutral-400 hover:text-white'
-              }`}
-            >
-              {c.name}
-            </button>
-          );
-        })}
+        {THOR_CANDIDATES.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setCandidate(c);
+              setStatusText(`${c.name} SELECTED — DRAG MJOLNIR TO TEST`);
+            }}
+            className={`px-3 py-1.5 text-[11px] font-mono-hud tracking-[0.18em] border transition-colors cursor-pointer ${
+              c.id === candidate.id
+                ? 'bg-sky-500/15 border-sky-400 text-white'
+                : 'bg-black/60 border-white/10 text-neutral-400 hover:text-white'
+            }`}
+          >
+            {c.name}
+          </button>
+        ))}
       </div>
 
       <div className="relative h-72 w-full border border-white/10 bg-[#04060a] overflow-hidden">
@@ -273,13 +254,13 @@ export function ThorMjolnirLightningLab() {
           ref={canvasRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
+          onPointerUp={() => { stateRef.current.dragging = false; }}
+          onPointerCancel={() => { stateRef.current.dragging = false; }}
           className="w-full h-full cursor-grab active:cursor-grabbing touch-none"
         />
       </div>
 
-      <div className="flex items-center justify-between text-[11px] font-mono tracking-[0.16em] text-sky-300 border border-white/10 bg-white/[0.02] px-4 py-2.5">
+      <div className="flex items-center justify-between text-[11px] font-mono-hud tracking-[0.16em] text-sky-300 border border-white/10 bg-white/[0.02] px-4 py-2.5">
         <span>{statusText}</span>
         <span className="text-neutral-400">ODIN ENCHANTMENT // LIVE PHYSICS</span>
       </div>
@@ -288,10 +269,10 @@ export function ThorMjolnirLightningLab() {
 }
 
 const STRANGE_DIMENSIONS = [
-  { id: 'ny', name: 'NEW YORK SANCTUM', img: '/images/gallery/doctor-strange/1.jpg', tint: 'rgba(245,158,11,0.22)' },
-  { id: 'kamar', name: 'KAMAR-TAJ COURTYARD', img: '/images/gallery/doctor-strange/2.jpg', tint: 'rgba(251,146,60,0.22)' },
-  { id: 'titan', name: 'TITAN RUINS', img: '/images/gallery/doctor-strange/3.jpg', tint: 'rgba(234,88,12,0.22)' },
-  { id: 'mirror', name: 'MIRROR DIMENSION', img: '/images/gallery/doctor-strange/4.jpg', tint: 'rgba(56,189,248,0.2)' },
+  { id: 'ny', name: 'NEW YORK SANCTUM', img: '/images/gallery/doctor-strange/1.jpg' },
+  { id: 'kamar', name: 'KAMAR-TAJ COURTYARD', img: '/images/gallery/doctor-strange/2.jpg' },
+  { id: 'titan', name: 'TITAN RUINS', img: '/images/gallery/doctor-strange/3.jpg' },
+  { id: 'mirror', name: 'MIRROR DIMENSION', img: '/images/gallery/doctor-strange/4.jpg' },
 ];
 
 export function DoctorStrangePortalCanvas() {
@@ -334,11 +315,8 @@ export function DoctorStrangePortalCanvas() {
     ctx.fillStyle = '#050404';
     ctx.fillRect(0, 0, width, height);
 
-    if (!p.drawing) {
-      p.radius = Math.max(34, p.radius - 0.12);
-    }
+    if (!p.drawing) p.radius = Math.max(34, p.radius - 0.12);
 
-    // Destination portal interior clipped cleanly inside circular portal
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, p.radius, 0, Math.PI * 2);
@@ -360,45 +338,34 @@ export function DoctorStrangePortalCanvas() {
     }
     ctx.restore();
 
-    // Orbiting sparks around ring
-    const ringCount = 26;
-    for (let i = 0; i < ringCount; i += 1) {
-      const a = (i / ringCount) * Math.PI * 2 + now * 0.004;
+    for (let i = 0; i < 26; i += 1) {
+      const a = (i / 26) * Math.PI * 2 + now * 0.004;
       const r = p.radius + Math.sin(now * 0.01 + i) * 3;
-      const sx = cx + Math.cos(a) * r;
-      const sy = cy + Math.sin(a) * r;
       ctx.fillStyle = '#fbbf24';
       ctx.beginPath();
-      ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+      ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Fire trail sparks
     for (let i = p.sparks.length - 1; i >= 0; i -= 1) {
       const sp = p.sparks[i];
       sp.x += sp.vx;
       sp.y += sp.vy;
       sp.vy += 0.05;
       sp.life -= 0.028;
-      if (sp.life <= 0) {
-        p.sparks.splice(i, 1);
-      } else {
+      if (sp.life <= 0) p.sparks.splice(i, 1);
+      else {
         ctx.fillStyle = `rgba(245, 158, 11, ${sp.life})`;
         ctx.fillRect(sp.x, sp.y, 2.4, 2.4);
       }
     }
 
-    // Outer sling ring halo
     ctx.strokeStyle = 'rgba(245, 158, 11, 0.85)';
     ctx.lineWidth = 2.5;
-    ctx.shadowColor = '#f59e0b';
-    ctx.shadowBlur = 16;
     ctx.beginPath();
     ctx.arc(cx, cy, p.radius, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.shadowBlur = 0;
 
-    // Eye of Agamotto Time Stone rune ring driven by scrub slider
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(p.timeAngle);
@@ -456,7 +423,7 @@ export function DoctorStrangePortalCanvas() {
               soundEngine.playClick();
               setDimension(d);
             }}
-            className={`px-3 py-1.5 text-[11px] font-mono tracking-[0.16em] border ${
+            className={`px-3 py-1.5 text-[11px] font-mono-hud tracking-[0.16em] border cursor-pointer ${
               d.id === dimension.id
                 ? 'bg-amber-500/15 border-amber-400 text-white'
                 : 'bg-black/60 border-white/10 text-neutral-400 hover:text-white'
@@ -477,18 +444,12 @@ export function DoctorStrangePortalCanvas() {
             soundEngine.playHeroSignature({ id: 'doctor-strange' });
           }}
           onPointerMove={handleMove}
-          onPointerUp={() => {
-            portalRef.current.drawing = false;
-            portalRef.current.lastAngle = null;
-          }}
-          onPointerCancel={() => {
-            portalRef.current.drawing = false;
-          }}
+          onPointerUp={() => { portalRef.current.drawing = false; portalRef.current.lastAngle = null; }}
           className="w-full h-full cursor-crosshair touch-none"
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[11px] font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-4 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[11px] font-mono-hud">
         <div className="flex items-center gap-3 flex-1 min-w-[200px]">
           <span className="text-emerald-400 tracking-[0.16em]">TIME STONE SCRUB</span>
           <input
@@ -507,197 +468,192 @@ export function DoctorStrangePortalCanvas() {
   );
 }
 
-export function ScarletWitchWarpCanvas() {
-  const [eraMorph, setEraMorph] = useState(82);
-  const pointerRef = useRef({ x: -1000, y: -1000, active: false, morph: 82 });
+// SCARLET WITCH — INTERACTIVE SPRING-MASS PROBABILITY CLOTH MESH
+export function ScarletWitchHexCloth() {
+  const [hexMorph, setHexMorph] = useState(80);
+  const clothRef = useRef({
+    cols: 18,
+    rows: 10,
+    pts: [],
+    px: -999,
+    py: -999,
+    vx: 0,
+    vy: 0,
+    morph: 80,
+  });
+
   useEffect(() => {
-    pointerRef.current.morph = eraMorph;
-  }, [eraMorph]);
+    clothRef.current.morph = hexMorph;
+  }, [hexMorph]);
 
-  const canvasRef = useHiDpiCanvas((ctx, width, height, now) => {
-    const p = pointerRef.current;
-    const chaos = p.morph / 100;
+  const canvasRef = useHiDpiCanvas((ctx, width, height) => {
+    const cl = clothRef.current;
+    const { cols, rows, morph } = cl;
+    if (cl.pts.length !== cols * rows) {
+      cl.pts = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const rx = (c / (cols - 1)) * (width - 40) + 20;
+          const ry = (r / (rows - 1)) * (height - 40) + 20;
+          cl.pts.push({ rx, ry, x: rx, y: ry, vx: 0, vy: 0 });
+        }
+      }
+    }
 
-    ctx.fillStyle = chaos < 0.3 ? '#0c0c0c' : '#080306';
+    ctx.fillStyle = morph < 28 ? '#0a0a0c' : '#080306';
     ctx.fillRect(0, 0, width, height);
 
-    const cols = 16;
-    const rows = 9;
-    const cellW = width / cols;
-    const cellH = height / rows;
+    // Update cloth spring physics & cursor push/tear
+    cl.pts.forEach((pt) => {
+      const dx = pt.x - cl.px;
+      const dy = pt.y - cl.py;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 72 && dist > 0.1) {
+        const push = (1 - dist / 72) * (1.5 + morph * 0.04);
+        pt.vx += (dx / dist) * push + cl.vx * 0.15;
+        pt.vy += (dy / dist) * push + cl.vy * 0.15;
+      }
+      // Spring stitch back to equilibrium
+      pt.vx = (pt.vx + (pt.rx - pt.x) * 0.09) * 0.84;
+      pt.vy = (pt.vy + (pt.ry - pt.y) * 0.09) * 0.84;
+      pt.x += pt.vx;
+      pt.y += pt.vy;
+    });
 
-    const getPoint = (c, r) => {
-      let x = c * cellW;
-      let y = r * cellH;
-      if (p.active) {
-        const dx = x - p.x;
-        const dy = y - p.y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 140) {
-          const pull = (1 - dist / 140) * (24 + chaos * 24);
-          x += (dx / (dist || 1)) * pull * Math.sin(now * 0.008);
-          y += (dy / (dist || 1)) * pull * Math.cos(now * 0.008);
+    // Draw crimson hex cloth lines
+    ctx.strokeStyle = morph < 28 ? 'rgba(212,212,216,0.4)' : 'rgba(225, 29, 72, 0.72)';
+    ctx.lineWidth = 1.25;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cur = cl.pts[r * cols + c];
+        if (c < cols - 1) {
+          const right = cl.pts[r * cols + (c + 1)];
+          const stretch = Math.hypot(right.x - cur.x, right.y - cur.y);
+          if (stretch < 78) {
+            ctx.beginPath();
+            ctx.moveTo(cur.x, cur.y);
+            ctx.lineTo(right.x, right.y);
+            ctx.stroke();
+          }
+        }
+        if (r < rows - 1) {
+          const down = cl.pts[(r + 1) * cols + c];
+          const stretch = Math.hypot(down.x - cur.x, down.y - cur.y);
+          if (stretch < 78) {
+            ctx.beginPath();
+            ctx.moveTo(cur.x, cur.y);
+            ctx.lineTo(down.x, down.y);
+            ctx.stroke();
+          }
         }
       }
-      if (chaos > 0.45) {
-        x += Math.sin(now * 0.004 + r * 0.8) * chaos * 7;
-        y += Math.cos(now * 0.004 + c * 0.7) * chaos * 7;
-      }
-      return [x, y];
-    };
-
-    const drawGridPass = (offsetX, stroke) => {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1;
-      for (let r = 0; r <= rows; r += 1) {
-        ctx.beginPath();
-        for (let c = 0; c <= cols; c += 1) {
-          const [px, py] = getPoint(c, r);
-          if (c === 0) ctx.moveTo(px + offsetX, py);
-          else ctx.lineTo(px + offsetX, py);
-        }
-        ctx.stroke();
-      }
-      for (let c = 0; c <= cols; c += 1) {
-        ctx.beginPath();
-        for (let r = 0; r <= rows; r += 1) {
-          const [px, py] = getPoint(c, r);
-          if (r === 0) ctx.moveTo(px + offsetX, py);
-          else ctx.lineTo(px + offsetX, py);
-        }
-        ctx.stroke();
-      }
-    };
-
-    if (chaos > 0.35) {
-      drawGridPass(-chaos * 4, 'rgba(225, 29, 72, 0.42)');
-      drawGridPass(chaos * 4, 'rgba(56, 189, 248, 0.25)');
-    }
-    drawGridPass(0, chaos < 0.3 ? 'rgba(212,212,216,0.35)' : 'rgba(244,63,94,0.65)');
-
-    if (p.active) {
-      const grad = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, 110);
-      grad.addColorStop(0, `rgba(225, 29, 72, ${0.45 + chaos * 0.3})`);
-      grad.addColorStop(1, 'rgba(225, 29, 72, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 110, 0, Math.PI * 2);
-      ctx.fill();
     }
 
-    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
     ctx.font = '10px monospace';
-    const label =
-      chaos < 0.25
-        ? '1950s BLACK & WHITE SITCOM REALITY'
-        : chaos < 0.6
-          ? '1990s WANDAVISION HEX SHIFT'
-          : 'FULL SCARLET WITCH CHAOS REALITY WARP';
-    ctx.fillText(`MOVE / DRAG TO BEND REALITY GRID // ${label}`, 14, 22);
+    ctx.fillText('DRAG OR SWIPE THROUGH PROBABILITY CLOTH TO TEAR & RE-STITCH HEX REALITY', 14, 22);
   }, []);
 
   return (
     <div className="space-y-4">
-      <div className="relative h-72 w-full border border-white/10 bg-[#080306] overflow-hidden">
+      <div className="relative h-68 w-full border border-white/10 bg-[#080306] overflow-hidden">
         <canvas
           ref={canvasRef}
           onPointerMove={(e) => {
             const rect = e.currentTarget.getBoundingClientRect();
-            pointerRef.current.x = e.clientX - rect.left;
-            pointerRef.current.y = e.clientY - rect.top;
-            pointerRef.current.active = true;
+            const nx = e.clientX - rect.left;
+            const ny = e.clientY - rect.top;
+            clothRef.current.vx = nx - (clothRef.current.px < 0 ? nx : clothRef.current.px);
+            clothRef.current.vy = ny - (clothRef.current.py < 0 ? ny : clothRef.current.py);
+            clothRef.current.px = nx;
+            clothRef.current.py = ny;
           }}
           onPointerDown={() => soundEngine.playHeroSignature({ id: 'scarlet-witch' })}
           onPointerLeave={() => {
-            pointerRef.current.active = false;
+            clothRef.current.px = -999;
+            clothRef.current.py = -999;
           }}
           className="w-full h-full cursor-crosshair touch-none"
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[11px] font-mono">
-        <span className="text-rose-400 tracking-[0.16em]">HEX REALITY MORPH</span>
+      <div className="flex items-center gap-4 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[11px] font-mono-hud">
+        <span className="text-rose-400 tracking-[0.16em]">HEX DISTORTION</span>
         <input
           type="range"
           min={0}
           max={100}
-          value={eraMorph}
-          onChange={(e) => setEraMorph(Number(e.target.value))}
+          value={hexMorph}
+          onChange={(e) => setHexMorph(Number(e.target.value))}
           className="flex-1 accent-rose-500"
         />
-        <span className="text-neutral-300 tracking-[0.16em]">{eraMorph}% CHAOS</span>
+        <span className="text-neutral-300">{hexMorph}%</span>
       </div>
     </div>
   );
 }
 
-export function ShangChiRingsSandbox() {
-  const [stance, setStance] = useState('ORBIT SHIELD');
-  const stanceRef = useRef(stance);
-  useEffect(() => {
-    stanceRef.current = stance;
-  }, [stance]);
-
-  const stateRef = useRef({
-    targetX: 280,
-    targetY: 140,
+// SHANG-CHI — FLUID VERLET SILK RIBBONS + TEN RINGS ORBIT PHYSICS
+export function ShangChiSilkRingsLab() {
+  const simRef = useRef({
+    mx: 260,
+    my: 130,
+    lastX: 260,
+    lastY: 130,
+    ribbon: Array.from({ length: 18 }, (_, i) => ({ x: 260 - i * 8, y: 130 })),
+    rings: Array.from({ length: 10 }, () => ({ x: 260, y: 130, vx: 0, vy: 0 })),
     waves: [],
-    rings: Array.from({ length: 10 }, (_, idx) => ({
-      x: 200 + idx * 14,
-      y: 140,
-      vx: 0,
-      vy: 0,
-    })),
   });
 
   const canvasRef = useHiDpiCanvas((ctx, width, height, now) => {
-    const s = stateRef.current;
+    const s = simRef.current;
     ctx.fillStyle = '#060504';
     ctx.fillRect(0, 0, width, height);
 
-    s.rings.forEach((ring, i) => {
-      let goalX = s.targetX;
-      let goalY = s.targetY;
-      if (stanceRef.current === 'ORBIT SHIELD') {
-        const ang = now * 0.004 + (i / 10) * Math.PI * 2;
-        goalX = s.targetX + Math.cos(ang) * 58;
-        goalY = s.targetY + Math.sin(ang) * 58;
-      } else if (stanceRef.current === 'WHIP LASH') {
-        const prev = i === 0 ? { x: s.targetX, y: s.targetY } : s.rings[i - 1];
-        goalX = prev.x;
-        goalY = prev.y;
-      } else {
-        const ang = now * 0.005 + i * 0.65;
-        const rad = 14 + i * 8;
-        goalX = s.targetX + Math.cos(ang) * rad;
-        goalY = s.targetY + Math.sin(ang) * rad;
-      }
+    // Update Verlet flowing Ta Lo silk ribbon
+    s.ribbon[0].x += (s.mx - s.ribbon[0].x) * 0.35;
+    s.ribbon[0].y += (s.my - s.ribbon[0].y) * 0.35;
+    for (let i = 1; i < s.ribbon.length; i++) {
+      const prev = s.ribbon[i - 1];
+      const cur = s.ribbon[i];
+      cur.x += (prev.x - cur.x) * 0.28 + Math.sin(now * 0.005 + i * 0.4) * 0.8;
+      cur.y += (prev.y - cur.y) * 0.28 + Math.cos(now * 0.005 + i * 0.4) * 0.8;
+    }
 
-      ring.vx = (ring.vx + (goalX - ring.x) * 0.2) * 0.72;
-      ring.vy = (ring.vy + (goalY - ring.y) * 0.2) * 0.72;
+    ctx.strokeStyle = 'rgba(220, 38, 38, 0.75)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    s.ribbon.forEach((pt, idx) => {
+      if (idx === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+
+    // Update Ten Rings orbiting cursor
+    s.rings.forEach((ring, i) => {
+      const ang = now * 0.0045 + (i / 10) * Math.PI * 2;
+      const gx = s.mx + Math.cos(ang) * 54;
+      const gy = s.my + Math.sin(ang) * 54;
+      ring.vx = (ring.vx + (gx - ring.x) * 0.22) * 0.74;
+      ring.vy = (ring.vy + (gy - ring.y) * 0.22) * 0.74;
       ring.x += ring.vx;
       ring.y += ring.vy;
 
-      ctx.save();
       ctx.strokeStyle = '#f59e0b';
-      ctx.shadowColor = '#d97706';
-      ctx.shadowBlur = 14;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.arc(ring.x, ring.y, 13, 0, Math.PI * 2);
+      ctx.arc(ring.x, ring.y, 12, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
     });
 
-    for (let i = s.waves.length - 1; i >= 0; i -= 1) {
+    for (let i = s.waves.length - 1; i >= 0; i--) {
       const w = s.waves[i];
       w.r += 7;
       w.alpha -= 0.035;
-      if (w.alpha <= 0) {
-        s.waves.splice(i, 1);
-      } else {
+      if (w.alpha <= 0) s.waves.splice(i, 1);
+      else {
         ctx.strokeStyle = `rgba(251, 191, 36, ${w.alpha})`;
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
         ctx.stroke();
@@ -706,74 +662,67 @@ export function ShangChiRingsSandbox() {
 
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
     ctx.font = '10px monospace';
-    ctx.fillText('MOVE CURSOR TO COMMAND ALL 10 RINGS // CLICK TO DETONATE SHOCKWAVE', 14, 22);
+    ctx.fillText('WEAVE SILK FLOW WITH CURSOR // WHIP FAST OR CLICK TO CLASH THE TEN RINGS', 14, 22);
   }, []);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        {['ORBIT SHIELD', 'WHIP LASH', 'DRAGON SPIRAL'].map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            onClick={() => {
-              soundEngine.playClick();
-              setStance(mode);
-            }}
-            className={`px-3 py-1.5 text-[11px] font-mono tracking-[0.18em] border ${
-              stance === mode
-                ? 'bg-amber-500/15 border-amber-400 text-white'
-                : 'bg-black/60 border-white/10 text-neutral-400 hover:text-white'
-            }`}
-          >
-            {mode}
-          </button>
-        ))}
-      </div>
-
-      <div className="relative h-72 w-full border border-white/10 bg-[#060504] overflow-hidden">
-        <canvas
-          ref={canvasRef}
-          onPointerMove={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            stateRef.current.targetX = e.clientX - rect.left;
-            stateRef.current.targetY = e.clientY - rect.top;
-          }}
-          onPointerDown={(e) => {
-            const rect = e.currentTarget.getBoundingClientRect();
-            stateRef.current.waves.push({
-              x: e.clientX - rect.left,
-              y: e.clientY - rect.top,
-              r: 12,
-              alpha: 1,
-            });
-            soundEngine.playClang(1.1);
-          }}
-          className="w-full h-full cursor-crosshair touch-none"
-        />
-      </div>
+    <div className="relative h-72 w-full border border-white/10 bg-[#060504] overflow-hidden">
+      <canvas
+        ref={canvasRef}
+        onPointerMove={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const nx = e.clientX - rect.left;
+          const ny = e.clientY - rect.top;
+          const spd = Math.hypot(nx - simRef.current.lastX, ny - simRef.current.lastY);
+          if (spd > 42 && simRef.current.waves.length < 4) {
+            simRef.current.waves.push({ x: nx, y: ny, r: 14, alpha: 0.9 });
+            soundEngine.playClang(1.15);
+          }
+          simRef.current.lastX = nx;
+          simRef.current.lastY = ny;
+          simRef.current.mx = nx;
+          simRef.current.my = ny;
+        }}
+        onPointerDown={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          simRef.current.waves.push({
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+            r: 14,
+            alpha: 1,
+          });
+          soundEngine.playClang(1.1);
+        }}
+        className="w-full h-full cursor-crosshair touch-none"
+      />
     </div>
   );
 }
 
-export function CaptainMarvelBinaryReactor() {
-  const [energy, setEnergy] = useState(20);
-  const [holding, setHolding] = useState(false);
-
+// CAPTAIN MARVEL — PHOTON GRAVITY-WELL & ORBITAL SLINGSHOT
+export function CaptainMarvelGravityOrbits() {
+  const [corePct, setCorePct] = useState(18);
   const simRef = useRef({
-    holding: false,
-    charge: 20,
-    flash: 0,
-    bolts: [],
+    dragStart: null,
+    dragCur: null,
+    orbiters: Array.from({ length: 14 }, (_, idx) => {
+      const a = (idx / 14) * Math.PI * 2;
+      const r = 70 + (idx % 3) * 28;
+      return {
+        x: 240 + Math.cos(a) * r,
+        y: 135 + Math.sin(a) * r,
+        vx: -Math.sin(a) * 2.4,
+        vy: Math.cos(a) * 2.4,
+      };
+    }),
+    flare: 0,
+    energy: 18,
   });
-  useEffect(() => {
-    simRef.current.holding = holding;
-  }, [holding]);
 
   useEffect(() => {
     const id = setInterval(() => {
-      setEnergy(Math.round(simRef.current.charge));
-    }, 100);
+      setCorePct(Math.round(simRef.current.energy));
+    }, 120);
     return () => clearInterval(id);
   }, []);
 
@@ -781,79 +730,60 @@ export function CaptainMarvelBinaryReactor() {
     const s = simRef.current;
     const cx = width * 0.5;
     const cy = height * 0.5;
-
     ctx.fillStyle = '#04060c';
     ctx.fillRect(0, 0, width, height);
 
-    if (Math.random() < 0.14) {
-      const fromLeft = Math.random() < 0.5;
-      s.bolts.push({
-        x: fromLeft ? -10 : width + 10,
-        y: Math.random() * height,
-        vx: fromLeft ? 4.2 : -4.2,
-        vy: (cy - Math.random() * height) * 0.014,
-      });
-    }
+    s.orbiters.forEach((p) => {
+      const dx = cx - p.x;
+      const dy = cy - p.y;
+      const distSq = Math.max(420, dx * dx + dy * dy);
+      const force = 520 / distSq;
+      const dist = Math.sqrt(distSq);
+      p.vx += (dx / dist) * force;
+      p.vy += (dy / dist) * force;
+      p.x += p.vx;
+      p.y += p.vy;
 
-    for (let i = s.bolts.length - 1; i >= 0; i -= 1) {
-      const b = s.bolts[i];
-      if (s.holding) {
-        const dx = cx - b.x;
-        const dy = cy - b.y;
-        b.vx += dx * 0.018;
-        b.vy += dy * 0.018;
-      }
-      b.x += b.vx;
-      b.y += b.vy;
-
-      ctx.strokeStyle = '#60a5fa';
-      ctx.lineWidth = 2.5;
+      ctx.fillStyle = '#fde047';
       ctx.beginPath();
-      ctx.moveTo(b.x, b.y);
-      ctx.lineTo(b.x - b.vx * 3, b.y - b.vy * 3);
-      ctx.stroke();
+      ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    });
 
-      if (Math.hypot(b.x - cx, b.y - cy) < 38) {
-        s.bolts.splice(i, 1);
-        if (s.holding) {
-          s.charge = Math.min(100, s.charge + 5);
-        }
-      } else if (b.x < -30 || b.x > width + 30) {
-        s.bolts.splice(i, 1);
-      }
+    if (s.dragStart && s.dragCur) {
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(s.dragStart.x, s.dragStart.y);
+      ctx.lineTo(s.dragCur.x, s.dragCur.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
 
-    const coreRadius = 26 + (s.charge / 100) * 32;
-    const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, coreRadius * 2.5);
-    glow.addColorStop(0, '#fef08a');
-    glow.addColorStop(0.45, 'rgba(234, 179, 8, 0.7)');
-    glow.addColorStop(1, 'rgba(234, 179, 8, 0)');
-    ctx.fillStyle = glow;
+    const rCore = 18 + (s.energy / 100) * 24;
+    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, rCore * 2.2);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.45, 'rgba(234, 179, 8, 0.8)');
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(cx, cy, coreRadius * 2.5, 0, Math.PI * 2);
+    ctx.arc(cx, cy, rCore * 2.2, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.arc(cx, cy, coreRadius * 0.45, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (s.flash > 0.02) {
-      ctx.fillStyle = `rgba(254, 240, 138, ${s.flash})`;
+    if (s.flare > 0.02) {
+      ctx.fillStyle = `rgba(254, 240, 138, ${s.flare})`;
       ctx.fillRect(0, 0, width, height);
-      s.flash *= 0.85;
+      s.flare *= 0.86;
     }
 
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
     ctx.font = '10px monospace';
-    ctx.fillText('HOLD TO ABSORB KREE PHOTON BOLTS // RELEASE AT 100% FOR BINARY SUPERNOVA', 14, 22);
+    ctx.fillText('DRAG TO SLINGSHOT PHOTON STREAMS INTO GRAVITY ORBIT AROUND CORE', 14, 22);
   }, []);
 
-  const triggerSupernova = () => {
-    const s = simRef.current;
-    s.flash = 0.95;
-    s.bolts = [];
-    s.charge = 15;
+  const triggerFlare = () => {
+    simRef.current.flare = 0.95;
+    simRef.current.energy = 15;
     soundEngine.playGlassShatter();
   };
 
@@ -862,202 +792,245 @@ export function CaptainMarvelBinaryReactor() {
       <div className="relative h-72 w-full border border-white/10 bg-[#04060c] overflow-hidden">
         <canvas
           ref={canvasRef}
-          onPointerDown={() => {
-            setHolding(true);
-            soundEngine.playServo();
+          onPointerDown={(e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+            simRef.current.dragStart = pt;
+            simRef.current.dragCur = pt;
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            if (!simRef.current.dragStart) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            simRef.current.dragCur = { x: e.clientX - rect.left, y: e.clientY - rect.top };
           }}
           onPointerUp={() => {
-            setHolding(false);
-            if (simRef.current.charge >= 90) {
-              triggerSupernova();
+            const s = simRef.current;
+            if (!s.dragStart || !s.dragCur) return;
+            const vx = (s.dragStart.x - s.dragCur.x) * 0.06 || 2.1;
+            const vy = (s.dragStart.y - s.dragCur.y) * 0.06 || -1.6;
+            for (let i = 0; i < 4; i++) {
+              s.orbiters.push({
+                x: s.dragStart.x + (Math.random() - 0.5) * 14,
+                y: s.dragStart.y + (Math.random() - 0.5) * 14,
+                vx: vx + (Math.random() - 0.5) * 0.4,
+                vy: vy + (Math.random() - 0.5) * 0.4,
+              });
             }
+            if (s.orbiters.length > 65) s.orbiters.splice(0, s.orbiters.length - 65);
+            s.energy = Math.min(100, s.energy + 12);
+            soundEngine.playServo();
+            s.dragStart = null;
+            s.dragCur = null;
           }}
-          onPointerLeave={() => setHolding(false)}
-          className="w-full h-full cursor-pointer touch-none"
+          className="w-full h-full cursor-crosshair touch-none"
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[11px] font-mono">
-        <div className="flex items-center gap-3 flex-1 min-w-[180px]">
-          <span className="text-yellow-300 tracking-[0.16em]">PHOTON CHARGE: {energy}%</span>
-          <div className="flex-1 h-1.5 bg-white/10 overflow-hidden">
-            <div className="h-full bg-yellow-400 transition-all" style={{ width: `${energy}%` }} />
-          </div>
-        </div>
+      <div className="flex items-center justify-between gap-4 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[11px] font-mono-hud">
+        <span className="text-yellow-300 tracking-[0.16em]">ORBITAL CORE CHARGE: {corePct}%</span>
         <button
           type="button"
-          onClick={triggerSupernova}
-          className="px-3.5 py-1.5 border border-yellow-400/60 bg-yellow-500/15 text-yellow-200 tracking-[0.18em] hover:bg-yellow-500/25"
+          onClick={triggerFlare}
+          className="px-3.5 py-1.5 border border-yellow-400/60 bg-yellow-500/15 text-yellow-200 tracking-[0.18em] cursor-pointer"
         >
-          IGNITE BINARY
+          BINARY SOLAR FLARE
         </button>
       </div>
     </div>
   );
 }
 
-const AWESOME_MIX = [
-  { title: 'COME AND GET YOUR LOVE', artist: 'REDBONE // MORAG VAULT', bpm: 108 },
-  { title: 'HOOKED ON A FEELING', artist: 'BLUE SWEDE // KYLN ESCAPE', bpm: 118 },
-  { title: 'THE CHAIN', artist: 'FLEETWOOD MAC // EGO CORE', bpm: 151 },
+// STAR-LORD — PLAYABLE DUAL-REEL WALKMAN SYNTH DECK
+const WALKMAN_TRACKS = [
+  { title: 'AWESOME MIX VOL. 1 // MORAG', notes: [130.81, 155.56, 174.61, 196.0], sector: 'ANDROMEDA-M31' },
+  { title: 'REDLINE HYPER-JUMP // KNOWHERE', notes: [110.0, 130.81, 146.83, 164.81], sector: 'KNOWHERE-09' },
+  { title: 'SOVEREIGN SYNTH // EGO CORE', notes: [146.83, 174.61, 196.0, 220.0], sector: 'BERHART-X7' },
 ];
 
-export function StarLordWalkmanAndGuns() {
-  const [deckMode, setDeckMode] = useState('PLAY');
-  const [trackIndex, setTrackIndex] = useState(0);
-  const [gunMode, setGunMode] = useState('PLASMA');
-  const [score, setScore] = useState(0);
+export function StarLordSynthWalkman() {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [trackIdx, setTrackIdx] = useState(0);
+  const [pitchPct, setPitchPct] = useState(100);
+  const [cutoffHz, setCutoffHz] = useState(1400);
+  const synthRef = useRef({ ctx: null, filter: null, step: 0, vu: [0.3, 0.45, 0.25, 0.5] });
+  const paramsRef = useRef({ isPlaying, trackIdx, pitchPct, cutoffHz });
 
-  const deckRef = useRef({
-    playing: true,
-    reelAngle: 0,
-    gunMode: 'PLASMA',
-    targets: [
-      { x: 90, y: 70, vx: 1.5, vy: 1.1 },
-      { x: 240, y: 120, vx: -1.8, vy: 1.3 },
-      { x: 360, y: 80, vx: 1.2, vy: -1.4 },
-    ],
-    shots: [],
-  });
   useEffect(() => {
-    deckRef.current.playing = deckMode === 'PLAY';
-    deckRef.current.gunMode = gunMode;
-  }, [deckMode, gunMode]);
+    paramsRef.current = { isPlaying, trackIdx, pitchPct, cutoffHz };
+    if (synthRef.current.filter && synthRef.current.ctx) {
+      synthRef.current.filter.frequency.setValueAtTime(
+        cutoffHz,
+        synthRef.current.ctx.currentTime
+      );
+    }
+  }, [isPlaying, trackIdx, pitchPct, cutoffHz]);
 
+  useEffect(() => {
+    if (!isPlaying || soundEngine.isMuted) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    if (!synthRef.current.ctx) {
+      const ctx = new AudioCtx();
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = paramsRef.current.cutoffHz;
+      filter.connect(ctx.destination);
+      synthRef.current.ctx = ctx;
+      synthRef.current.filter = filter;
+    }
+
+    const ctx = synthRef.current.ctx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+    const timer = setInterval(() => {
+      if (soundEngine.isMuted || !paramsRef.current.isPlaying) return;
+      const track = WALKMAN_TRACKS[paramsRef.current.trackIdx];
+      const baseNote = track.notes[synthRef.current.step % track.notes.length];
+      synthRef.current.step += 1;
+
+      const freq = baseNote * (paramsRef.current.pitchPct / 100);
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.065, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+      osc.connect(gain).connect(synthRef.current.filter);
+      osc.start(now);
+      osc.stop(now + 0.21);
+
+      synthRef.current.vu = synthRef.current.vu.map(() => 0.25 + Math.random() * 0.72);
+    }, 210);
+
+    return () => clearInterval(timer);
+  }, [isPlaying]);
+
+  useEffect(() => {
+    const synth = synthRef.current;
+    return () => {
+      if (synth.ctx) {
+        synth.ctx.close().catch(() => {});
+        synth.ctx = null;
+      }
+    };
+  }, []);
+
+  const reelAngleRef = useRef(0);
   const canvasRef = useHiDpiCanvas((ctx, width, height) => {
-    const d = deckRef.current;
     ctx.fillStyle = '#07040a';
     ctx.fillRect(0, 0, width, height);
 
-    if (d.playing) {
-      d.reelAngle += 0.06;
+    if (paramsRef.current.isPlaying) {
+      reelAngleRef.current += 0.055 * (paramsRef.current.pitchPct / 100);
     }
 
-    // Mini Walkman reel widget top-right
-    ctx.strokeStyle = 'rgba(217, 70, 239, 0.55)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(width - 135, 12, 122, 46);
-    [width - 102, width - 46].forEach((rx) => {
-      ctx.beginPath();
-      ctx.arc(rx, 35, 11, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(rx, 35);
-      ctx.lineTo(rx + Math.cos(d.reelAngle) * 10, 35 + Math.sin(d.reelAngle) * 10);
-      ctx.stroke();
-    });
+    // Starfield hyperspace streaks
+    ctx.fillStyle = 'rgba(232, 121, 249, 0.35)';
+    for (let i = 0; i < 36; i++) {
+      const x = ((i * 71 + reelAngleRef.current * 140) % width);
+      const y = (i * 43) % height;
+      ctx.fillRect(x, y, paramsRef.current.isPlaying ? 10 : 2, 1.5);
+    }
 
-    // Moving alien drone targets
-    d.targets.forEach((t) => {
-      t.x += t.vx;
-      t.y += t.vy;
-      if (t.x < 30 || t.x > width - 30) t.vx *= -1;
-      if (t.y < 40 || t.y > height - 24) t.vy *= -1;
+    // Walkman cassette housing
+    const cx = width * 0.5;
+    const cy = height * 0.52;
+    ctx.strokeStyle = '#d946ef';
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(cx - 120, cy - 64, 240, 128);
+    ctx.fillStyle = 'rgba(217, 70, 239, 0.06)';
+    ctx.fillRect(cx - 120, cy - 64, 240, 128);
 
-      ctx.strokeStyle = '#e879f9';
+    // Dual spinning tape reels
+    [cx - 54, cx + 54].forEach((rx) => {
+      ctx.strokeStyle = '#f0abfc';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(t.x, t.y, 16, 0, Math.PI * 2);
+      ctx.arc(rx, cy - 6, 26, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = 'rgba(217, 70, 239, 0.25)';
-      ctx.fill();
+
+      for (let k = 0; k < 3; k++) {
+        const a = reelAngleRef.current + (k / 3) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(rx, cy - 6);
+        ctx.lineTo(rx + Math.cos(a) * 23, cy - 6 + Math.sin(a) * 23);
+        ctx.stroke();
+      }
     });
 
-    for (let i = d.shots.length - 1; i >= 0; i -= 1) {
-      const sh = d.shots[i];
-      sh.life -= 0.07;
-      if (sh.life <= 0) {
-        d.shots.splice(i, 1);
-      } else {
-        ctx.strokeStyle = sh.color;
-        ctx.globalAlpha = sh.life;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(width * 0.5, height);
-        ctx.lineTo(sh.x, sh.y);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-    }
-
-    ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    ctx.font = '10px monospace';
-    ctx.fillText(`CLICK DRONES TO FIRE QUAD BLASTER // MODE: ${d.gunMode}`, 14, 22);
+    // Analog VU meters bottom right
+    synthRef.current.vu.forEach((v, idx) => {
+      const bx = width - 74 + idx * 14;
+      const bh = (paramsRef.current.isPlaying ? v : 0.15) * 44;
+      ctx.fillStyle = '#e879f9';
+      ctx.fillRect(bx, height - 16 - bh, 8, bh);
+    });
   }, []);
 
-  const fireBlaster = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const d = deckRef.current;
-    const color = gunMode === 'PLASMA' ? '#f472b6' : gunMode === 'CRYO' ? '#38bdf8' : '#fbbf24';
-    d.shots.push({ x, y, life: 1, color });
-    soundEngine.playGunshot();
-
-    d.targets.forEach((t) => {
-      if (Math.hypot(t.x - x, t.y - y) < 26) {
-        setScore((prev) => prev + 1);
-        t.x = 40 + Math.random() * (rect.width - 80);
-        t.y = 50 + Math.random() * (rect.height - 80);
-      }
-    });
-  };
-
-  const track = AWESOME_MIX[trackIndex];
+  const track = WALKMAN_TRACKS[trackIdx];
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-white/10 bg-black/70 px-4 py-2.5 text-[11px] font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-white/10 bg-black/70 px-4 py-2.5 text-[11px] font-mono-hud">
         <div>
-          <div className="text-fuchsia-300 tracking-[0.18em]">WALKMAN // {track.title}</div>
-          <div className="text-neutral-500 text-[10px]">{track.artist}</div>
+          <div className="text-fuchsia-300 tracking-[0.18em]">{track.title}</div>
+          <div className="text-neutral-500 text-[10px]">JUMP SECTOR: {track.sector}</div>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {['PLAY', 'PAUSE', 'REW', 'FF', 'EJECT'].map((btn) => (
-            <button
-              key={btn}
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                if (btn === 'FF') setTrackIndex((i) => (i + 1) % AWESOME_MIX.length);
-                else if (btn === 'REW') setTrackIndex((i) => (i - 1 + AWESOME_MIX.length) % AWESOME_MIX.length);
-                else setDeckMode(btn);
-              }}
-              className={`px-2.5 py-1 border tracking-[0.14em] ${
-                deckMode === btn
-                  ? 'border-fuchsia-400 bg-fuchsia-500/15 text-white'
-                  : 'border-white/10 text-neutral-400 hover:text-white'
-              }`}
-            >
-              {btn}
-            </button>
-          ))}
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => setTrackIdx((i) => (i - 1 + WALKMAN_TRACKS.length) % WALKMAN_TRACKS.length)}
+            className="px-2.5 py-1 border border-white/15 text-neutral-300 hover:text-white cursor-pointer"
+          >
+            REW
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsPlaying((p) => !p)}
+            className={`px-3 py-1 border cursor-pointer ${
+              isPlaying ? 'border-fuchsia-400 bg-fuchsia-500/20 text-white' : 'border-white/25 text-white'
+            }`}
+          >
+            {isPlaying ? 'PAUSE SYNTH' : 'PLAY SYNTH'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setTrackIdx((i) => (i + 1) % WALKMAN_TRACKS.length)}
+            className="px-2.5 py-1 border border-white/15 text-neutral-300 hover:text-white cursor-pointer"
+          >
+            FF
+          </button>
         </div>
       </div>
 
-      <div className="relative h-64 w-full border border-white/10 bg-[#07040a] overflow-hidden">
-        <canvas ref={canvasRef} onPointerDown={fireBlaster} className="w-full h-full cursor-crosshair touch-none" />
-      </div>
+      <canvas ref={canvasRef} className="w-full h-56 border border-white/15 bg-[#07040a]" />
 
-      <div className="flex items-center justify-between text-[11px] font-mono border border-white/10 bg-white/[0.02] px-4 py-2">
-        <div className="flex gap-2">
-          {['PLASMA', 'CRYO', 'FIRE'].map((g) => (
-            <button
-              key={g}
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setGunMode(g);
-              }}
-              className={`px-2.5 py-1 border tracking-[0.16em] ${
-                gunMode === g ? 'border-fuchsia-400 bg-fuchsia-500/20 text-white' : 'border-white/10 text-neutral-400'
-              }`}
-            >
-              {g}
-            </button>
-          ))}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 border border-white/10 bg-white/[0.02] px-4 py-2.5 text-[10px] font-mono-hud">
+        <div className="flex items-center gap-3">
+          <span className="text-fuchsia-300">TAPE PITCH: {pitchPct}%</span>
+          <input
+            type="range"
+            min={70}
+            max={135}
+            value={pitchPct}
+            onChange={(e) => setPitchPct(Number(e.target.value))}
+            className="flex-1 accent-fuchsia-400"
+          />
         </div>
-        <span className="text-fuchsia-300 tracking-[0.18em]">DRONE HITS: {score}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-fuchsia-300">LO-FI EQ: {cutoffHz} Hz</span>
+          <input
+            type="range"
+            min={350}
+            max={2600}
+            value={cutoffHz}
+            onChange={(e) => setCutoffHz(Number(e.target.value))}
+            className="flex-1 accent-fuchsia-400"
+          />
+        </div>
       </div>
     </div>
   );

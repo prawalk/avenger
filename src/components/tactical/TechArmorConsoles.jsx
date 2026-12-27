@@ -1,81 +1,114 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { soundEngine } from '../../utils/soundEngine';
 import { useHiDpiCanvas } from './useHiDpiCanvas';
 
-// 1. IRON MAN — INTERACTIVE MARK LXXXV REPULSOR & FACEPLATE LAB
-export function IronManRepulsorLab() {
+// 1. IRON MAN — REAL-TIME ARMOR CUTAWAY PEEL SLIDER & FACEPLATE SERVO
+export function IronManCutawayLab() {
   const [faceplateClosed, setFaceplateClosed] = useState(true);
-  const [charge, setCharge] = useState(0);
-  const [heat, setHeat] = useState(12);
-  const holdingRef = useRef(false);
-  const chargeValRef = useRef(0);
-  const blastFlashRef = useRef(0);
+  const [peelPct, setPeelPct] = useState(48);
+  const peelRef = useRef(48);
+  useEffect(() => {
+    peelRef.current = peelPct;
+  }, [peelPct]);
 
   const canvasRef = useHiDpiCanvas((ctx, w, h, now) => {
     ctx.clearRect(0, 0, w, h);
-
-    if (holdingRef.current) {
-      chargeValRef.current = Math.min(100, chargeValRef.current + 1.8);
-      setCharge(Math.round(chargeValRef.current));
-    } else if (chargeValRef.current > 0) {
-      chargeValRef.current = Math.max(0, chargeValRef.current - 3);
-      setCharge(Math.round(chargeValRef.current));
-    }
-
+    const splitX = (peelRef.current / 100) * w;
     const cx = w * 0.5;
     const cy = h * 0.5;
-    const c = chargeValRef.current;
 
-    // Concentric Arc Reactor HUD circles
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
-    ctx.lineWidth = 1.2;
+    // Background schematic grid
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 28) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+
+    // LEFT OF PEEL: Outer Gold-Titanium Armor Plating
+    ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+    ctx.rect(0, 0, splitX, h);
+    ctx.clip();
+    const plateGrad = ctx.createLinearGradient(cx - 120, cy - 90, cx + 120, cy + 90);
+    plateGrad.addColorStop(0, '#7f1d1d');
+    plateGrad.addColorStop(0.55, '#991b1b');
+    plateGrad.addColorStop(1, '#ca8a04');
+    ctx.fillStyle = plateGrad;
+    ctx.beginPath();
+    ctx.roundRect(cx - 125, cy - 82, 250, 164, 18);
+    ctx.fill();
+    ctx.strokeStyle = '#fef08a';
+    ctx.lineWidth = 1.6;
     ctx.stroke();
+    ctx.restore();
 
-    // Glowing plasma core
-    const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 35 + c * 0.7);
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.35, '#38bdf8');
-    grad.addColorStop(1, 'transparent');
-    ctx.fillStyle = grad;
+    // RIGHT OF PEEL: Internal Nanotech Routing, Heat Sinks & Arc Reactor Core
+    ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, 35 + c * 0.7, 0, Math.PI * 2);
+    ctx.rect(splitX, 0, w - splitX, h);
+    ctx.clip();
+
+    // Nanotech trace lattice & thermal fins
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.lineWidth = 1.2;
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cx + i * 24, cy - 72);
+      ctx.lineTo(cx + i * 18, cy + 72);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(251, 146, 60, 0.55)';
+    for (let y = cy - 55; y <= cy + 55; y += 16) {
+      ctx.strokeRect(cx - 108, y, 42, 6);
+      ctx.strokeRect(cx + 66, y, 42, 6);
+    }
+
+    // Arc Reactor Core pulse
+    const pulse = 1 + Math.sin(now * 0.005) * 0.08;
+    const coreGrad = ctx.createRadialGradient(cx, cy, 4, cx, cy, 52 * pulse);
+    coreGrad.addColorStop(0, '#ffffff');
+    coreGrad.addColorStop(0.35, '#38bdf8');
+    coreGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 52 * pulse, 0, Math.PI * 2);
     ctx.fill();
 
-    // Blast beam flash on release
-    if (now - blastFlashRef.current < 420) {
-      const bAlpha = 1 - (now - blastFlashRef.current) / 420;
-      ctx.fillStyle = `rgba(224, 242, 254, ${bAlpha * 0.85})`;
-      ctx.fillRect(0, 0, w, h);
-    }
+    ctx.strokeStyle = '#bae6fd';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Vertical X-Ray Peel Laser Divider
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(splitX, 0);
+    ctx.lineTo(splitX, h);
+    ctx.stroke();
   }, []);
 
-  const startHold = () => {
-    holdingRef.current = true;
-    soundEngine.playHover(620);
-  };
-
-  const releaseHold = () => {
-    if (!holdingRef.current) return;
-    holdingRef.current = false;
-    if (chargeValRef.current >= 20) {
-      blastFlashRef.current = performance.now();
-      soundEngine.playHeroSignature({ id: 'iron-man' });
-      setHeat((h) => Math.min(100, h + Math.round(chargeValRef.current * 0.35)));
-    }
-    chargeValRef.current = 0;
-    setCharge(0);
-  };
+  const layerLabel =
+    peelPct < 25
+      ? 'OUTER GOLD-TITANIUM SHELL'
+      : peelPct < 55
+        ? 'NANOTECH CONDUIT ROUTING'
+        : peelPct < 80
+          ? 'THERMAL HEAT SINKS'
+          : 'RT ARC REACTOR CORE';
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud items-center">
-      {/* Interactive Mark 85 Helmet SVG + Toggle */}
-      <div className="lg:col-span-5 border border-white/10 bg-[#040406] p-5 flex flex-col items-center gap-4">
+      <div className="lg:col-span-4 border border-white/10 bg-[#040406] p-5 flex flex-col items-center gap-3">
         <div className="w-full flex justify-between text-[10px] text-neutral-400">
-          <span>MARK LXXXV HELMET</span>
+          <span>MK LXXXV SERVO</span>
           <span className={faceplateClosed ? 'text-sky-300' : 'text-amber-300'}>
-            {faceplateClosed ? 'SEALED · HUD ACTIVE' : 'FACEPLATE OPEN'}
+            {faceplateClosed ? 'SEALED' : 'OPEN'}
           </span>
         </div>
 
@@ -85,61 +118,46 @@ export function IronManRepulsorLab() {
             soundEngine.playServo();
             setFaceplateClosed((v) => !v);
           }}
-          className="cursor-pointer group focus:outline-none"
-          title="Click Helmet to Open / Close Faceplate"
+          className="cursor-pointer focus:outline-none"
+          title="Toggle Faceplate Servo"
         >
-          <svg viewBox="0 0 180 200" className="w-40 h-44">
+          <svg viewBox="0 0 180 200" className="w-36 h-40">
             <path d="M45,45 C45,15 135,15 135,45 L142,125 L118,176 L62,176 L38,125 Z" fill="#7f1d1d" stroke="#f8fafc" strokeWidth="1.4" />
             <g
               style={{
                 transform: faceplateClosed ? 'translateY(0px)' : 'translateY(-36px) scaleY(0.75)',
                 transformOrigin: 'center top',
-                transition: 'transform 0.38s cubic-bezier(0.22,1,0.36,1)',
+                transition: 'transform 0.36s cubic-bezier(0.22,1,0.36,1)',
               }}
             >
               <path d="M56,54 L124,54 L128,124 L110,164 L70,164 L52,124 Z" fill="#ca8a04" stroke="#fef08a" strokeWidth="1.2" />
               <rect x="64" y="88" width="20" height="7" fill={faceplateClosed ? '#38bdf8' : '#1e293b'} />
               <rect x="96" y="88" width="20" height="7" fill={faceplateClosed ? '#38bdf8' : '#1e293b'} />
             </g>
-            {!faceplateClosed && (
-              <text x="90" y="114" textAnchor="middle" fill="#cbd5e1" fontSize="10" fontFamily="monospace">
-                TONY STARK
-              </text>
-            )}
           </svg>
         </button>
-
-        <span className="text-[10px] text-neutral-500 tracking-[0.22em]">
-          CLICK HELMET TO TOGGLE FACEPLATE
-        </span>
+        <span className="text-[10px] text-neutral-500 tracking-[0.2em]">CLICK HELMET TO ACTUATE</span>
       </div>
 
-      {/* Hold-to-Charge Repulsor Blast Canvas */}
-      <div className="lg:col-span-7 space-y-3">
+      <div className="lg:col-span-8 space-y-3">
         <div className="flex justify-between text-[10px]">
-          <span className="text-sky-300">PRESS &amp; HOLD CORE TO CHARGE REPULSOR ({charge}%)</span>
-          <span className="text-neutral-400">THERMAL VENT: {heat}°C</span>
+          <span className="text-sky-300">DRAG CUTAWAY PEEL // {layerLabel}</span>
+          <span className="text-neutral-400">DEPTH: {peelPct}%</span>
         </div>
 
-        <canvas
-          ref={canvasRef}
-          onPointerDown={startHold}
-          onPointerUp={releaseHold}
-          onPointerLeave={releaseHold}
-          className="w-full h-56 border border-white/15 bg-black cursor-crosshair select-none"
-        />
+        <canvas ref={canvasRef} className="w-full h-56 border border-white/15 bg-black" />
 
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex-1 h-[3px] bg-white/10">
-            <div className="h-full bg-sky-400 transition-all" style={{ width: `${charge}%` }} />
-          </div>
-          <button
-            type="button"
-            onClick={() => { soundEngine.playServo(); setHeat(12); }}
-            className="px-3 py-1.5 border border-white/20 text-[10px] text-neutral-300 hover:text-white cursor-pointer"
-          >
-            [ VENT HEAT ]
-          </button>
+        <div className="flex items-center gap-3 border border-white/10 bg-white/[0.02] px-4 py-2 text-[10px]">
+          <span className="text-neutral-400">ARMOR SHELL</span>
+          <input
+            type="range"
+            min={5}
+            max={95}
+            value={peelPct}
+            onChange={(e) => setPeelPct(Number(e.target.value))}
+            className="flex-1 accent-sky-400"
+          />
+          <span className="text-sky-300">REACTOR CORE</span>
         </div>
       </div>
     </div>
@@ -155,7 +173,6 @@ export function BlackPantherHitLab() {
   const canvasRef = useHiDpiCanvas((ctx, w, h, now) => {
     ctx.clearRect(0, 0, w, h);
 
-    // Crisp hexagonal Vibranium mesh background
     ctx.strokeStyle = `rgba(147, 51, 234, ${0.14 + bufferRef.current * 0.004})`;
     ctx.lineWidth = 1;
     const step = 28;
@@ -175,7 +192,6 @@ export function BlackPantherHitLab() {
       }
     }
 
-    // Localized kinetic ripples
     ripplesRef.current = ripplesRef.current.filter((r) => now - r.t < 900);
     ripplesRef.current.forEach((r) => {
       const p = (now - r.t) / 900;
@@ -259,7 +275,6 @@ export function CaptainAmericaRicochetRange() {
     const sy0 = h * 0.5;
     const t = now * 0.002;
 
-    // Aim dotted preview
     if (!shieldRef.current.active) {
       ctx.strokeStyle = 'rgba(255,255,255,0.28)';
       ctx.setLineDash([4, 5]);
@@ -270,7 +285,6 @@ export function CaptainAmericaRicochetRange() {
       ctx.setLineDash([]);
     }
 
-    // Moving tactical targets
     targetsRef.current.forEach((tg) => {
       if (!tg.alive) return;
       const tx = tg.x * w;
@@ -288,7 +302,6 @@ export function CaptainAmericaRicochetRange() {
       ctx.fill();
     });
 
-    // Update flying Vibranium shield
     const sh = shieldRef.current;
     if (sh.active) {
       sh.x += sh.vx;
@@ -307,7 +320,6 @@ export function CaptainAmericaRicochetRange() {
         sh.active = false;
       }
 
-      // Check target collisions
       targetsRef.current.forEach((tg) => {
         if (tg.alive && Math.hypot(sh.x - tg.screenX, sh.y - tg.screenY) < tg.r + 16) {
           tg.alive = false;
@@ -370,285 +382,341 @@ export function CaptainAmericaRicochetRange() {
   );
 }
 
-// 4. WINTER SOLDIER — HYDRA SWITCH PURGE & HOLD-TO-SQUEEZE GRIP GAUGE
-const CIPHER_CODES = ['LONGING', 'RUSTED', 'SEVENTEEN', 'DAYBREAK', 'FURNACE', 'NINE', 'BENIGN', 'HOMECOMING'];
+// 4. WINTER SOLDIER — 3 DRAGGABLE CONCENTRIC STEEL CIPHER RINGS
+export function WinterSoldierCipherRings() {
+  const [angles, setAngles] = useState([125, -95, 70]);
+  const [snapped, setSnapped] = useState([false, false, false]);
+  const [activeRing, setActiveRing] = useState(null);
+  const dragRef = useRef({ ring: null, startAng: 0, initRingAng: 0 });
+  const anglesRef = useRef(angles);
+  useEffect(() => {
+    anglesRef.current = angles;
+  }, [angles]);
 
-export function WinterSoldierSwitchLab() {
-  const [cleared, setCleared] = useState({});
-  const [grip, setGrip] = useState(0);
-  const holdingRef = useRef(false);
-  const gripRef = useRef(0);
+  const unlocked = snapped.every(Boolean);
 
-  const clearedCount = Object.values(cleared).filter(Boolean).length;
-
-  const gaugeCanvasRef = useHiDpiCanvas((ctx, w, h) => {
+  const canvasRef = useHiDpiCanvas((ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
-    if (holdingRef.current) {
-      gripRef.current = Math.min(100, gripRef.current + 2.2);
-      setGrip(Math.round(gripRef.current));
-    } else if (gripRef.current > 0) {
-      gripRef.current = Math.max(0, gripRef.current - 3.5);
-      setGrip(Math.round(gripRef.current));
-    }
-    const barW = (gripRef.current / 100) * (w - 20);
-    ctx.fillStyle = gripRef.current > 80 ? '#38bdf8' : '#94a3b8';
-    ctx.fillRect(10, 14, barW, h - 28);
-  }, []);
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const radii = [92, 66, 40];
 
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud">
-      <div className="lg:col-span-7 border border-white/10 bg-[#040406] p-5 space-y-3">
-        <div className="flex justify-between text-[10px]">
-          <span className="text-rose-400">TOGGLE MECHANICAL OVERRIDE SWITCHES TO PURGE</span>
-          <span className="text-sky-300">{clearedCount}/{CIPHER_CODES.length} CLEARED</span>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {CIPHER_CODES.map((code, idx) => {
-            const ok = Boolean(cleared[idx]);
-            return (
-              <button
-                key={code}
-                type="button"
-                onClick={() => {
-                  soundEngine.playDecrypt();
-                  setCleared((prev) => ({ ...prev, [idx]: !ok }));
-                }}
-                className={`p-3 border text-[10px] font-bold cursor-pointer transition-colors ${
-                  ok
-                    ? 'border-sky-400/60 bg-sky-950/35 text-sky-200'
-                    : 'border-rose-500/60 bg-rose-950/35 text-rose-300 animate-pulse'
-                }`}
-              >
-                {code}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="lg:col-span-5 border border-white/10 bg-[#040406] p-5 flex flex-col justify-between gap-4">
-        <div>
-          <div className="text-[10px] text-neutral-400">WAKANDAN VIBRANIUM SERVO TORQUE</div>
-          <div className="font-display text-lg font-bold text-white mt-1">
-            {(grip * 22).toFixed(0)} N·m CLAMP FORCE
-          </div>
-        </div>
-        <canvas ref={gaugeCanvasRef} className="w-full h-14 border border-white/15 bg-black" />
-        <button
-          type="button"
-          onPointerDown={() => { holdingRef.current = true; soundEngine.playServo(); }}
-          onPointerUp={() => { holdingRef.current = false; }}
-          onPointerLeave={() => { holdingRef.current = false; }}
-          className="w-full py-3 border border-white/25 hover:border-sky-400 text-[10px] text-white tracking-[0.24em] cursor-pointer select-none"
-        >
-          [ HOLD TO SQUEEZE VIBRANIUM GRIP ]
-        </button>
-      </div>
-    </div>
-  );
-}
-
-// 5. BLACK WIDOW — LIVE SIGNAL DECRYPTION OSCILLOSCOPE
-export function BlackWidowOscilloscope() {
-  const [userFreq, setUserFreq] = useState(26);
-  const [userAmp, setUserAmp] = useState(32);
-  const targetFreq = 48;
-  const targetAmp = 62;
-
-  const lockScore = Math.max(
-    0,
-    Math.round(100 - (Math.abs(userFreq - targetFreq) * 1.4 + Math.abs(userAmp - targetAmp) * 1.2))
-  );
-  const unlocked = lockScore >= 94;
-
-  const canvasRef = useHiDpiCanvas((ctx, w, h, now) => {
-    ctx.clearRect(0, 0, w, h);
-    const t = now * 0.004;
-
-    // Target encrypted Red Room wave
-    ctx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+    // Fixed 12 o'clock alignment marker
+    ctx.strokeStyle = unlocked ? '#38bdf8' : '#ef4444';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    for (let x = 0; x < w; x++) {
-      const y = h / 2 + Math.sin((x / w) * (targetFreq * 0.35) + t) * (targetAmp * 0.65);
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
+    ctx.moveTo(cx, cy - 106);
+    ctx.lineTo(cx, cy - 95);
     ctx.stroke();
 
-    // User tuner wave
-    ctx.strokeStyle = unlocked ? '#22c55e' : '#38bdf8';
-    ctx.lineWidth = 2.2;
-    ctx.beginPath();
-    for (let x = 0; x < w; x++) {
-      const y = h / 2 + Math.sin((x / w) * (userFreq * 0.35) + t) * (userAmp * 0.65);
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }, [userFreq, userAmp, unlocked]);
+    radii.forEach((r, idx) => {
+      const aRad = ((anglesRef.current[idx] - 90) * Math.PI) / 180;
+      const isLocked = Math.abs(((anglesRef.current[idx] % 360) + 540) % 360 - 180) > 168;
 
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 font-mono-hud items-center">
-      <div className="lg:col-span-7 space-y-2">
-        <div className="flex justify-between text-[10px]">
-          <span className="text-neutral-400">MATCH CYAN WAVEFORM TO ENCRYPTED RED ROOM CARRIER</span>
-          <span className={unlocked ? 'text-emerald-400 font-bold' : 'text-sky-300'}>
-            LOCK: {lockScore}%
-          </span>
-        </div>
-        <canvas ref={canvasRef} className="w-full h-52 border border-white/15 bg-black" />
-      </div>
-
-      <div className="lg:col-span-5 border border-white/10 bg-[#040406] p-5 space-y-4">
-        <div>
-          <div className="flex justify-between text-[10px] mb-1">
-            <span className="text-neutral-400">FREQUENCY TUNER (TARGET: {targetFreq})</span>
-            <span className="text-white">{userFreq} MHz</span>
-          </div>
-          <input type="range" min="15" max="80" value={userFreq} onChange={(e) => setUserFreq(Number(e.target.value))} className="w-full accent-sky-400 cursor-pointer" />
-        </div>
-        <div>
-          <div className="flex justify-between text-[10px] mb-1">
-            <span className="text-neutral-400">AMPLITUDE GAIN (TARGET: {targetAmp})</span>
-            <span className="text-white">{userAmp} dB</span>
-          </div>
-          <input type="range" min="15" max="85" value={userAmp} onChange={(e) => setUserAmp(Number(e.target.value))} className="w-full accent-rose-500 cursor-pointer" />
-        </div>
-
-        <div className={`p-3 border text-xs ${unlocked ? 'border-emerald-500/50 text-emerald-200 bg-emerald-950/25' : 'border-white/10 text-neutral-500 bg-black'}`}>
-          {unlocked
-            ? 'DECLASSIFIED: Dreykov’s airborne Red Room HQ tracked at 45,000 ft over Siberia.'
-            : 'ADJUST SLIDERS UNTIL LOCK REACHES 94%+ TO DECRYPT TRANSMISSION'}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// 6. SAM WILSON — STEERABLE EXO-7 TARGET HUD & REDWING
-export function SamWilsonSteerableHUD() {
-  const [boosting, setBoosting] = useState(false);
-  const [lockedCount, setLockedCount] = useState(0);
-  const cursorRef = useRef({ x: 240, y: 120 });
-  const boostRef = useRef(false);
-  const scanRef = useRef(0);
-  const targetsRef = useRef([
-    { x: 0.25, y: 0.3, locked: false },
-    { x: 0.65, y: 0.45, locked: false },
-    { x: 0.48, y: 0.72, locked: false },
-  ]);
-
-  const canvasRef = useHiDpiCanvas((ctx, w, h, now) => {
-    ctx.clearRect(0, 0, w, h);
-    const { x: cx, y: cy } = cursorRef.current;
-    const roll = ((cx / w) - 0.5) * 0.45;
-
-    // Speed starfield streaks during Mach Boost
-    if (boostRef.current) {
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-      ctx.lineWidth = 1.4;
-      for (let i = 0; i < 22; i++) {
-        const sx = ((i * 73 + now * 0.9) % w);
-        const sy = ((i * 47) % h);
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(sx - 35, sy);
-        ctx.stroke();
-      }
-    }
-
-    // Horizon line tilting with mouse
-    ctx.save();
-    ctx.translate(w * 0.5, cy);
-    ctx.rotate(roll);
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(-w, 0);
-    ctx.lineTo(w, 0);
-    ctx.stroke();
-    ctx.restore();
-
-    // Targets
-    targetsRef.current.forEach((tg) => {
-      const tx = tg.x * w;
-      const ty = tg.y * h;
-      ctx.strokeStyle = tg.locked ? '#22c55e' : '#ef4444';
-      ctx.lineWidth = 1.8;
-      ctx.strokeRect(tx - 14, ty - 14, 28, 28);
-    });
-
-    // Redwing pulse
-    if (now - scanRef.current < 900) {
-      const p = (now - scanRef.current) / 900;
-      ctx.strokeStyle = `rgba(56, 189, 248, ${1 - p})`;
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = isLocked ? '#38bdf8' : 'rgba(203, 213, 225, 0.45)';
+      ctx.lineWidth = isLocked ? 3.5 : 2.2;
       ctx.beginPath();
-      ctx.arc(cx, cy, p * 180, 0, Math.PI * 2);
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.stroke();
-    }
 
-    // Reticle following cursor
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-    ctx.stroke();
-  }, []);
-
-  const launchRedwing = () => {
-    scanRef.current = performance.now();
-    soundEngine.playSonicPing();
-    const rect = canvasRef.current.getBoundingClientRect();
-    let count = 0;
-    targetsRef.current.forEach((tg) => {
-      if (Math.hypot(tg.x * rect.width - cursorRef.current.x, tg.y * rect.height - cursorRef.current.y) < 120) {
-        tg.locked = true;
-      }
-      if (tg.locked) count += 1;
+      // Ring alignment notch
+      const nx = cx + Math.cos(aRad) * r;
+      const ny = cy + Math.sin(aRad) * r;
+      ctx.fillStyle = isLocked ? '#7dd3fc' : '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(nx, ny, 6, 0, Math.PI * 2);
+      ctx.fill();
     });
-    setLockedCount(count);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.font = '10px monospace';
+    ctx.fillText('DRAG EACH CONCENTRIC RING SO ALL 3 NOTCHES SNAP TO 12 OCLOCK', 14, 22);
+  }, [unlocked]);
+
+  const getPointerAngle = (e, rect) => {
+    const cx = rect.width * 0.5;
+    const cy = rect.height * 0.5;
+    return (Math.atan2(e.clientY - rect.top - cy, e.clientX - rect.left - cx) * 180) / Math.PI;
+  };
+
+  const handleDown = (e) => {
+    const rect = canvasRef.current.getBoundingClientRect();
+    const dist = Math.hypot(e.clientX - rect.left - rect.width * 0.5, e.clientY - rect.top - rect.height * 0.5);
+    const radii = [92, 66, 40];
+    let best = 0;
+    let bestDiff = 999;
+    radii.forEach((r, idx) => {
+      if (Math.abs(dist - r) < bestDiff) {
+        bestDiff = Math.abs(dist - r);
+        best = idx;
+      }
+    });
+    if (bestDiff < 24) {
+      dragRef.current = {
+        ring: best,
+        startAng: getPointerAngle(e, rect),
+        initRingAng: angles[best],
+      };
+      setActiveRing(best);
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+  };
+
+  const handleMove = (e) => {
+    if (dragRef.current.ring === null) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    const cur = getPointerAngle(e, rect);
+    let nextAng = dragRef.current.initRingAng + (cur - dragRef.current.startAng);
+    // Normalize to [-180, 180]
+    nextAng = ((((nextAng % 360) + 540) % 360) - 180);
+
+    const idx = dragRef.current.ring;
+    const aligned = Math.abs(nextAng) < 11;
+    const finalAng = aligned ? 0 : nextAng;
+
+    if (aligned && !snapped[idx]) {
+      soundEngine.playClang(0.85 + idx * 0.15);
+    }
+    setSnapped((prev) => prev.map((v, i) => (i === idx ? aligned : v)));
+    setAngles((prev) => prev.map((v, i) => (i === idx ? finalAng : v)));
   };
 
   return (
     <div className="space-y-3 font-mono-hud">
-      <div className="flex flex-wrap justify-between items-center gap-2 text-[10px]">
-        <span className="text-sky-300">STEER RETICLE WITH MOUSE · CLICK TO LAUNCH REDWING SCAN</span>
-        <span className="text-white font-bold">DRONES LOCKED: {lockedCount}/3</span>
+      <div className="flex justify-between text-[10px]">
+        <span className="text-slate-300">WAKANDAN PROSTHETIC LOCK RINGS ({activeRing !== null ? `RING ${activeRing + 1}` : 'GRAB A RING'})</span>
+        <span className={unlocked ? 'text-sky-300 font-bold' : 'text-rose-400'}>
+          {unlocked ? 'HYDRA OVERRIDE PURGED' : `${snapped.filter(Boolean).length}/3 LOCKED`}
+        </span>
+      </div>
+
+      <canvas
+        ref={canvasRef}
+        onPointerDown={handleDown}
+        onPointerMove={handleMove}
+        onPointerUp={() => { dragRef.current.ring = null; setActiveRing(null); }}
+        className="w-full h-64 border border-white/15 bg-black cursor-grab active:cursor-grabbing touch-none"
+      />
+    </div>
+  );
+}
+
+// 5. BLACK WIDOW — RED ROOM LASER-CORRIDOR STEALTH BYPASS
+export function BlackWidowLaserStealth() {
+  const [status, setStatus] = useState('NAVIGATE TO RIGHT VAULT WITHOUT TOUCHING LASERS');
+  const [breaches, setBreaches] = useState(0);
+  const simRef = useRef({
+    px: 34,
+    py: 120,
+    tripped: false,
+    vaultUnlocked: false,
+  });
+
+  const canvasRef = useHiDpiCanvas((ctx, w, h, now) => {
+    const s = simRef.current;
+    const t = now * 0.0018;
+    ctx.fillStyle = '#040305';
+    ctx.fillRect(0, 0, w, h);
+
+    // Vault target on far right
+    const vx = w - 42;
+    const vy = h * 0.5;
+    ctx.strokeStyle = s.vaultUnlocked ? '#22c55e' : '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(vx - 18, vy - 26, 36, 52);
+
+    // Sweeping vertical laser beams
+    const beams = [0.28, 0.48, 0.68].map((rx, idx) => {
+      const bx = w * rx;
+      const gapY = h * (0.5 + Math.sin(t * (1.1 + idx * 0.35) + idx * 1.9) * 0.28);
+      const gapH = 52;
+      return { bx, gapY, gapH };
+    });
+
+    // Raycast camera cone from top-center
+    const camX = w * 0.56;
+    const camAngle = Math.PI * 0.5 + Math.sin(t * 1.4) * 0.55;
+    ctx.fillStyle = 'rgba(225, 29, 72, 0.12)';
+    ctx.beginPath();
+    ctx.moveTo(camX, 10);
+    ctx.lineTo(camX + Math.cos(camAngle - 0.22) * h * 0.9, 10 + Math.sin(camAngle - 0.22) * h * 0.9);
+    ctx.lineTo(camX + Math.cos(camAngle + 0.22) * h * 0.9, 10 + Math.sin(camAngle + 0.22) * h * 0.9);
+    ctx.closePath();
+    ctx.fill();
+
+    let hit = false;
+    beams.forEach((b) => {
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(b.bx, 0);
+      ctx.lineTo(b.bx, Math.max(0, b.gapY - b.gapH * 0.5));
+      ctx.moveTo(b.bx, Math.min(h, b.gapY + b.gapH * 0.5));
+      ctx.lineTo(b.bx, h);
+      ctx.stroke();
+
+      if (Math.abs(s.px - b.bx) < 8 && Math.abs(s.py - b.gapY) > b.gapH * 0.5) {
+        hit = true;
+      }
+    });
+
+    if (hit && !s.tripped) {
+      s.tripped = true;
+      soundEngine.playHeroSignature({ id: 'black-widow' });
+      setStatus('LASER TRIPPED — RESET CURSOR TO LEFT ENTRY');
+      setTimeout(() => {
+        s.px = 34;
+        s.py = h * 0.5;
+        s.tripped = false;
+        setStatus('NAVIGATE TO RIGHT VAULT WITHOUT TOUCHING LASERS');
+      }, 900);
+    }
+
+    if (!hit && !s.tripped && Math.hypot(s.px - vx, s.py - vy) < 26 && !s.vaultUnlocked) {
+      s.vaultUnlocked = true;
+      soundEngine.playDecrypt();
+      setBreaches((n) => n + 1);
+      setStatus('VAULT BREACHED — RED ROOM ARCHIVES EXTRACTED');
+      setTimeout(() => {
+        s.vaultUnlocked = false;
+        s.px = 34;
+        s.py = h * 0.5;
+      }, 1400);
+    }
+
+    // Player stealth dot
+    ctx.fillStyle = s.tripped ? '#ef4444' : '#f8fafc';
+    ctx.beginPath();
+    ctx.arc(s.px, s.py, 7, 0, Math.PI * 2);
+    ctx.fill();
+  }, []);
+
+  return (
+    <div className="space-y-3 font-mono-hud">
+      <div className="flex justify-between text-[10px]">
+        <span className="text-rose-300">{status}</span>
+        <span className="text-white font-bold">VAULTS BREACHED: {breaches}</span>
       </div>
       <canvas
         ref={canvasRef}
-        onMouseMove={(e) => {
+        onPointerMove={(e) => {
+          if (simRef.current.tripped) return;
           const rect = canvasRef.current.getBoundingClientRect();
-          cursorRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+          simRef.current.px = e.clientX - rect.left;
+          simRef.current.py = e.clientY - rect.top;
         }}
-        onClick={launchRedwing}
-        className="w-full h-56 border border-white/15 bg-black cursor-crosshair"
+        className="w-full h-60 border border-white/15 bg-black cursor-none touch-none"
       />
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onPointerDown={() => { boostRef.current = true; setBoosting(true); soundEngine.playServo(); }}
-          onPointerUp={() => { boostRef.current = false; setBoosting(false); }}
-          onPointerLeave={() => { boostRef.current = false; setBoosting(false); }}
-          className={`flex-1 py-2.5 border text-[10px] tracking-[0.24em] cursor-pointer select-none ${
-            boosting ? 'border-sky-400 bg-sky-500/20 text-white' : 'border-white/20 text-neutral-300'
-          }`}
-        >
-          {boosting ? '[ MACH BOOST ENGAGED ]' : '[ HOLD FOR MACH BOOST ]'}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            targetsRef.current.forEach((t) => { t.locked = false; });
-            setLockedCount(0);
-          }}
-          className="px-4 py-2.5 border border-white/15 text-[10px] text-neutral-400 hover:text-white cursor-pointer"
-        >
-          RESET DRONES
-        </button>
+    </div>
+  );
+}
+
+// 6. SAM WILSON — SUPERSONIC AERODYNAMICS WIND TUNNEL
+export function SamWilsonWindTunnel() {
+  const [mach, setMach] = useState(0.74);
+  const [sonicBurst, setSonicBurst] = useState(0);
+  const aeroRef = useRef({ pitchDeg: 0, speed: 0.74, coneAlpha: 0, wind: [] });
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setMach(Number(aeroRef.current.speed.toFixed(2)));
+    }, 100);
+    return () => clearInterval(id);
+  }, []);
+
+  const canvasRef = useHiDpiCanvas((ctx, w, h) => {
+    const a = aeroRef.current;
+    ctx.fillStyle = '#04060a';
+    ctx.fillRect(0, 0, w, h);
+
+    if (a.wind.length < 75) {
+      a.wind.push({ x: w, y: Math.random() * h, len: 14 + Math.random() * 24 });
+    }
+
+    const wingX = w * 0.35;
+    const wingY = h * 0.52;
+    const tiltRad = (a.pitchDeg * Math.PI) / 180;
+    const liftFactor = Math.max(0.4, 1.35 - Math.abs(a.pitchDeg) * 0.025);
+    a.speed = Math.min(1.45, Math.max(0.45, liftFactor + (a.pitchDeg < 0 ? 0.25 : 0)));
+
+    if (a.speed >= 1.0 && a.coneAlpha < 0.05) {
+      a.coneAlpha = 0.9;
+      soundEngine.playServo();
+      setSonicBurst((n) => n + 1);
+    }
+
+    // Streamlined airflow bending around Vibranium wing foil
+    a.wind.forEach((p) => {
+      p.x -= 6 + a.speed * 10;
+      const dx = p.x - wingX;
+      const dy = p.y - wingY;
+      if (Math.abs(dx) < 90 && Math.abs(dy) < 60) {
+        p.y += (dy >= 0 ? 1 : -1) * (1.8 + Math.abs(a.pitchDeg) * 0.08);
+      }
+      if (p.x < -30) {
+        p.x = w + 10;
+        p.y = Math.random() * h;
+      }
+      ctx.strokeStyle = a.speed >= 1 ? 'rgba(186, 230, 253, 0.7)' : 'rgba(56, 189, 248, 0.4)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + p.len, p.y);
+      ctx.stroke();
+    });
+
+    // Vapor condensation cone shockwave at Mach 1+
+    if (a.coneAlpha > 0.02) {
+      ctx.strokeStyle = `rgba(224, 242, 254, ${a.coneAlpha})`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(wingX + 45, wingY);
+      ctx.lineTo(wingX - 110, wingY - 95);
+      ctx.moveTo(wingX + 45, wingY);
+      ctx.lineTo(wingX - 110, wingY + 95);
+      ctx.stroke();
+      a.coneAlpha *= 0.94;
+    }
+
+    // Vibranium Wing Airfoil
+    ctx.save();
+    ctx.translate(wingX, wingY);
+    ctx.rotate(tiltRad);
+    ctx.fillStyle = '#1e3a8a';
+    ctx.strokeStyle = '#93c5fd';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-64, 4);
+    ctx.lineTo(52, -8);
+    ctx.lineTo(64, 0);
+    ctx.lineTo(-42, 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.font = '10px monospace';
+    ctx.fillText('MOVE CURSOR VERTICALLY TO BANK EXO-7 WING FOIL // EXCEED MACH 1.0 FOR CONE BOOM', 14, 22);
+  }, []);
+
+  return (
+    <div className="space-y-3 font-mono-hud">
+      <div className="flex justify-between text-[10px]">
+        <span className={mach >= 1 ? 'text-sky-300 font-bold' : 'text-neutral-300'}>
+          AIRSPEED: MACH {mach.toFixed(2)} {mach >= 1 ? '// SUPERSONIC VAPOR CONE' : ''}
+        </span>
+        <span className="text-neutral-400">SONIC BOOMS: {sonicBurst}</span>
       </div>
+      <canvas
+        ref={canvasRef}
+        onPointerMove={(e) => {
+          const rect = canvasRef.current.getBoundingClientRect();
+          const ny = (e.clientY - rect.top) / rect.height - 0.5;
+          aeroRef.current.pitchDeg = ny * 54;
+        }}
+        className="w-full h-60 border border-white/15 bg-black cursor-ns-resize touch-none"
+      />
     </div>
   );
 }

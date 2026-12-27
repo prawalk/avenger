@@ -12,7 +12,7 @@ SKETCHFAB_MODEL = "https://api.sketchfab.com/v3/models"
 SKETCHFAB_OEMBED = "https://sketchfab.com/oembed"
 
 MAX_IDEAL_FACES = 180_000
-MAX_HARD_FACES = 350_000
+MAX_HARD_FACES = 260_000
 
 SESSION = requests.Session()
 SESSION.headers.update(
@@ -25,7 +25,9 @@ SESSION.headers.update(
     }
 )
 
-BAD_NAME_TOKENS = (
+POWER_ONLY_HEROES = {"hulk", "scarlet-witch", "captain-marvel", "vision"}
+
+GLOBAL_BAD_TOKENS = (
     "minecraft",
     "roblox",
     "lego",
@@ -33,46 +35,47 @@ BAD_NAME_TOKENS = (
     "chibi",
     "fortnite",
     "voxel",
+    "anime",
+    "steampunk",
+    "rush island",
+    "fractal",
+    "dragonslayer",
+    "modern army",
     "waikiki",
     "honolulu",
     "mass effect",
     "f1 helmet",
+    "toy",
+    "meme",
+    "low poly cube",
 )
 
-HERO_WEAPON_QUERIES = [
-    ("black-panther", ["Black Panther Mask", "Black Panther Helmet", "Black Panther Claw"], ["panther", "wakanda"]),
-    ("iron-man", ["Arc Reactor", "Iron Man Arc Reactor", "Iron Man Gauntlet"], ["arc reactor", "reactor", "iron man"]),
-    ("thor", ["Stormbreaker", "Mjolnir"], ["stormbreaker", "mjolnir"]),
-    ("captain-america", ["Captain America Shield", "Vibranium Shield"], ["shield"]),
-    ("spider-man", ["Web Shooter", "Spider-Man Web Shooter", "Iron Spider"], ["web shooter", "web-shooter", "webshooter", "spider"]),
-    ("doctor-strange", ["Eye of Agamotto", "Sling Ring", "Time Stone"], ["agamotto", "time stone", "sling ring", "strange"]),
-    ("scarlet-witch", ["Darkhold", "Scarlet Witch Crown", "Wanda"], ["darkhold", "crown", "tiara", "scarlet", "wanda"]),
-    ("hulk", ["Nano Gauntlet", "Hulk Fist", "Gamma"], ["gauntlet", "hulk"]),
-    ("black-widow", ["Black Widow Baton", "Electric Baton", "Black Widow"], ["baton", "widow"]),
-    ("ant-man", ["Ant-Man Helmet", "Ant Man Helmet", "Pym"], ["ant-man", "antman", "ant man", "pym"]),
-    ("captain-marvel", ["Tesseract", "Kree", "Cosmic Cube"], ["tesseract", "kree", "pager", "cube", "marvel"]),
-    ("star-lord", ["Quad Blaster", "Star Lord Blaster", "Star-Lord Gun", "Walkman"], ["blaster", "starlord", "star lord", "star-lord", "walkman"]),
-    ("hawkeye", ["Hawkeye Bow", "Compound Bow", "Ronin Katana"], ["bow", "hawkeye", "katana"]),
-    ("shang-chi", ["Ten Rings", "10 Rings Shang-Chi", "Shang-Chi"], ["ring", "shang"]),
-    ("loki", ["Loki Scepter", "Loki Dagger", "Loki Helmet"], ["scepter", "dagger", "loki"]),
-    ("vision", ["Mind Stone", "Infinity Stone Yellow", "Vision Marvel"], ["mind stone", "stone", "scepter", "vision"]),
-    ("winter-soldier", ["Winter Soldier Arm", "Tactical Rifle", "Bucky Barnes"], ["winter soldier", "bucky", "rifle", "arm"]),
-    ("sam-wilson", ["Falcon Wings", "Redwing", "Captain America Shield"], ["wing", "falcon", "redwing", "shield"]),
-    ("daredevil", ["Daredevil Billy Club", "Daredevil Baton", "Daredevil Helmet"], ["daredevil"]),
-    ("moon-knight", ["Crescent Dart", "Moon Knight Crescent", "Khonshu"], ["crescent", "moon knight", "khonshu"]),
-    ("wolverine", ["Wolverine Claws", "Adamantium Claws"], ["claw", "wolverine"]),
-    ("deadpool", ["Deadpool Katana", "Katana Sword", "Desert Eagle"], ["katana", "sword", "deadpool"]),
+# Strict hero-specific weapon queries & required exact match token groups
+# Each rule: (hero_id, queries, must_match_all_groups_or_any_phrase, extra_bad_tokens)
+HERO_AUDIT_CONFIG = [
+    ("black-panther", ["Black Panther Helmet MCU", "Black Panther Mask", "Kimoyo Beads"], ["black panther", "panther mask", "panther helmet", "kimoyo"], ()),
+    ("iron-man", ["Iron Man Arc Reactor", "Arc Reactor Tony Stark"], ["arc reactor"], ()),
+    ("thor", ["Thor Stormbreaker MCU", "Mjolnir Thor Hammer"], ["stormbreaker", "mjolnir"], ("steampunk", "cyberpunk")),
+    ("captain-america", ["Captain America Vibranium Shield", "Captain America Shield"], ["captain america", "vibranium shield"], ("minecraft",)),
+    ("spider-man", ["Spider-Man Web Shooter", "Web Shooter Homecoming"], ["web shooter", "web-shooter", "webshooter"], ()),
+    ("doctor-strange", ["Eye of Agamotto", "Doctor Strange Sling Ring"], ["agamotto", "sling ring"], ("trevor",)),
+    ("scarlet-witch", [], [], ()),
+    ("hulk", [], [], ()),
+    ("black-widow", ["Black Widow Baton", "Widow's Bite"], ["baton", "widow's bite", "gauntlet"], ("animated",)),
+    ("ant-man", ["Ant-Man Helmet MCU", "Ant Man Helmet"], ["helmet", "mask"], ()),
+    ("captain-marvel", [], [], ()),
+    ("star-lord", ["Star-Lord Quad Blaster", "Star Lord Blaster"], ["blaster", "gun", "walkman"], ()),
+    ("hawkeye", ["Hawkeye Bow", "Hawkeye's Bow"], ["hawkeye"], ()),
+    ("shang-chi", ["Shang-Chi Ten Rings", "Ten Rings Marvel"], ["ten rings", "ring"], ("fractal", "pentagonal")),
+    ("loki", ["Loki Scepter", "Loki Dagger", "Loki Helmet"], ["scepter", "dagger", "helmet"], ("odin's",)),
+    ("vision", [], [], ()),
+    ("winter-soldier", ["Winter Soldier Arm", "Bucky Arm", "Vibranium Arm"], ["arm", "vibranium"], ("uniform", "barnes")),
+    ("sam-wilson", ["Falcon EXO-7 Wings", "Falcon Redwing", "Sam Wilson Wings"], ["wing", "redwing"], ()),
+    ("daredevil", ["Daredevil Billy Club", "Daredevil Baton", "Daredevil Helmet"], ["daredevil"], ()),
+    ("moon-knight", ["Moon Knight Crescent Dart", "Moon Knight Khonshu", "Moon Knight Mask"], ["moon knight", "crescent dart"], ("dragonslayer",)),
+    ("wolverine", ["Wolverine Adamantium Claws", "Wolverine Claws"], ["wolverine"], ()),
+    ("deadpool", ["Deadpool Katana", "Deadpool Swords"], ["deadpool"], ()),
 ]
-
-
-def parse_existing_uids() -> dict[str, tuple[str, str]]:
-    text = HEROES_JS.read_text(encoding="utf-8")
-    blocks = re.findall(
-        r"id:\s*'([^']+)'.*?sketchfabSuitUid:\s*'([^']*)'.*?sketchfabWeaponUid:\s*'([^']*)'",
-        text,
-        re.S,
-    )
-    return {hid: (suid, wuid) for hid, suid, wuid in blocks}
 
 
 def check_oembed(uid: str) -> tuple[int, str]:
@@ -83,17 +86,19 @@ def check_oembed(uid: str) -> tuple[int, str]:
             resp = SESSION.get(
                 SKETCHFAB_OEMBED,
                 params={"url": f"https://sketchfab.com/models/{uid}"},
-                timeout=20,
+                timeout=18,
             )
             if resp.status_code == 200:
                 data = resp.json()
                 return 200, (data.get("title") or "").strip()
+            if resp.status_code in (404, 403, 401):
+                return resp.status_code, ""
             if resp.status_code in (502, 503, 504, 429):
                 time.sleep(1.5 * (attempt + 1))
                 continue
             return resp.status_code, ""
         except Exception:
-            time.sleep(1.5 * (attempt + 1))
+            time.sleep(1.2 * (attempt + 1))
     return 0, ""
 
 
@@ -102,7 +107,7 @@ def inspect_model_meta(uid: str) -> dict | None:
         return None
     for attempt in range(2):
         try:
-            resp = SESSION.get(f"{SKETCHFAB_MODEL}/{uid}", timeout=18)
+            resp = SESSION.get(f"{SKETCHFAB_MODEL}/{uid}", timeout=16)
             if resp.status_code in (502, 503, 504, 429):
                 time.sleep(1.2)
                 continue
@@ -116,14 +121,16 @@ def inspect_model_meta(uid: str) -> dict | None:
             proc = (d.get("status") or {}).get("processing")
             if proc and proc != "SUCCEEDED":
                 return None
+            faces = d.get("faceCount") or 999_999
+            if faces > MAX_HARD_FACES:
+                return None
             oembed_code, oembed_title = check_oembed(uid)
             if oembed_code != 200:
                 return None
             return {
                 "uid": uid,
                 "name": (d.get("name") or oembed_title or uid).strip(),
-                "faceCount": d.get("faceCount") or 999_999,
-                "vertexCount": d.get("vertexCount") or 999_999,
+                "faceCount": faces,
                 "likeCount": d.get("likeCount") or 0,
                 "http": oembed_code,
             }
@@ -132,23 +139,20 @@ def inspect_model_meta(uid: str) -> dict | None:
     return None
 
 
-def find_weapon_candidates(
+def find_strict_weapon_models(
+    hid: str,
     queries: list[str],
-    req_tokens: list[str],
-    existing_wuid: str,
+    req_phrases: list[str],
+    extra_bad: tuple[str, ...],
     used_primary: set[str],
-) -> tuple[dict, dict]:
+) -> tuple[dict | None, dict | None]:
+    if hid in POWER_ONLY_HEROES or not queries:
+        return None, None
+
     verified: list[dict] = []
     seen_uids: set[str] = set()
+    all_bad = GLOBAL_BAD_TOKENS + extra_bad
 
-    # Step 1: Test existing sketchfabWeaponUid via oEmbed + metadata
-    if existing_wuid:
-        meta = inspect_model_meta(existing_wuid)
-        if meta and meta["faceCount"] <= MAX_HARD_FACES:
-            verified.append(meta)
-            seen_uids.add(existing_wuid)
-
-    # Step 2: Query Sketchfab Search API (count=10, -likeCount) for lighter models + backup
     for q in queries:
         if len(verified) >= 2 and verified[0]["faceCount"] <= MAX_IDEAL_FACES:
             break
@@ -159,9 +163,9 @@ def find_weapon_candidates(
                     "type": "models",
                     "q": q,
                     "sort_by": "-likeCount",
-                    "count": 10,
+                    "count": 12,
                 },
-                timeout=18,
+                timeout=16,
             )
             if resp.status_code != 200:
                 continue
@@ -182,9 +186,9 @@ def find_weapon_candidates(
                 continue
             if not m.get("embedUrl"):
                 continue
-            if any(bad in lname for bad in BAD_NAME_TOKENS):
+            if any(bad in lname for bad in all_bad):
                 continue
-            if not any(tok in lname for tok in req_tokens):
+            if not any(tok in lname for tok in req_phrases):
                 continue
             faces = m.get("faceCount") or 0
             if faces > MAX_HARD_FACES:
@@ -195,7 +199,7 @@ def find_weapon_candidates(
             key=lambda m: (
                 1 if (m.get("faceCount") or 0) > MAX_IDEAL_FACES else 0,
                 1 if m["uid"] in used_primary else 0,
-                (m.get("faceCount") or 50_000) / 5000.0 - min(20, (m.get("likeCount") or 0) / 10.0),
+                (m.get("faceCount") or 50_000) / 5000.0 - min(25, (m.get("likeCount") or 0) / 8.0),
             )
         )
 
@@ -208,10 +212,10 @@ def find_weapon_candidates(
             verified.append(meta)
             if len(verified) >= 3:
                 break
-        time.sleep(0.1)
+        time.sleep(0.08)
 
     if not verified:
-        raise RuntimeError(f"No verified HTTP 200 weapon models found for queries: {queries}")
+        return None, None
 
     verified.sort(
         key=lambda x: (
@@ -222,71 +226,67 @@ def find_weapon_candidates(
     )
     primary = verified[0]
     used_primary.add(primary["uid"])
-
-    fallback = next((v for v in verified[1:] if v["uid"] != primary["uid"]), primary)
+    fallback = next((v for v in verified[1:] if v["uid"] != primary["uid"]), None)
     return primary, fallback
 
 
-def inject_weapon_uids(existing_suits: dict[str, str], weapon_map: dict[str, tuple[str, str]]) -> None:
+def inject_audited_uids(weapon_map: dict[str, tuple[str | None, str | None]]) -> None:
     content = HEROES_JS.read_text(encoding="utf-8")
 
+    # Strip old Weapon UID fields while preserving sketchfabSuitUid
     content = re.sub(
-        r"\n\s*sketchfab(?:Suit|Weapon|WeaponFallback)Uid:\s*'[^']*',?",
+        r"\n\s*sketchfab(?:Weapon|WeaponFallback)Uid:\s*(?:'[^']*'|null),?",
         "",
         content,
     )
 
     for hero_id, (primary_uid, fallback_uid) in weapon_map.items():
-        suit_uid = existing_suits.get(hero_id, "")
+        p_val = f"'{primary_uid}'" if primary_uid else "null"
+        f_val = f"'{fallback_uid}'" if fallback_uid else "null"
         pattern = re.compile(
-            rf"(id:\s*'{re.escape(hero_id)}'.*?\n\s*customAudioUrl:\s*'[^']*',)",
+            rf"(id:\s*'{re.escape(hero_id)}'.*?\n\s*sketchfabSuitUid:\s*'[^']*',)",
             re.S,
         )
         replacement = (
             rf"\1\n"
-            rf"    sketchfabSuitUid: '{suit_uid}',\n"
-            rf"    sketchfabWeaponUid: '{primary_uid}',\n"
-            rf"    sketchfabWeaponFallbackUid: '{fallback_uid}',"
+            rf"    sketchfabWeaponUid: {p_val},\n"
+            rf"    sketchfabWeaponFallbackUid: {f_val},"
         )
         content, count = pattern.subn(replacement, content, count=1)
         if count != 1:
-            raise RuntimeError(f"Failed to inject UIDs for {hero_id}")
+            raise RuntimeError(f"Failed to inject audited UIDs for {hero_id}")
 
     HEROES_JS.write_text(content, encoding="utf-8")
 
 
 def main():
-    existing = parse_existing_uids()
-    existing_suits = {hid: suid for hid, (suid, _) in existing.items()}
-    weapon_map = {}
+    weapon_map: dict[str, tuple[str | None, str | None]] = {}
     used_primary: set[str] = set()
     rows = []
 
-    print(f"Verifying Sketchfab oEmbed HTTP 200 & optimizing weapon models for {len(HERO_WEAPON_QUERIES)} heroes...\n")
+    print(f"Auditing Sketchfab 3D Weapon models across all {len(HERO_AUDIT_CONFIG)} heroes...\n")
 
-    for idx, (hid, queries, req_tokens) in enumerate(HERO_WEAPON_QUERIES, 1):
-        _, current_wuid = existing.get(hid, ("", ""))
-        primary, fallback = find_weapon_candidates(queries, req_tokens, current_wuid, used_primary)
-        weapon_map[hid] = (primary["uid"], fallback["uid"])
-        rows.append((hid, primary, fallback))
-        print(
-            f"[{idx:02d}/22] {hid:<16} | {primary['name'][:28]:<28} | faces:{primary['faceCount']:>7} | "
-            f"HTTP {primary['http']}/{fallback['http']}",
-            flush=True,
-        )
+    for idx, (hid, queries, req_phrases, extra_bad) in enumerate(HERO_AUDIT_CONFIG, 1):
+        primary, fallback = find_strict_weapon_models(hid, queries, req_phrases, extra_bad, used_primary)
+        p_uid = primary["uid"] if primary else None
+        f_uid = fallback["uid"] if fallback else None
+        weapon_map[hid] = (p_uid, f_uid)
+        status = "KEPT" if p_uid else "REMOVED (null)"
+        title = primary["name"] if primary else "—"
+        rows.append((hid, title, p_uid or "null", f_uid or "null", status))
+        print(f"[{idx:02d}/22] {hid:<16} | {status:<15} | {title[:36]}", flush=True)
 
-    inject_weapon_uids(existing_suits, weapon_map)
+    inject_audited_uids(weapon_map)
 
-    print("\n" + "=" * 132)
-    print(f"{'HERO ID':<16} | {'WEAPON MODEL NAME':<34} | {'PRIMARY UID':<34} | {'FALLBACK UID':<34} | {'HTTP'}")
-    print("-" * 132)
-    for hid, primary, fallback in rows:
-        print(
-            f"{hid:<16} | {primary['name'][:34]:<34} | {primary['uid']:<34} | {fallback['uid']:<34} | "
-            f"{primary['http']}/{fallback['http']}"
-        )
-    print("=" * 132)
-    print(f"Verified {len(rows)}/22 primary & fallback weapon UIDs (all oEmbed HTTP 200) -> updated heroesData.js")
+    print("\n" + "=" * 142)
+    print(f"{'HERO ID':<16} | {'WEAPON MODEL TITLE':<36} | {'UID':<34} | {'FALLBACK UID':<34} | {'STATUS'}")
+    print("-" * 142)
+    for hid, title, uid_s, fuid_s, status in rows:
+        print(f"{hid:<16} | {title[:36]:<36} | {uid_s:<34} | {fuid_s:<34} | {status}")
+    print("=" * 142)
+    kept = sum(1 for r in rows if r[4] == "KEPT")
+    removed = len(rows) - kept
+    print(f"Audit complete: {kept} KEPT, {removed} REMOVED (null) -> updated heroesData.js")
 
 
 if __name__ == "__main__":
