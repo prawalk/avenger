@@ -27,28 +27,6 @@ const MATERIAL_BY_HERO = {
   deadpool: 'Twin Adamantium Blades // .50 AE Frame',
 };
 
-function hexToHueDeg(hex) {
-  if (!hex || !hex.startsWith('#') || (hex.length !== 7 && hex.length !== 4)) {
-    return 198;
-  }
-  const full =
-    hex.length === 4
-      ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`
-      : hex;
-  const r = parseInt(full.slice(1, 3), 16) / 255;
-  const g = parseInt(full.slice(3, 5), 16) / 255;
-  const b = parseInt(full.slice(5, 7), 16) / 255;
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const d = max - min;
-  if (d === 0) return 198;
-  let h = 0;
-  if (max === r) h = ((g - b) / d) % 6;
-  else if (max === g) h = (b - r) / d + 2;
-  else h = (r - g) / d + 4;
-  return Math.round((h * 60 + 360) % 360);
-}
-
 function getWeaponCallouts(hero, gearItem) {
   const alloy = MATERIAL_BY_HERO[hero.id] || 'Stark Adaptive Composite';
   return [
@@ -86,19 +64,120 @@ function getWeaponCallouts(hero, gearItem) {
 }
 
 const SPIN_OPTIONS = [
-  { id: 'slow', label: 'SLOW', value: '0.35' },
+  { id: 'slow', label: 'SLOW', value: '0.3' },
   { id: 'fast', label: 'FAST', value: '1.2' },
   { id: 'paused', label: 'PAUSE', value: '0' },
 ];
 
+const TIMEOUT_MS = 18000;
+
+function InteractiveHdWeaponStage({
+  imageUrl,
+  weaponName,
+  visualMode,
+  activeAccent,
+  isScanning,
+}) {
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50 });
+
+  const handleMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      rx: -ny * 12,
+      ry: nx * 14,
+      gx: (nx + 0.5) * 100,
+      gy: (ny + 0.5) * 100,
+    });
+  };
+
+  return (
+    <div
+      onMouseMove={handleMove}
+      onMouseLeave={() => setTilt({ rx: 0, ry: 0, gx: 50, gy: 50 })}
+      className="relative w-full h-full flex items-center justify-center overflow-hidden bg-[#030305]"
+      style={{ perspective: 1100 }}
+    >
+      <div
+        className="relative w-[90%] h-[82%] border border-white/15 overflow-hidden transition-transform duration-150 ease-out"
+        style={{
+          transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+          boxShadow: `0 25px 60px rgba(0,0,0,0.85), 0 0 36px ${activeAccent}22`,
+        }}
+      >
+        <img
+          src={imageUrl}
+          alt={weaponName}
+          className={`w-full h-full object-cover object-center transition-all duration-300 ${
+            visualMode === 'xray'
+              ? 'invert contrast-150'
+              : visualMode === 'raw'
+                ? 'contrast-105'
+                : 'brightness-95 contrast-125'
+          }`}
+        />
+
+        {/* Optical Specular Glass Reflection Tracking Mouse */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: `radial-gradient(circle at ${tilt.gx}% ${tilt.gy}%, rgba(255,255,255,0.22) 0%, transparent 48%)`,
+          }}
+        />
+
+        {/* Scanline / Hologram Wash Overlay */}
+        {visualMode !== 'raw' && (
+          <div
+            className="absolute inset-0 pointer-events-none opacity-45"
+            style={{
+              background: `linear-gradient(180deg, ${activeAccent}24, transparent 45%, ${activeAccent}2e)`,
+            }}
+          />
+        )}
+
+        <div
+          className="absolute inset-0 pointer-events-none opacity-30"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(255,255,255,0.06) 3px)',
+          }}
+        />
+      </div>
+
+      {isScanning && (
+        <motion.div
+          initial={{ top: '0%' }}
+          animate={{ top: ['0%', '92%', '0%'] }}
+          transition={{ duration: 3, ease: 'easeInOut' }}
+          className="absolute inset-x-0 h-8 pointer-events-none z-20"
+          style={{
+            background: `linear-gradient(180deg, transparent, ${activeAccent}, rgba(255,255,255,0.85), ${activeAccent}, transparent)`,
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
 export function HologramInspector({ hero }) {
   const [visualMode, setVisualMode] = useState('hologram'); // 'hologram' | 'hero-tint' | 'raw' | 'xray'
   const [spinMode, setSpinMode] = useState('slow');
+  const [viewMode, setViewMode] = useState('3d'); // '3d' | 'hd'
+  const [isProjectionActive, setIsProjectionActive] = useState(false);
+  const [useFallbackModel, setUseFallbackModel] = useState(false);
+  const [hasAutoSwapped, setHasAutoSwapped] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  const [retryNonce, setRetryNonce] = useState(0);
+  const [statusNotice, setStatusNotice] = useState('');
+
   const [isScanning, setIsScanning] = useState(false);
-  const [scanPhase, setScanPhase] = useState(0); // 0 = idle, 1 = active, 2 = complete
+  const [scanPhase, setScanPhase] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [activeCalloutId, setActiveCalloutId] = useState('emitter');
 
+  const sectionRef = useRef(null);
   const scanTimerRef = useRef(null);
 
   useEffect(() => {
@@ -116,14 +195,71 @@ export function HologramInspector({ hero }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [isFullscreen]);
 
+  // Lazy-mount the Sketchfab iframe only when the Armory section nears the viewport
+  useEffect(() => {
+    if (isProjectionActive) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsProjectionActive(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '220px 0px', threshold: 0.01 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isProjectionActive]);
+
   const { primary } = hero.theme;
   const activeGear = hero.gear?.[0];
-  const weaponUid = hero.sketchfabWeaponUid || '';
-  const spinParam = SPIN_OPTIONS.find((s) => s.id === spinMode)?.value ?? '0.35';
+  const primaryUid = hero.sketchfabWeaponUid || '';
+  const fallbackUid = hero.sketchfabWeaponFallbackUid || '';
+  const hasDistinctFallback = Boolean(fallbackUid && fallbackUid !== primaryUid);
+  const activeUid =
+    useFallbackModel && hasDistinctFallback ? fallbackUid : primaryUid;
 
-  const embedSrc = weaponUid
-    ? `https://sketchfab.com/models/${weaponUid}/embed?autostart=1&preload=1&autospin=${spinParam}&ui_theme=dark&ui_stop=0`
+  const spinParam = SPIN_OPTIONS.find((s) => s.id === spinMode)?.value ?? '0.3';
+
+  // Lighter, faster Sketchfab embed parameters (no preload=1, clean HUD)
+  const embedSrc = activeUid
+    ? `https://sketchfab.com/models/${activeUid}/embed?autostart=1&autospin=${spinParam}&ui_theme=dark&ui_stop=0&ui_infos=0&ui_watermark=0&ui_hint=0`
     : '';
+
+  // 18-second smart WebGL timeout with automatic swap to verified backup UID
+  useEffect(() => {
+    if (!isProjectionActive || viewMode !== '3d' || !activeUid || iframeLoaded || timedOut) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      if (!hasAutoSwapped && hasDistinctFallback && !useFallbackModel) {
+        setHasAutoSwapped(true);
+        setUseFallbackModel(true);
+        setIframeLoaded(false);
+        setStatusNotice('PRIMARY MODEL SLOW — SWITCHED TO VERIFIED BACKUP');
+      } else {
+        setTimedOut(true);
+        setStatusNotice('3D UPLINK TIMED OUT AFTER 18S');
+      }
+    }, TIMEOUT_MS);
+
+    return () => clearTimeout(timer);
+  }, [
+    isProjectionActive,
+    viewMode,
+    activeUid,
+    iframeLoaded,
+    timedOut,
+    hasAutoSwapped,
+    hasDistinctFallback,
+    useFallbackModel,
+    retryNonce,
+  ]);
 
   const activeAccent =
     visualMode === 'hologram'
@@ -143,31 +279,6 @@ export function HologramInspector({ hero }) {
   const leftCallouts = callouts.filter((c) => c.side === 'left');
   const rightCallouts = callouts.filter((c) => c.side === 'right');
 
-  const heroHueShift = useMemo(() => {
-    const targetHue = hexToHueDeg(primary);
-    return Math.round((targetHue - 38 + 360) % 360);
-  }, [primary]);
-
-  const iframeFilterStyle = useMemo(() => {
-    if (visualMode === 'hologram') {
-      return {
-        filter:
-          'brightness(1.14) contrast(1.25) sepia(100%) hue-rotate(165deg) saturate(310%)',
-      };
-    }
-    if (visualMode === 'hero-tint') {
-      return {
-        filter: `brightness(1.12) contrast(1.25) sepia(100%) hue-rotate(${heroHueShift}deg) saturate(320%)`,
-      };
-    }
-    if (visualMode === 'xray') {
-      return {
-        filter: 'invert(0.94) contrast(1.65) hue-rotate(175deg) saturate(210%)',
-      };
-    }
-    return { filter: 'none' };
-  }, [visualMode, heroHueShift]);
-
   const handleRunDiagnosticScan = () => {
     if (scanTimerRef.current) clearTimeout(scanTimerRef.current);
     soundEngine.playDiagnosticScan?.();
@@ -179,10 +290,40 @@ export function HologramInspector({ hero }) {
     }, 3000);
   };
 
+  const handleRetryUplink = () => {
+    soundEngine.playClick();
+    setViewMode('3d');
+    setIsProjectionActive(true);
+    setIframeLoaded(false);
+    setTimedOut(false);
+    setStatusNotice('');
+    setRetryNonce((n) => n + 1);
+  };
+
+  const handleSwapBackup = () => {
+    if (!hasDistinctFallback) return;
+    soundEngine.playClick();
+    setViewMode('3d');
+    setIsProjectionActive(true);
+    setUseFallbackModel((prev) => !prev);
+    setIframeLoaded(false);
+    setTimedOut(false);
+    setStatusNotice(useFallbackModel ? 'PRIMARY 3D MODEL SELECTED' : 'BACKUP 3D MODEL SELECTED');
+  };
+
+  const handleSwitchToHdView = () => {
+    soundEngine.playClick();
+    setViewMode('hd');
+    setTimedOut(false);
+    setStatusNotice('');
+  };
+
   const alloySpec = MATERIAL_BY_HERO[hero.id] || 'Stark Adaptive Composite';
+  const hdPreviewSrc = activeGear?.image || hero.portraitUrl;
 
   return (
     <section
+      ref={sectionRef}
       className={
         isFullscreen
           ? 'fixed inset-0 z-50 bg-[#020203]/98 backdrop-blur-2xl flex flex-col justify-between overflow-y-auto p-4 sm:p-8'
@@ -195,7 +336,7 @@ export function HologramInspector({ hero }) {
           <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase">
             STARK WEAPONS LAB · 360° PROJECTION
           </p>
-          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-1 flex items-center gap-3">
+          <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[0.12em] text-white uppercase mt-1 flex items-center gap-3">
             <span
               className="w-4 h-[2px] inline-block"
               style={{ backgroundColor: primary }}
@@ -205,13 +346,45 @@ export function HologramInspector({ hero }) {
         </div>
 
         {/* Slim Single Toolbar with Hairline Tabs */}
-        <div className="flex flex-wrap items-center gap-4 sm:gap-6 font-mono-hud text-[10px] tracking-[0.22em] uppercase">
-          {/* Shader Modes */}
-          <div className="flex items-center gap-4 border-r border-white/10 pr-4">
+        <div className="flex flex-wrap items-center gap-4 sm:gap-5 font-mono-hud text-[10px] tracking-[0.2em] uppercase">
+          {/* Render Mode: 3D vs Interactive HD Glass Stage */}
+          <div className="flex items-center gap-3 border-r border-white/10 pr-4">
+            <button
+              type="button"
+              onClick={handleRetryUplink}
+              className={`relative py-1.5 transition-colors cursor-pointer ${
+                viewMode === '3d'
+                  ? 'text-white'
+                  : 'text-neutral-500 hover:text-neutral-200'
+              }`}
+            >
+              3D WEBGL
+              {viewMode === '3d' && (
+                <span className="absolute inset-x-0 bottom-0 h-px bg-white" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleSwitchToHdView}
+              className={`relative py-1.5 transition-colors cursor-pointer ${
+                viewMode === 'hd'
+                  ? 'text-white'
+                  : 'text-neutral-500 hover:text-neutral-200'
+              }`}
+            >
+              HD VIEW
+              {viewMode === 'hd' && (
+                <span className="absolute inset-x-0 bottom-0 h-px bg-white" />
+              )}
+            </button>
+          </div>
+
+          {/* Overlay Shader Modes */}
+          <div className="flex items-center gap-3.5 border-r border-white/10 pr-4">
             {[
               { id: 'hologram', label: 'HOLOGRAM' },
               { id: 'hero-tint', label: 'HERO TINT' },
-              { id: 'raw', label: 'RAW 3D' },
+              { id: 'raw', label: 'RAW' },
               { id: 'xray', label: 'X-RAY' },
             ].map((m) => {
               const active = visualMode === m.id;
@@ -239,34 +412,49 @@ export function HologramInspector({ hero }) {
           </div>
 
           {/* Turntable Spin */}
-          <div className="flex items-center gap-3 border-r border-white/10 pr-4">
-            {SPIN_OPTIONS.map((sp) => {
-              const active = spinMode === sp.id;
-              return (
-                <button
-                  key={sp.id}
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playClick();
-                    setSpinMode(sp.id);
-                  }}
-                  className={`relative py-1.5 transition-colors cursor-pointer ${
-                    active
-                      ? 'text-white'
-                      : 'text-neutral-500 hover:text-neutral-200'
-                  }`}
-                >
-                  {sp.label}
-                  {active && (
-                    <span className="absolute inset-x-0 bottom-0 h-px bg-white" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+          {viewMode === '3d' && (
+            <div className="flex items-center gap-3 border-r border-white/10 pr-4">
+              {SPIN_OPTIONS.map((sp) => {
+                const active = spinMode === sp.id;
+                return (
+                  <button
+                    key={sp.id}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setSpinMode(sp.id);
+                      if (isProjectionActive) {
+                        setIframeLoaded(false);
+                        setTimedOut(false);
+                      }
+                    }}
+                    className={`relative py-1.5 transition-colors cursor-pointer ${
+                      active
+                        ? 'text-white'
+                        : 'text-neutral-500 hover:text-neutral-200'
+                    }`}
+                  >
+                    {sp.label}
+                    {active && (
+                      <span className="absolute inset-x-0 bottom-0 h-px bg-white" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
-          {/* Scan & Fullscreen */}
-          <div className="flex items-center gap-4">
+          {/* Backup Swap, Scan & Fullscreen */}
+          <div className="flex items-center gap-3.5">
+            {hasDistinctFallback && (
+              <button
+                type="button"
+                onClick={handleSwapBackup}
+                className="py-1.5 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+              >
+                {useFallbackModel ? 'PRIMARY 3D' : 'BACKUP 3D'}
+              </button>
+            )}
             <button
               type="button"
               onClick={handleRunDiagnosticScan}
@@ -317,7 +505,7 @@ export function HologramInspector({ hero }) {
                   <div className="font-mono-hud text-[9px] tracking-[0.25em] text-neutral-500 uppercase">
                     {c.title}
                   </div>
-                  <div className="font-display text-xs font-bold text-white truncate mt-1">
+                  <div className="font-display text-xs font-bold tracking-[0.06em] text-white truncate mt-1">
                     {c.metric}
                   </div>
                 </button>
@@ -352,33 +540,155 @@ export function HologramInspector({ hero }) {
             </AnimatePresence>
           </div>
 
-          {/* Center Interactive Sketchfab 3D Weapon Viewport */}
+          {/* Center Interactive Sketchfab 3D Weapon Viewport (Zero CSS Filters on iframe) */}
           <div className="xl:col-span-6 order-1 xl:order-2 flex flex-col items-center">
             <div
               className={`relative w-full overflow-hidden border border-white/15 bg-[#030305] ${
                 isFullscreen ? 'h-[60vh] min-h-[420px]' : 'h-[390px] sm:h-[460px]'
               }`}
             >
-              {embedSrc ? (
-                <iframe
-                  key={`${hero.id}-weapon-${weaponUid}-${spinParam}`}
-                  src={embedSrc}
-                  title={`${hero.alias} Signature Weapon 3D`}
-                  allow="autoplay; fullscreen; xr-spatial-tracking"
-                  allowFullScreen
-                  style={iframeFilterStyle}
-                  className="w-full h-full border-0 transition-[filter] duration-500"
+              {viewMode === 'hd' ? (
+                <InteractiveHdWeaponStage
+                  imageUrl={hdPreviewSrc}
+                  weaponName={activeGear?.name || hero.alias}
+                  visualMode={visualMode}
+                  activeAccent={activeAccent}
+                  isScanning={isScanning}
                 />
+              ) : !isProjectionActive ? (
+                /* Standby Preview Backdrop until scrolled near or clicked */
+                <div className="relative w-full h-full flex items-center justify-center">
+                  <img
+                    src={hdPreviewSrc}
+                    alt={activeGear?.name || hero.alias}
+                    className="w-full h-full object-cover object-center opacity-45 contrast-115"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/70" />
+                  <div className="relative z-10 flex flex-col items-center text-center px-6">
+                    <span className="font-mono-hud text-[10px] tracking-[0.28em] text-neutral-400 uppercase mb-3">
+                      WEBGL HOLOGRAM STANDBY
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setIsProjectionActive(true);
+                      }}
+                      className="px-6 py-2.5 bg-black/85 hover:bg-white text-white hover:text-black border border-white/70 font-mono-hud text-[11px] font-medium tracking-[0.24em] uppercase transition-colors cursor-pointer"
+                    >
+                      INITIALIZE 3D PROJECTION
+                    </button>
+                  </div>
+                </div>
+              ) : embedSrc && !timedOut ? (
+                <>
+                  <iframe
+                    key={`${hero.id}-${activeUid}-${retryNonce}-${spinParam}`}
+                    src={embedSrc}
+                    title={`${hero.alias} Signature Weapon 3D`}
+                    loading="lazy"
+                    allow="autoplay; fullscreen; xr-spatial-tracking"
+                    allowFullScreen
+                    onLoad={() => {
+                      setIframeLoaded(true);
+                      setTimedOut(false);
+                    }}
+                    className="w-full h-full border-0"
+                  />
+
+                  {/* Initializing WebGL Stream Overlay (before iframe onLoad fires) */}
+                  {!iframeLoaded && (
+                    <div className="absolute inset-0 z-20 bg-[#040407]/95 flex flex-col items-center justify-center text-center px-6">
+                      <div
+                        className="w-10 h-10 rounded-full border border-white/15 border-t-white animate-spin mb-4"
+                        style={{ borderTopColor: activeAccent }}
+                      />
+                      <p className="font-mono-hud text-[11px] tracking-[0.26em] text-white uppercase">
+                        INITIALIZING 3D PROJECTION...
+                      </p>
+                      <p className="font-mono-hud text-[10px] tracking-[0.2em] text-neutral-400 uppercase mt-1.5">
+                        {statusNotice || 'STREAMING WEBGL GEOMETRY'}
+                      </p>
+                      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                        {hasDistinctFallback && (
+                          <button
+                            type="button"
+                            onClick={handleSwapBackup}
+                            className="px-3.5 py-1.5 border border-white/20 hover:border-white/60 text-neutral-300 hover:text-white font-mono-hud text-[10px] tracking-[0.18em] cursor-pointer"
+                          >
+                            [ SWITCH BACKUP MODEL ]
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleSwitchToHdView}
+                          className="px-3.5 py-1.5 border border-white/20 hover:border-white/60 text-neutral-300 hover:text-white font-mono-hud text-[10px] tracking-[0.18em] cursor-pointer"
+                        >
+                          [ INTERACTIVE HD VIEW ]
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
               ) : (
-                <div className="w-full h-full flex items-center justify-center font-mono-hud text-xs text-neutral-500">
-                  3D WEAPON MODEL UNAVAILABLE
+                /* 18s Timeout or Missing Model Clean Recovery View */
+                <div className="relative w-full h-full flex items-center justify-center">
+                  <img
+                    src={hdPreviewSrc}
+                    alt={activeGear?.name || hero.alias}
+                    className="w-full h-full object-cover object-center opacity-25"
+                  />
+                  <div className="absolute inset-0 bg-black/80" />
+                  <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-md">
+                    <p className="font-mono-hud text-[10px] tracking-[0.28em] text-amber-400 uppercase mb-2">
+                      {statusNotice || '3D PROJECTION UNAVAILABLE'}
+                    </p>
+                    <p className="text-xs text-neutral-300 mb-5 leading-relaxed">
+                      WebGL model took longer than expected to respond. Retry the uplink, swap to the backup mesh, or inspect the interactive HD plate.
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-2.5 font-mono-hud text-[10px] tracking-[0.16em]">
+                      <button
+                        type="button"
+                        onClick={handleRetryUplink}
+                        className="px-3.5 py-2 border border-white/50 bg-white/10 hover:bg-white hover:text-black text-white transition-colors cursor-pointer"
+                      >
+                        [ RETRY 3D UPLINK ]
+                      </button>
+                      {hasDistinctFallback && (
+                        <button
+                          type="button"
+                          onClick={handleSwapBackup}
+                          className="px-3.5 py-2 border border-white/25 hover:border-white text-neutral-200 hover:text-white transition-colors cursor-pointer"
+                        >
+                          [ SWITCH BACKUP MODEL ]
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleSwitchToHdView}
+                        className="px-3.5 py-2 border border-white/25 hover:border-white text-neutral-200 hover:text-white transition-colors cursor-pointer"
+                      >
+                        [ INTERACTIVE HD VIEW ]
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
 
-              {(visualMode === 'hologram' || visualMode === 'hero-tint') && (
+              {/* Lightweight pointer-events-none Hologram Overlays (never applied on iframe CSS filter) */}
+              {viewMode === '3d' && visualMode !== 'raw' && (
                 <>
                   <div
-                    className="absolute inset-0 pointer-events-none opacity-35"
+                    className="absolute inset-0 pointer-events-none opacity-25 mix-blend-screen"
+                    style={{
+                      background:
+                        visualMode === 'xray'
+                          ? 'radial-gradient(circle at 50% 50%, rgba(244,63,94,0.38), rgba(15,23,42,0.55))'
+                          : `radial-gradient(circle at 50% 50%, ${activeAccent}35, transparent 78%)`,
+                    }}
+                  />
+                  <div
+                    className="absolute inset-0 pointer-events-none opacity-30"
                     style={{
                       backgroundImage: `repeating-linear-gradient(0deg, transparent 0px, transparent 2px, ${activeAccent}22 3px)`,
                     }}
@@ -386,13 +696,13 @@ export function HologramInspector({ hero }) {
                   <div
                     className="absolute inset-0 pointer-events-none"
                     style={{
-                      boxShadow: `inset 0 0 42px ${activeAccent}40`,
+                      boxShadow: `inset 0 0 38px ${activeAccent}38`,
                     }}
                   />
                 </>
               )}
 
-              {isScanning && (
+              {isScanning && viewMode === '3d' && (
                 <motion.div
                   initial={{ top: '0%' }}
                   animate={{ top: ['0%', '92%', '0%'] }}
@@ -404,9 +714,11 @@ export function HologramInspector({ hero }) {
                 />
               )}
 
-              <div className="absolute top-3 left-3 right-3 pointer-events-none flex items-center justify-between font-mono-hud text-[9px] tracking-[0.22em] text-neutral-300">
+              <div className="absolute top-3 left-3 right-3 pointer-events-none flex items-center justify-between font-mono-hud text-[9px] tracking-[0.22em] text-neutral-300 z-30">
                 <span className="px-2 py-0.5 bg-black/80 border border-white/10">
-                  {visualMode.toUpperCase()} · SPIN {spinParam}X
+                  {viewMode === 'hd'
+                    ? `HD PLATE · ${visualMode.toUpperCase()}`
+                    : `${visualMode.toUpperCase()} · SPIN ${spinParam}X`}
                 </span>
                 <span className="px-2 py-0.5 bg-black/80 border border-white/10">
                   {activeGear?.name?.toUpperCase() || 'ARTIFACT'}
@@ -457,7 +769,7 @@ export function HologramInspector({ hero }) {
                   <div className="font-mono-hud text-[9px] tracking-[0.25em] text-neutral-500 uppercase">
                     {c.title}
                   </div>
-                  <div className="font-display text-xs font-bold text-white truncate mt-1">
+                  <div className="font-display text-xs font-bold tracking-[0.06em] text-white truncate mt-1">
                     {c.metric}
                   </div>
                 </button>
@@ -473,7 +785,7 @@ export function HologramInspector({ hero }) {
           <div className="font-mono-hud text-[10px] tracking-[0.24em] text-neutral-400 uppercase mb-0.5">
             {selectedCallout.title} · {selectedCallout.metric}
           </div>
-          <p className="text-neutral-200">{selectedCallout.detail}</p>
+          <p className="text-neutral-200 leading-relaxed">{selectedCallout.detail}</p>
         </div>
         <div className="shrink-0 font-mono-hud text-[10px] tracking-[0.2em] text-neutral-500 uppercase md:text-right">
           {alloySpec}

@@ -615,7 +615,7 @@ export function HeroDossier({
             >
               {hero.alias}
             </h1>
-            <p className="font-mono-hud text-xs sm:text-sm tracking-[0.28em] text-neutral-400 uppercase mt-2 mb-5">
+            <p className="font-display text-xs sm:text-sm font-medium tracking-[0.28em] text-neutral-400 uppercase mt-2 mb-5">
               {hero.realName}
             </p>
 

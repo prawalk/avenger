@@ -190,7 +190,7 @@ export function HeroStage({
 
       {/* Center Bottom Overlay: Tagline + Double-Offset Geometric Wireframe CTA */}
       <div className="relative z-30 mt-auto pb-9 sm:pb-12 px-6 flex flex-col items-center text-center pointer-events-none">
-        <p className="text-xs md:text-sm tracking-[0.28em] text-neutral-300 uppercase max-w-2xl mb-6 font-mono-hud drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
+        <p className="font-body text-xs md:text-sm tracking-[0.24em] text-neutral-300 uppercase max-w-2xl mb-6 drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
           “{hero.quote}”
         </p>
 

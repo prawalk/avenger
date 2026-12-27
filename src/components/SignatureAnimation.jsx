@@ -1,40 +1,36 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import * as THREE from 'three';
 import { HeroPortrait } from './HeroArtwork';
 import { soundEngine } from '../utils/soundEngine';
 
-const FALLBACK_DURATION_MS = 3500;
+const FALLBACK_DURATION_MS = 3800;
 
-function drawPlasmaBolt(ctx, x1, y1, x2, y2, depth, color, alpha) {
-  if (depth <= 0) {
-    ctx.strokeStyle = color;
-    ctx.globalAlpha = alpha;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-    return;
+function getAtmosphericPreset(heroId) {
+  if (['iron-man', 'doctor-strange', 'shang-chi', 'scarlet-witch'].includes(heroId)) {
+    return 'embers';
   }
-  const mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * depth * 22;
-  const my = (y1 + y2) * 0.5 + (Math.random() - 0.5) * depth * 18;
-  drawPlasmaBolt(ctx, x1, y1, mx, my, depth - 1, color, alpha);
-  drawPlasmaBolt(ctx, mx, my, x2, y2, depth - 1, color, alpha);
-  if (depth >= 2 && Math.random() < 0.45) {
-    const bx = mx + (Math.random() - 0.5) * 140;
-    const by = my + Math.random() * 140;
-    drawPlasmaBolt(ctx, mx, my, bx, by, depth - 2, color, alpha * 0.6);
+  if (['thor', 'daredevil', 'moon-knight', 'black-widow'].includes(heroId)) {
+    return 'rain';
   }
+  if (['captain-america', 'black-panther', 'winter-soldier', 'captain-marvel'].includes(heroId)) {
+    return 'shaft';
+  }
+  return 'glint';
+}
+
+function getSubtitleHue(primaryHex) {
+  return primaryHex || '#ffffff';
 }
 
 /**
- * Resolution-independent 4K / High-DPI Signature Animation combining:
- * 1) Three.js WebGL GPU Shader (3,200+ additive ember/spark particles + radial wave + film grain)
- * 2) High-DPI 2D Canvas Physics Layer scaled cleanly by min(devicePixelRatio, 3)
- * Synced to the hero's real .mp3 dialogue until 'ended' (+300ms fade-out) or 3.5s muted fallback.
+ * Seamless IMAX "Pull-Through" Transition:
+ * 1) Hero's colossal Montserrat name dives toward camera (scale 1 -> 2.4) and dissolves
+ * 2) 2.39:1 anamorphic letterbox frame rack-focuses Hero HD still from blur(8px) scale(1.09) -> blur(0px) scale(1.02)
+ * 3) Subtle anamorphic optical flare streak + organic film grain + grounded High-DPI atmospheric particles
+ * 4) Real dialogue .mp3 audio synced word-by-word in Inter/Montserrat + ultra-thin hairline waveform
+ * 5) On dialogue end or SKIP, letterbox bars part outward revealing HeroDossier already mounted beneath
  */
 export function SignatureAnimation({ hero, onComplete }) {
-  const webglCanvasRef = useRef(null);
   const fxCanvasRef = useRef(null);
   const audioRef = useRef(null);
   const finishedRef = useRef(false);
@@ -42,11 +38,13 @@ export function SignatureAnimation({ hero, onComplete }) {
   const fallbackModeRef = useRef(false);
   const startTimeRef = useRef(0);
 
-  const [shakeMode, setShakeMode] = useState('none');
-  const [showTitles, setShowTitles] = useState(false);
-  const [climaxActive, setClimaxActive] = useState(false);
-  const [isFadingOut, setIsFadingOut] = useState(false);
+  const [isExiting, setIsExiting] = useState(false);
   const [progress, setProgress] = useState(0);
+
+  const words = useMemo(
+    () => (hero.quote || '').trim().split(/\s+/).filter(Boolean),
+    [hero.quote]
+  );
 
   const clearAllTimers = useCallback(() => {
     timersRef.current.forEach((id) => clearTimeout(id));
@@ -64,47 +62,39 @@ export function SignatureAnimation({ hero, onComplete }) {
         audio.removeAttribute('src');
         audio.load();
       } catch {
-        // ignore cleanup errors
+        // ignore audio cleanup issues
       }
       audioRef.current = null;
     }
   }, []);
 
-  const handleSkip = useCallback(() => {
+  const beginApertureReveal = useCallback(() => {
     if (finishedRef.current) return;
     finishedRef.current = true;
     clearAllTimers();
     stopAudioImmediately();
     soundEngine.stopAllEffects();
-    onComplete();
-  }, [clearAllTimers, stopAudioImmediately, onComplete]);
+    setIsExiting(true);
 
-  const triggerGracefulExit = useCallback(() => {
-    if (finishedRef.current) return;
-    setIsFadingOut(true);
-    const tFade = setTimeout(() => {
-      if (finishedRef.current) return;
-      finishedRef.current = true;
-      clearAllTimers();
-      stopAudioImmediately();
-      soundEngine.stopAllEffects();
+    const tExit = setTimeout(() => {
       onComplete();
-    }, 300);
-    timersRef.current.push(tFade);
+    }, 460);
+    timersRef.current.push(tExit);
   }, [clearAllTimers, stopAudioImmediately, onComplete]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape' || e.code === 'Space' || e.key === ' ') {
         e.preventDefault();
-        handleSkip();
+        soundEngine.playClick();
+        beginApertureReveal();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleSkip]);
+  }, [beginApertureReveal]);
 
-  // Synchronized dialogue audio & impact timing
+  // Synchronized dialogue audio playback (no <video>, no AI voice)
   useEffect(() => {
     finishedRef.current = false;
     fallbackModeRef.current = false;
@@ -116,32 +106,12 @@ export function SignatureAnimation({ hero, onComplete }) {
       return id;
     };
 
-    soundEngine.playHeroSignature(hero);
-
-    const impactDelay = hero.id === 'hulk' ? 950 : 1050;
-    const shakeType =
-      hero.id === 'hulk' || hero.id === 'thor' || hero.id === 'ant-man' || hero.id === 'shang-chi'
-        ? 'seismic'
-        : hero.id === 'scarlet-witch' || hero.id === 'vision' || hero.id === 'loki' || hero.id === 'deadpool'
-          ? 'glitch'
-          : 'impact';
-
-    addTimer(() => {
-      setShakeMode(shakeType);
-      setShowTitles(true);
-      setClimaxActive(true);
-    }, impactDelay);
-
-    addTimer(() => {
-      setShakeMode('none');
-    }, impactDelay + 750);
-
     const startFallbackTimer = () => {
       if (fallbackModeRef.current || finishedRef.current) return;
       fallbackModeRef.current = true;
       const elapsed = performance.now() - startTimeRef.current;
-      const remaining = Math.max(400, FALLBACK_DURATION_MS - elapsed);
-      addTimer(() => triggerGracefulExit(), remaining);
+      const remaining = Math.max(600, FALLBACK_DURATION_MS - elapsed);
+      addTimer(() => beginApertureReveal(), remaining);
     };
 
     if (soundEngine.isMuted) {
@@ -154,7 +124,7 @@ export function SignatureAnimation({ hero, onComplete }) {
         audio.volume = 0.95;
         audioRef.current = audio;
 
-        audio.onended = () => triggerGracefulExit();
+        audio.onended = () => beginApertureReveal();
         audio.onerror = () => {
           stopAudioImmediately();
           startFallbackTimer();
@@ -173,16 +143,15 @@ export function SignatureAnimation({ hero, onComplete }) {
     }
 
     return () => {
-      finishedRef.current = true;
       clearAllTimers();
       stopAudioImmediately();
       soundEngine.stopAllEffects();
     };
-  }, [hero, clearAllTimers, stopAudioImmediately, triggerGracefulExit]);
+  }, [hero, clearAllTimers, stopAudioImmediately, beginApertureReveal]);
 
-  // Smooth dialogue progress tracker
+  // Smooth audio progress tracker
   useEffect(() => {
-    let rafId;
+    let rafId = 0;
     const tick = () => {
       if (finishedRef.current) return;
       const audio = audioRef.current;
@@ -198,198 +167,14 @@ export function SignatureAnimation({ hero, onComplete }) {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // Layer A: Three.js WebGL 3,200+ Additive GPU Sparks & Volumetric Shockwave Shader
-  useEffect(() => {
-    const canvas = webglCanvasRef.current;
-    if (!canvas) return;
-
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        canvas,
-        alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance',
-      });
-    } catch {
-      return;
-    }
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(window.innerWidth, window.innerHeight, false);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      55,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      100
-    );
-    camera.position.z = 5;
-
-    const primaryColor = new THREE.Color(hero.theme.primary);
-    const accentColor = new THREE.Color(hero.theme.accent || '#ffffff');
-
-    // Volumetric shockwave + optical lens flare + organic grain backdrop shader
-    const planeGeo = new THREE.PlaneGeometry(16, 10);
-    const uniforms = {
-      uTime: { value: 0 },
-      uColor: { value: primaryColor },
-      uAccent: { value: accentColor },
-    };
-    const planeMat = new THREE.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-      uniforms,
-      vertexShader: `
-        varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: `
-        uniform float uTime;
-        uniform vec3 uColor;
-        uniform vec3 uAccent;
-        varying vec2 vUv;
-        float hash(vec2 p) {
-          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-        }
-        void main() {
-          vec2 c = vUv - 0.5;
-          float dist = length(c);
-          // Expanding wave pulse + optical lens flare streak
-          float ring = smoothstep(0.03, 0.0, abs(dist - fract(uTime * 0.42) * 0.82));
-          float flare = exp(-abs(c.y) * 26.0) * exp(-abs(c.x) * 3.5);
-          float core = exp(-dist * 5.2);
-          float grain = (hash(vUv * 400.0 + uTime) - 0.5) * 0.06;
-          vec3 col = uColor * (core * 0.55 + ring * 0.9) + uAccent * (flare * 0.75 + ring * 0.4) + grain;
-          float alpha = clamp(core * 0.45 + ring * 0.65 + flare * 0.55, 0.0, 0.85);
-          gl_FragColor = vec4(col, alpha);
-        }
-      `,
-    });
-    const quad = new THREE.Mesh(planeGeo, planeMat);
-    scene.add(quad);
-
-    // 3,200 Additive GPU Sparks
-    const COUNT = 3200;
-    const positions = new Float32Array(COUNT * 3);
-    const velocities = new Float32Array(COUNT * 3);
-    const colors = new Float32Array(COUNT * 3);
-    const isPortal = hero.id === 'doctor-strange' || hero.id === 'shang-chi';
-
-    for (let i = 0; i < COUNT; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const rad = isPortal ? 1.45 + (Math.random() - 0.5) * 0.35 : Math.random() * 0.6;
-      positions[i * 3] = Math.cos(ang) * rad;
-      positions[i * 3 + 1] = Math.sin(ang) * rad;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 2.5;
-
-      const speed = isPortal ? 0.015 + Math.random() * 0.025 : 0.02 + Math.random() * 0.05;
-      velocities[i * 3] = Math.cos(ang) * speed;
-      velocities[i * 3 + 1] = Math.sin(ang) * speed;
-      velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.03;
-
-      const mix = Math.random();
-      const c = primaryColor.clone().lerp(accentColor, mix);
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
-    }
-
-    const ptGeo = new THREE.BufferGeometry();
-    ptGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    ptGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-    const ptMat = new THREE.PointsMaterial({
-      size: 0.045,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.9,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const points = new THREE.Points(ptGeo, ptMat);
-    scene.add(points);
-
-    const onResize = () => {
-      const ndpr = Math.min(window.devicePixelRatio || 1, 3);
-      renderer.setPixelRatio(ndpr);
-      renderer.setSize(window.innerWidth, window.innerHeight, false);
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-    };
-    window.addEventListener('resize', onResize);
-
-    const t0 = performance.now();
-    let rafId = 0;
-
-    const renderFrame = (now) => {
-      const t = (now - t0) * 0.001;
-      uniforms.uTime.value = t;
-
-      const posAttr = ptGeo.attributes.position;
-      const arr = posAttr.array;
-
-      if (isPortal) {
-        points.rotation.z = t * 2.2;
-      } else {
-        points.rotation.z = t * 0.14;
-      }
-
-      for (let i = 0; i < COUNT; i++) {
-        const ix = i * 3;
-        if (isPortal) {
-          arr[ix] += velocities[ix] * 0.35;
-          arr[ix + 1] += velocities[ix + 1] * 0.35;
-          const dist = Math.hypot(arr[ix], arr[ix + 1]);
-          if (dist > 3.6) {
-            const ang = Math.random() * Math.PI * 2;
-            const r = 1.35 + (Math.random() - 0.5) * 0.25;
-            arr[ix] = Math.cos(ang) * r;
-            arr[ix + 1] = Math.sin(ang) * r;
-          }
-        } else {
-          arr[ix] += velocities[ix];
-          arr[ix + 1] += velocities[ix + 1];
-          arr[ix + 2] += velocities[ix + 2];
-          if (Math.hypot(arr[ix], arr[ix + 1]) > 4.8) {
-            const ang = Math.random() * Math.PI * 2;
-            arr[ix] = Math.cos(ang) * 0.15;
-            arr[ix + 1] = Math.sin(ang) * 0.15;
-            arr[ix + 2] = (Math.random() - 0.5) * 1.2;
-          }
-        }
-      }
-      posAttr.needsUpdate = true;
-
-      renderer.render(scene, camera);
-      rafId = requestAnimationFrame(renderFrame);
-    };
-
-    rafId = requestAnimationFrame(renderFrame);
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', onResize);
-      planeGeo.dispose();
-      planeMat.dispose();
-      ptGeo.dispose();
-      ptMat.dispose();
-      renderer.dispose();
-    };
-  }, [hero]);
-
-  // Layer B: Hero-Specific High-DPI 2D Physics & Vector Overlay (up to 3x DPR)
+  // Grounded High-DPI Atmospheric Particle Depth (up to 3x DPR)
   useEffect(() => {
     const canvas = fxCanvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const preset = getAtmosphericPreset(hero.id);
     let w = window.innerWidth;
     let h = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -405,221 +190,93 @@ export function SignatureAnimation({ hero, onComplete }) {
     resize();
     window.addEventListener('resize', resize);
 
+    const count = preset === 'rain' ? 110 : 65;
+    const particles = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      z: 0.35 + Math.random() * 0.95,
+      size: preset === 'rain' ? 1 + Math.random() * 0.8 : 0.9 + Math.random() * 2.2,
+      vx: preset === 'rain' ? -1.4 - Math.random() * 0.9 : (Math.random() - 0.5) * 0.35,
+      vy:
+        preset === 'rain'
+          ? 7.5 + Math.random() * 5.5
+          : preset === 'embers'
+            ? -(0.35 + Math.random() * 0.75)
+            : (Math.random() - 0.5) * 0.25,
+      alpha: 0.14 + Math.random() * 0.42,
+      phase: Math.random() * Math.PI * 2,
+    }));
+
     const start = performance.now();
     let rafId = 0;
-
-    // Precompute cracks / casings for Hulk & Deadpool
-    const crackAngles = Array.from({ length: 14 }, (_, i) => (i / 14) * Math.PI * 2 + (i % 3) * 0.12);
-    const bulletHoles = Array.from({ length: 7 }, (_, i) => ({
-      x: 0.22 + ((i * 0.17) % 0.56),
-      y: 0.25 + ((i * 0.23) % 0.48),
-      delay: 0.22 + i * 0.19,
-    }));
 
     const render = (now) => {
       const t = (now - start) * 0.001;
       ctx.clearRect(0, 0, w, h);
-      const cx = w * 0.5;
-      const cy = h * 0.5;
-      const { primary, accent } = hero.theme;
 
-      if (hero.id === 'thor') {
-        // Branching plasma lightning bolts + vertical Bifrost column
-        const flash = t > 0.9 && t < 1.35 ? 0.35 : 0.08;
-        ctx.fillStyle = `rgba(224, 242, 254, ${flash * 0.5})`;
-        ctx.fillRect(0, 0, w, h);
-
-        // Bifrost rainbow/cyan beam column
-        const beamGrad = ctx.createLinearGradient(cx - 110, 0, cx + 110, 0);
-        beamGrad.addColorStop(0, 'transparent');
-        beamGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.26)');
-        beamGrad.addColorStop(1, 'transparent');
-        ctx.fillStyle = beamGrad;
-        ctx.fillRect(cx - 110, 0, 220, h);
-
-        if (Math.sin(t * 24) > -0.3) {
-          ctx.lineWidth = 3.2;
-          ctx.shadowColor = '#38bdf8';
-          ctx.shadowBlur = 22;
-          drawPlasmaBolt(ctx, cx + (Math.random() - 0.5) * 180, 0, cx, cy, 4, '#ffffff', 0.9);
-          ctx.lineWidth = 1.6;
-          drawPlasmaBolt(ctx, cx, 0, cx + (Math.random() - 0.5) * 260, h * 0.7, 3, '#38bdf8', 0.75);
-          ctx.shadowBlur = 0;
+      if (preset === 'rain') {
+        // Subtle overcast sky exposure shimmer
+        const lift = Math.max(0, Math.sin(t * 2.2) - 0.93) * 0.65;
+        if (lift > 0) {
+          ctx.fillStyle = `rgba(226, 232, 240, ${lift * 0.18})`;
+          ctx.fillRect(0, 0, w, h);
         }
-      } else if (hero.id === 'iron-man') {
-        // Crisp 3D Jarvis concentric glass HUD rings + optical repulsor beam flare
-        ctx.save();
-        ctx.translate(cx, cy);
-        for (let r = 0; r < 3; r++) {
-          ctx.save();
-          ctx.rotate(t * (r % 2 === 0 ? 0.65 : -0.85));
-          ctx.strokeStyle = r === 1 ? '#38bdf8' : 'rgba(224,242,254,0.45)';
-          ctx.lineWidth = 1.4;
-          ctx.setLineDash([18 + r * 12, 10]);
-          ctx.beginPath();
-          ctx.arc(0, 0, 120 + r * 64, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-        ctx.restore();
-      } else if (hero.id === 'black-panther') {
-        // Purple kinetic hexagonal weave ripple + diagonal kinetic cross flash
-        const pulseR = ((t * 420) % Math.max(w, h));
-        ctx.strokeStyle = '#a855f7';
-        ctx.lineWidth = 2.5;
-        ctx.globalAlpha = Math.max(0, 1 - pulseR / (w * 0.65));
-        ctx.beginPath();
-        ctx.arc(cx, cy, pulseR, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      } else if (hero.id === 'captain-america') {
-        // High-speed blurred spinning Vibranium shield streak arcing across viewport
-        const arcT = (t * 0.75) % 1;
-        const sx = arcT * w;
-        const sy = cy - Math.sin(arcT * Math.PI) * (h * 0.22);
-        ctx.save();
-        const trail = ctx.createLinearGradient(sx - 220, sy, sx, sy);
-        trail.addColorStop(0, 'transparent');
-        trail.addColorStop(1, 'rgba(239,68,68,0.65)');
-        ctx.strokeStyle = trail;
-        ctx.lineWidth = 18;
-        ctx.beginPath();
-        ctx.moveTo(sx - 220, sy);
-        ctx.lineTo(sx, sy);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(sx, sy, 28, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.lineWidth = 6;
-        ctx.strokeStyle = '#dc2626';
-        ctx.stroke();
-        ctx.restore();
-      } else if (hero.id === 'doctor-strange') {
-        // Glowing fiery circular Sling Ring portal aperture
-        const pRad = Math.min(230, t * 185);
-        ctx.save();
-        ctx.strokeStyle = '#f59e0b';
-        ctx.shadowColor = '#f59e0b';
-        ctx.shadowBlur = 32;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, pRad, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = '#fef3c7';
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([12, 8]);
-        ctx.beginPath();
-        ctx.arc(cx, cy, pRad * 0.94, t * 1.6, t * 1.6 + Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      } else if (hero.id === 'spider-man') {
-        // Taut diagonal web strands + Spider-Sense concentric ripples
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-        ctx.lineWidth = 1.8;
-        [
-          [0, 0],
-          [w, 0],
-          [0, h],
-          [w, h],
-        ].forEach(([ox, oy], idx) => {
-          const prog = Math.min(1, Math.max(0, (t - idx * 0.14) * 2.4));
-          ctx.beginPath();
-          ctx.moveTo(ox, oy);
-          ctx.lineTo(ox + (cx - ox) * prog, oy + (cy - oy) * prog);
-          ctx.stroke();
-        });
-      } else if (hero.id === 'hulk') {
-        // Procedural shatter cracks radiating from impact center
-        const lenScale = Math.min(1, Math.max(0, (t - 0.85) * 3));
-        if (lenScale > 0) {
-          ctx.strokeStyle = '#4ade80';
-          ctx.lineWidth = 2;
-          crackAngles.forEach((ang, idx) => {
-            const maxL = (180 + (idx % 3) * 140) * lenScale;
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(cx + Math.cos(ang) * maxL * 0.5, cy + Math.sin(ang) * maxL * 0.5);
-            ctx.lineTo(cx + Math.cos(ang + 0.08) * maxL, cy + Math.sin(ang + 0.08) * maxL);
-            ctx.stroke();
-          });
-        }
-      } else if (hero.id === 'wolverine') {
-        // Triple glowing molten adamantium claw slashes
-        const slashProg = Math.min(1, Math.max(0, (t - 0.35) * 1.9));
-        if (slashProg > 0) {
-          [-46, 0, 46].forEach((offset) => {
-            const x1 = cx - 220;
-            const y1 = cy - 160 + offset;
-            const x2 = x1 + 440 * slashProg;
-            const y2 = y1 + 320 * slashProg;
-            ctx.strokeStyle = '#fef08a';
-            ctx.shadowColor = '#f59e0b';
-            ctx.shadowBlur = 24;
-            ctx.lineWidth = 5;
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.stroke();
-          });
-          ctx.shadowBlur = 0;
-        }
-      } else if (hero.id === 'deadpool') {
-        // Bullet holes cracking glass across the frame
-        bulletHoles.forEach((b) => {
-          if (t < b.delay) return;
-          const bx = b.x * w;
-          const by = b.y * h;
-          ctx.fillStyle = '#050507';
-          ctx.beginPath();
-          ctx.arc(bx, by, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-          ctx.lineWidth = 1.2;
-          for (let s = 0; s < 6; s++) {
-            const sa = (s / 6) * Math.PI * 2 + bx;
-            ctx.beginPath();
-            ctx.moveTo(bx, by);
-            ctx.lineTo(bx + Math.cos(sa) * 28, by + Math.sin(sa) * 28);
-            ctx.stroke();
-          }
-        });
-      } else if (hero.id === 'shang-chi') {
-        // 10 orbiting golden light-trail rings
-        for (let i = 0; i < 10; i++) {
-          const ang = (i / 10) * Math.PI * 2 + t * 2.2;
-          const rx = cx + Math.cos(ang) * 180;
-          const ry = cy + Math.sin(ang * 2) * 95;
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(rx, ry, 20, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      } else if (hero.id === 'vision' || hero.id === 'captain-marvel') {
-        // Volumetric golden beam / photon corona flare
-        const beamH = 14 + Math.sin(t * 14) * 4;
-        const grad = ctx.createLinearGradient(0, cy - beamH, 0, cy + beamH);
-        grad.addColorStop(0, 'transparent');
-        grad.addColorStop(0.5, '#fef08a');
-        grad.addColorStop(1, 'transparent');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, cy - beamH, w, beamH * 2);
-      } else {
-        // Crisp shockwave rings & optical chromatic crosshair sweep
-        const r = ((t * 360) % Math.max(w, h) * 0.75);
-        ctx.strokeStyle = primary;
-        ctx.lineWidth = 2;
-        ctx.globalAlpha = Math.max(0, 1 - r / (w * 0.55));
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.strokeStyle = accent;
-        ctx.beginPath();
-        ctx.arc(cx, cy, r * 0.7, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
       }
+
+      if (preset === 'shaft') {
+        // Narrow directional light shaft catching dust motes
+        const shaft = ctx.createLinearGradient(w * 0.25, 0, w * 0.62, h);
+        shaft.addColorStop(0, 'rgba(255,255,255,0.055)');
+        shaft.addColorStop(0.55, 'rgba(255,255,255,0.022)');
+        shaft.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = shaft;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.18, 0);
+        ctx.lineTo(w * 0.42, 0);
+        ctx.lineTo(w * 0.78, h);
+        ctx.lineTo(w * 0.48, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      particles.forEach((p) => {
+        p.x += p.vx * p.z;
+        p.y += p.vy * p.z;
+
+        if (preset === 'embers') {
+          p.x += Math.sin(t * 1.4 + p.phase) * 0.25;
+        }
+
+        if (p.y < -20) p.y = h + 15;
+        if (p.y > h + 20) p.y = -15;
+        if (p.x < -20) p.x = w + 15;
+        if (p.x > w + 20) p.x = -15;
+
+        if (preset === 'rain') {
+          ctx.strokeStyle = `rgba(203, 213, 225, ${p.alpha * 0.55})`;
+          ctx.lineWidth = p.size * 0.65;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + p.vx * 2.2, p.y + p.vy * 2.2);
+          ctx.stroke();
+        } else if (preset === 'embers') {
+          ctx.fillStyle = `rgba(251, 191, 36, ${p.alpha * (0.65 + 0.35 * Math.sin(t * 3 + p.phase))})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (preset === 'glint') {
+          const glintAlpha = p.alpha * (0.35 + 0.65 * Math.abs(Math.sin(t * 1.8 + p.phase)));
+          ctx.fillStyle = `rgba(244, 244, 245, ${glintAlpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(245, 245, 247, ${p.alpha * 0.7})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
 
       rafId = requestAnimationFrame(render);
     };
@@ -629,139 +286,196 @@ export function SignatureAnimation({ hero, onComplete }) {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
     };
-  }, [hero]);
-
-  const shakeClass =
-    shakeMode === 'seismic'
-      ? 'animate-shake-seismic'
-      : shakeMode === 'glitch'
-        ? 'animate-glitch-skew'
-        : shakeMode === 'impact'
-          ? 'animate-shake-impact'
-          : '';
+  }, [hero.id]);
 
   const { primary } = hero.theme;
+  const accentTint = getSubtitleHue(primary);
+  const revealedWordsCount = Math.max(
+    1,
+    Math.ceil(words.length * Math.min(1, progress / 0.78 + 0.08))
+  );
+
+  // Subtle hairline audio waveform bars driven smoothly by voice cadence
+  const waveBars = Array.from({ length: 28 }, (_, i) => {
+    const centerWeight = 1 - Math.abs(i - 13.5) / 14;
+    const envelope = Math.abs(Math.sin(progress * 26 + i * 0.75)) * (0.35 + 0.65 * centerWeight);
+    return Math.round(14 + envelope * 86);
+  });
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: isFadingOut ? 0 : 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.3 }}
-      className={`fixed inset-0 z-50 flex flex-col justify-between bg-black overflow-hidden select-none ${shakeClass}`}
+      initial={{ opacity: 1 }}
+      animate={{ opacity: isExiting ? 0 : 1 }}
+      transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+      className="fixed inset-0 z-50 bg-black overflow-hidden select-none flex flex-col justify-between"
     >
-      {/* Optional Pass-Through ONLY if hero.customVideoUrl is explicitly configured */}
-      {hero.customVideoUrl && (
-        <video
-          src={hero.customVideoUrl}
-          autoPlay
-          muted
-          loop
-          playsInline
-          className="absolute inset-0 w-full h-full object-cover z-0 opacity-80"
-        />
-      )}
-
-      {/* High-Res Hero Portrait Frame with Slow Camera Drift & Radial Black Mask */}
+      {/* Top 2.39:1 Anamorphic Letterbox Aperture Bar (parts upward cleanly on exit) */}
       <motion.div
-        initial={{ scale: 1.03, opacity: 0.35 }}
-        animate={{
-          scale: climaxActive ? 1.13 : 1.06,
-          opacity: climaxActive ? 0.8 : 0.55,
-        }}
-        transition={{ duration: 3.2, ease: 'easeOut' }}
-        className="absolute inset-0 pointer-events-none"
+        initial={{ y: 0 }}
+        animate={{ y: isExiting ? '-100%' : '0%' }}
+        transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-40 h-[10vh] sm:h-[12vh] w-full bg-black border-b border-white/10 flex items-center justify-between px-6 sm:px-10 shrink-0"
       >
-        <HeroPortrait
-          hero={hero}
-          className="w-full h-full object-cover object-center brightness-90 contrast-115"
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse at 50% 45%, transparent 28%, rgba(0,0,0,0.72) 74%, #000000 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-72"
-          style={{
-            background:
-              'linear-gradient(to top, #000000 8%, rgba(0,0,0,0.75) 55%, transparent 100%)',
-          }}
-        />
+        <div className="font-mono-hud text-[10px] tracking-[0.28em] text-neutral-400 uppercase">
+          {hero.code} · {hero.realName}
+        </div>
+        <div className="font-mono-hud text-[10px] tracking-[0.26em] text-neutral-500 uppercase hidden sm:block">
+          ANAMORPHIC 2.39:1 · OPTICAL DOSSIER PULL-THROUGH
+        </div>
       </motion.div>
 
-      {/* Layer A: Native High-DPI Three.js WebGL Shader + 3,200 Additive Sparks */}
-      <canvas
-        ref={webglCanvasRef}
-        className="absolute inset-0 w-full h-full z-10 pointer-events-none"
-      />
-
-      {/* Layer B: Native High-DPI 2D Vector & Physics VFX */}
-      <canvas
-        ref={fxCanvasRef}
-        className="absolute inset-0 w-full h-full z-20 pointer-events-none"
-      />
-
-      {/* Top HUD Bar: Archival Code & High-Contrast SKIP >> */}
-      <div className="relative z-30 p-6 sm:p-8 flex items-start justify-between">
-        <div className="font-mono-hud text-[10px] tracking-[0.28em] text-neutral-300/85 uppercase">
-          {hero.code} · {hero.alias}
-        </div>
-
-        <div className="flex flex-col items-end gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playClick();
-              handleSkip();
-            }}
-            className="px-5 py-2 bg-black/80 hover:bg-white text-white hover:text-black border border-white/55 hover:border-white font-mono-hud text-xs font-semibold tracking-[0.24em] transition-all cursor-pointer backdrop-blur-md"
-          >
-            SKIP &gt;&gt;
-          </button>
-          <span className="font-mono-hud text-[9px] tracking-[0.22em] text-neutral-400 uppercase">
-            ESC / SPACE
-          </span>
-        </div>
-      </div>
-
-      {/* Bottom Clean Title & Real Dialogue Subtitle */}
-      <div className="relative z-30 pb-10 sm:pb-14 px-6 text-center pointer-events-none">
-        {showTitles && (
+      {/* Center 2.39:1 Cinema Frame */}
+      <div className="relative flex-1 w-full overflow-hidden bg-black flex items-center justify-center">
+        {/* Anamorphic Rack-Focus & Slow Dolly Push on Sharpest Hero Still */}
+        <motion.div
+          initial={{ scale: 1.09, filter: 'blur(8px)', opacity: 0.35 }}
+          animate={{ scale: 1.02, filter: 'blur(0px)', opacity: 0.92 }}
+          transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
+          className="absolute inset-0 pointer-events-none"
+        >
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: 'easeOut' }}
-            className="max-w-3xl mx-auto"
+            animate={{ scale: [1, 1.028] }}
+            transition={{ duration: 8, ease: 'linear' }}
+            className="w-full h-full"
           >
-            <p
-              className="font-mono-hud text-[10px] sm:text-xs tracking-[0.34em] uppercase mb-2"
-              style={{ color: hero.theme.accent }}
-            >
-              {hero.signatureSubtitle}
-            </p>
-            <h2 className="font-display text-3xl sm:text-5xl md:text-6xl font-black tracking-[0.12em] text-white uppercase drop-shadow-[0_6px_30px_rgba(0,0,0,0.95)]">
-              {hero.signatureTitle}
-            </h2>
-            <p className="mt-4 font-mono-hud text-xs sm:text-sm tracking-[0.22em] text-neutral-300 uppercase">
-              “{hero.quote}”
-            </p>
+            <HeroPortrait
+              hero={hero}
+              className="w-full h-full object-cover object-center brightness-90 contrast-110"
+            />
           </motion.div>
-        )}
-      </div>
 
-      {/* Bottom Audio Progress Hairline */}
-      <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-white/15 z-40">
+          {/* Realistic Edge Vignette */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 76% 72% at 50% 48%, transparent 32%, rgba(0,0,0,0.62) 78%, #000000 100%)',
+            }}
+          />
+          <div
+            className="absolute inset-x-0 bottom-0 h-44"
+            style={{
+              background:
+                'linear-gradient(to top, rgba(0,0,0,0.9) 10%, transparent 100%)',
+            }}
+          />
+        </motion.div>
+
+        {/* Single Horizontal Optical Anamorphic Flare Streak */}
+        <motion.div
+          initial={{ x: '-35%', opacity: 0 }}
+          animate={{ x: ['-35%', '30%'], opacity: [0, 0.34, 0.14] }}
+          transition={{ duration: 3.4, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-none absolute inset-x-0 top-[44%] h-px z-10 flex items-center justify-center"
+        >
+          <div
+            className="w-[70vw] h-[2px]"
+            style={{
+              background: `linear-gradient(90deg, transparent 0%, ${accentTint}66 35%, rgba(255,255,255,0.75) 50%, ${accentTint}66 65%, transparent 100%)`,
+              boxShadow: `0 0 28px 2px ${accentTint}45`,
+            }}
+          />
+        </motion.div>
+
+        {/* Subtle Organic Film Grain Overlay */}
         <div
-          className="h-full transition-none"
+          className="pointer-events-none absolute inset-0 opacity-[0.04] z-10 mix-blend-overlay"
           style={{
-            width: `${progress * 100}%`,
-            backgroundColor: primary,
+            backgroundImage:
+              'repeating-radial-gradient(circle at 20% 30%, rgba(255,255,255,0.35) 0, transparent 1px)',
+            backgroundSize: '3px 3px',
           }}
         />
+
+        {/* High-DPI Atmospheric Particle Canvas */}
+        <canvas
+          ref={fxCanvasRef}
+          className="absolute inset-0 w-full h-full z-20 pointer-events-none"
+        />
+
+        {/* Shared-Element Pull-Through Hero Title (Dives toward camera and dissolves cleanly) */}
+        <motion.div
+          initial={{ scale: 1, opacity: 1, filter: 'blur(0px)' }}
+          animate={{ scale: 2.4, opacity: 0, filter: 'blur(12px)' }}
+          transition={{ duration: 1.05, ease: [0.32, 0, 0.2, 1] }}
+          className="relative z-30 pointer-events-none text-center px-6"
+        >
+          <h2 className="font-display font-extrabold uppercase text-white tracking-[0.18em] text-4xl sm:text-6xl md:text-8xl">
+            {hero.alias}
+          </h2>
+        </motion.div>
+
+        {/* Word-by-Word Editorial Dialogue Subtitles + Ultra-Thin Hairline Waveform */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.35 }}
+          className="absolute inset-x-0 bottom-7 sm:bottom-9 z-30 px-6 flex flex-col items-center text-center pointer-events-none"
+        >
+          <p className="font-body text-sm sm:text-base md:text-lg font-normal tracking-[0.12em] text-neutral-100 max-w-3xl leading-relaxed drop-shadow-[0_2px_16px_rgba(0,0,0,0.95)]">
+            {words.map((word, idx) => {
+              const visible = idx < revealedWordsCount;
+              return (
+                <span
+                  key={`${word}-${idx}`}
+                  className="inline-block mr-[0.38em] transition-all duration-300"
+                  style={{
+                    opacity: visible ? 1 : 0.14,
+                    filter: visible ? 'blur(0px)' : 'blur(2px)',
+                  }}
+                >
+                  {word}
+                </span>
+              );
+            })}
+          </p>
+
+          {/* Ultra-Thin Hairline Audio Waveform */}
+          <div className="mt-4 flex items-center justify-center gap-[3px] h-3.5" aria-hidden="true">
+            {waveBars.map((hPct, i) => (
+              <span
+                key={i}
+                className="w-px bg-white/65 transition-all duration-100"
+                style={{ height: `${hPct}%` }}
+              />
+            ))}
+          </div>
+        </motion.div>
       </div>
+
+      {/* Bottom 2.39:1 Anamorphic Letterbox Aperture Bar (parts downward cleanly on exit) */}
+      <motion.div
+        initial={{ y: 0 }}
+        animate={{ y: isExiting ? '100%' : '0%' }}
+        transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-40 h-[10vh] sm:h-[12vh] w-full bg-black border-t border-white/10 flex items-center justify-between px-6 sm:px-10 shrink-0"
+      >
+        {/* Razor-Thin 1px Audio Progress Line Along Lower Letterbox Edge */}
+        <div className="absolute top-0 left-0 right-0 h-px bg-white/10">
+          <div
+            className="h-full transition-none"
+            style={{
+              width: `${progress * 100}%`,
+              backgroundColor: accentTint,
+            }}
+          />
+        </div>
+
+        <div className="font-display text-[11px] sm:text-xs font-semibold tracking-[0.2em] text-neutral-300 uppercase">
+          {hero.alias}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            soundEngine.playClick();
+            beginApertureReveal();
+          }}
+          className="px-4 py-1.5 bg-transparent hover:bg-white text-neutral-300 hover:text-black border border-white/30 hover:border-white font-mono-hud text-[10px] tracking-[0.24em] uppercase transition-colors cursor-pointer"
+        >
+          SKIP
+        </button>
+      </motion.div>
     </motion.div>
   );
 }

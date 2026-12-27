@@ -187,10 +187,10 @@ export function App() {
         }}
       />
 
-      {/* Main Content */}
+      {/* Main Content — HeroDossier mounts beneath SignatureAnimation during Pull-Through reveal */}
       <main className="relative z-10 flex-1">
         <AnimatePresence mode="wait">
-          {activeState?.stage === 'dossier' ? (
+          {activeState ? (
             <HeroDossier
               key={activeState.hero.id}
               hero={activeState.hero}
@@ -221,7 +221,7 @@ export function App() {
       </main>
 
       {/* Minimalist Archival Footer (visible on scrollable Dossier view) */}
-      {activeState?.stage === 'dossier' && (
+      {activeState && (
         <footer className="relative z-10 border-t border-white/10 py-6 text-center font-mono-hud text-[10px] tracking-[0.28em] text-neutral-600 uppercase">
           STARK INDUSTRIES · S.H.I.E.L.D. ARCHIVAL SYSTEM — EARTH-199999
         </footer>
