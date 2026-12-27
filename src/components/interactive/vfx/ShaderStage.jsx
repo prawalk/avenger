@@ -41,6 +41,7 @@ export function ShaderStage({
   fragmentShader,
   uniforms: initialUniforms = {},
   onBeforeFrame,
+  transparent = false,
   className = '',
 }) {
   const containerRef = useRef(null);
@@ -221,7 +222,7 @@ export function ShaderStage({
     <div
       ref={containerRef}
       onPointerMove={handlePointerMove}
-      className={`relative w-full h-full overflow-hidden bg-[#040507] ${className}`}
+      className={`relative w-full h-full overflow-hidden ${transparent ? 'bg-transparent' : 'bg-[#040507]'} ${className}`}
     >
       {webglFailed ? (
         <img
