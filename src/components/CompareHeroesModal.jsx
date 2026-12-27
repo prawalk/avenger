@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Swords, Shuffle, Trophy, X, Sparkles, ArrowRight } from 'lucide-react';
 import { HEROES_DATA } from '../data/heroesData';
@@ -67,6 +67,14 @@ export function CompareHeroesModal({ onClose, onLaunchHero }) {
     setHeroAId(HEROES_DATA[i1].id);
     setHeroBId(HEROES_DATA[i2].id);
   };
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   return (
     <motion.div

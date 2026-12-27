@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Search, X, ArrowUpRight } from 'lucide-react';
 import { HERO_CATEGORIES } from '../data/heroesData';
@@ -14,6 +14,14 @@ export function RosterDrawer({
 }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();

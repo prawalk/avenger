@@ -11,7 +11,8 @@ export function Navbar({
   onOpenRoster,
   onOpenCompare,
   onOpenIntel,
-  onOpenQuiz,
+  onOpenInfiltrate,
+  hasOmegaClearance,
   onGoHome,
   activeSection,
 }) {
@@ -35,12 +36,12 @@ export function Navbar({
       },
     },
     {
-      id: 'quiz',
-      label: 'VOICE QUIZ',
-      active: activeSection === 'quiz',
+      id: 'infiltrate',
+      label: 'INFILTRATE',
+      active: activeSection === 'infiltrate',
       onClick: () => {
         soundEngine.playClick();
-        onOpenQuiz();
+        onOpenInfiltrate();
       },
     },
     {
@@ -63,25 +64,36 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-black/75 backdrop-blur-xl">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Left: Crisp Monochrome White Avengers Emblem */}
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playClick();
-            onGoHome();
-          }}
-          className="flex items-center gap-3 group cursor-pointer shrink-0 focus:outline-none"
-          aria-label="MCU Archives Home"
-        >
-          <img
-            src="/avengers-logo.svg"
-            alt="Avengers Emblem"
-            className="w-7 h-7 object-contain brightness-0 invert opacity-90 group-hover:opacity-100 transition-opacity"
-          />
-          <span className="hidden sm:inline font-mono-hud text-[11px] tracking-[0.28em] text-neutral-300 group-hover:text-white uppercase transition-colors">
-            MCU ARCHIVES
-          </span>
-        </button>
+        {/* Left: Crisp Monochrome White Avengers Emblem + Optional LVL-10 OMEGA Stamp */}
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              onGoHome();
+            }}
+            className="flex items-center gap-3 group cursor-pointer focus:outline-none"
+            aria-label="MCU Archives Home"
+          >
+            <img
+              src="/avengers-logo.svg"
+              alt="Avengers Emblem"
+              className="w-7 h-7 object-contain brightness-0 invert opacity-90 group-hover:opacity-100 transition-opacity"
+            />
+            <span className="hidden sm:inline font-display text-[11px] font-semibold tracking-[0.26em] text-neutral-300 group-hover:text-white uppercase transition-colors">
+              MCU ARCHIVES
+            </span>
+          </button>
+
+          {hasOmegaClearance && (
+            <span
+              title="Unlocked via S.H.I.E.L.D. Black Archive Breach"
+              className="hidden md:inline-flex items-center px-2 py-0.5 border border-sky-300/30 bg-sky-950/25 font-mono-hud text-[9px] tracking-[0.22em] text-sky-200 uppercase"
+            >
+              LVL-10 OMEGA
+            </span>
+          )}
+        </div>
 
         {/* Center: Wide-Tracked Minimalist Uppercase Navigation Links */}
         <nav
@@ -93,7 +105,7 @@ export function Navbar({
               key={item.id}
               type="button"
               onClick={item.onClick}
-              className={`relative py-2 font-mono-hud text-[10px] sm:text-[11px] tracking-[0.24em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
+              className={`relative py-2 font-display text-[10px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase whitespace-nowrap transition-colors cursor-pointer ${
                 item.active
                   ? 'text-white'
                   : 'text-neutral-400 hover:text-neutral-100'

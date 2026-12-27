@@ -21,26 +21,16 @@ export const HEROES_DATA = [
       glow: 'rgba(147, 51, 234, 0.55)',
       bgTint: 'rgba(147, 51, 234, 0.14)',
     },
-    firstAppearance: 'Captain America: Civil War (2016)',
-    affiliation: 'Wakanda / Avengers',
-    status: 'Legacy Honored',
+    firstAppearance: "Civil War (2016)",
+    affiliation: "Wakanda · Avengers",
+    primaryBase: "Birnin Zana",
+    status: "Legacy Honored",
     threatLevel: 'OMEGA-TIER VIBRANIUM',
     quote: 'Wakanda Forever!',
     signatureTitle: 'WAKANDA FOREVER!',
     signatureSubtitle: 'KINETIC VIBRANIUM SHOCKWAVE DISCHARGE',
     signatureDurationMs: 2700,
-    bio: "King of the technologically advanced African nation of Wakanda and bearer of the sacred Heart-Shaped Herb. Armed with a nanotech Vibranium Panther Habit forged by Shuri, T'Challa absorbs kinetic energy from every blow and unleashes it in devastating purple shockwaves.",
-    tactical: {
-      tier: 'OMEGA',
-      role: 'Striker',
-      weakness: 'High-frequency sonic destabilizers weaken Vibranium weave',
-    },
-    powers: [
-      { name: 'Heart-Shaped Herb', detail: 'Superhuman strength, agility, reflexes, and acute tracking senses.' },
-      { name: 'Vibranium Kinetic Storage', detail: 'Absorbs ballistic and melee impact to release radial shockwaves.' },
-      { name: 'Master Martial Artist', detail: 'Unmatched Wakandan royal hand-to-hand combatant.' },
-      { name: 'Royal Strategist', detail: 'Sovereign tactician commanding Dora Milaje and Golden Tribe forces.' },
-    ],
+    bio: "Sovereign protector of Wakanda wielding kinetic-absorbing Vibranium nanotech.",
     timeline: [
       { year: '2016', film: 'Civil War', event: 'Mantle Assumed', detail: 'Pursued Winter Soldier and aided Zemo’s capture in Siberia.', youtubeId: 'bjhTuUOpdAA', thumbnail: '/images/timeline/black-panther-0.jpg?v=1' },
       { year: '2018', film: 'Black Panther', event: 'Battle of Mount Bashenga', detail: 'Defeated Killmonger and opened Wakanda to the world.', youtubeId: 'd09lpHURU4o', thumbnail: '/images/timeline/black-panther-1.jpg?v=1' },
@@ -49,6 +39,50 @@ export const HEROES_DATA = [
     ],
     allies: ['captain-america', 'winter-soldier', 'sam-wilson', 'black-widow'],
     rivals: ['Erik Killmonger', 'Ulysses Klaue', 'Thanos'],
+    eras: [
+          {
+                "id": "cw",
+                "label": "2016 · CIVIL WAR",
+                "stamp": "SOVEREIGN VENGEANCE PROTOCOL",
+                "accent": "#a855f7",
+                "stats": {
+                      "strength": 82,
+                      "speed": 88,
+                      "intelligence": 88,
+                      "combat": 94,
+                      "energy": 60,
+                      "durability": 86
+                }
+          },
+          {
+                "id": "bp",
+                "label": "2018 · KING",
+                "stamp": "SHURI NANOTECH HABIT ONLINE",
+                "accent": "#9333ea",
+                "stats": {
+                      "strength": 84,
+                      "speed": 88,
+                      "intelligence": 90,
+                      "combat": 96,
+                      "energy": 78,
+                      "durability": 92
+                }
+          },
+          {
+                "id": "eg",
+                "label": "2023 · ENDGAME",
+                "stamp": "VANGUARD OF EARTH CHARGE",
+                "accent": "#c084fc",
+                "stats": {
+                      "strength": 86,
+                      "speed": 90,
+                      "intelligence": 90,
+                      "combat": 96,
+                      "energy": 82,
+                      "durability": 94
+                }
+          }
+    ],
     stats: { strength: 84, speed: 88, intelligence: 90, combat: 96, energy: 78 },
     gear: [
       {
@@ -58,7 +92,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/black-panther-vibranium-panther-habit.jpg?v=3',
         description:
           'Woven Vibranium nanites stored within a ceremonial necklace that materialize on command and store kinetic energy for radial pulse blasts.',
-        specs: 'Kinetic Absorption: 99.4% | Claw Edge: Monomolecular',
+        specs: "VIBRANIUM · KINETIC ABSORPTION",
       },
       {
         name: 'Kimoyo Beads',
@@ -67,7 +101,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/black-panther-kimoyo-beads.jpg?v=3',
         description:
           'Multi-purpose Vibranium bead bracelet functioning as holographic communicator, medical stabilizer, EMP disruptor, and remote vehicle interface.',
-        specs: 'Bandwidth: Quantum-Link | Field Range: Global',
+        specs: "QUANTUM-LINK · GLOBAL COMMS",
       },
       {
         name: 'Anti-Metal Vibranium Claws',
@@ -76,7 +110,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/black-panther-anti-metal-vibranium-claws.jpg?v=3',
         description:
           'Retractable Vibranium talons capable of slicing through reinforced steel alloys, titanium armor, and Captain America’s shield finish.',
-        specs: 'Tensile Rating: Class-100 | Deployment: 0.08s',
+        specs: "ANTI-METAL · MONOMOLECULAR EDGE",
       },
     ],
     speechConfig: { pitch: 0.85, rate: 0.94 },
@@ -106,26 +140,16 @@ export const HEROES_DATA = [
       glow: 'rgba(56, 189, 248, 0.6)',
       bgTint: 'rgba(239, 68, 68, 0.14)',
     },
-    firstAppearance: 'Iron Man (2008)',
-    affiliation: 'Avengers / Stark Industries',
-    status: 'KIA — Saved the Universe',
+    firstAppearance: "Iron Man (2008)",
+    affiliation: "Stark · Avengers",
+    primaryBase: "Upstate Compound",
+    status: "KIA · Savior",
     threatLevel: 'ALPHA-GENIUS / NANOTECH',
     quote: 'And I... am... Iron Man.',
     signatureTitle: 'REPULSOR OVERDRIVE',
     signatureSubtitle: 'MARK LXXXV TARGET LOCK // MAXIMUM OUTPUT',
     signatureDurationMs: 2700,
-    bio: "Genius billionaire philanthropist who engineered the world's most advanced powered exoskeletons. From a cave in Afghanistan to wielding the Infinity Stones, Tony Stark's nanotech Mark LXXXV armor converts his mind into an unstoppable flying arsenal.",
-    tactical: {
-      tier: 'ALPHA',
-      role: 'Strategist',
-      weakness: 'Nanite depletion under sustained cosmic/heavy trauma and EMP surges',
-    },
-    powers: [
-      { name: 'Genius-Level Intellect', detail: 'Pioneered clean fusion, nanotech armor, and time-space GPS.' },
-      { name: 'Hypersonic Flight & Repulsors', detail: 'Mach-capable thrusters and plasma particle cannons.' },
-      { name: 'Adaptive Nanotech Fabrication', detail: 'Forms shields, blades, and heavy cannons instantaneously.' },
-      { name: 'AI Predictive Targeting', detail: 'Real-time ballistic and fight-pattern analysis via F.R.I.D.A.Y.' },
-    ],
+    bio: "Billionaire engineer operating the Mark LXXXV nanotech platform.",
     timeline: [
       { year: '2008', film: 'Iron Man', event: 'Mark I Escape & Reveal', detail: 'Built first reactor in captivity and declared "I am Iron Man."', youtubeId: '8HT6-gvm0u8', thumbnail: '/images/timeline/iron-man-0.jpg?v=1' },
       { year: '2012', film: 'The Avengers', event: 'Battle of New York', detail: 'Redirected a nuclear missile through the Chitauri wormhole.', youtubeId: 'yEcwwiVeBDQ', thumbnail: '/images/timeline/iron-man-1.jpg?v=1' },
@@ -134,6 +158,50 @@ export const HEROES_DATA = [
     ],
     allies: ['captain-america', 'spider-man', 'hulk', 'thor', 'vision'],
     rivals: ['Thanos', 'Ultron', 'Obadiah Stane', 'Aldrich Killian'],
+    eras: [
+          {
+                "id": "mk3",
+                "label": "2008 · MK III",
+                "stamp": "GOLD-TITANIUM ALLOY ONLINE",
+                "accent": "#ef4444",
+                "stats": {
+                      "strength": 76,
+                      "speed": 78,
+                      "intelligence": 98,
+                      "combat": 70,
+                      "energy": 82,
+                      "durability": 84
+                }
+          },
+          {
+                "id": "mk7",
+                "label": "2012 · MK VII",
+                "stamp": "LASER POD DEPLOYMENT READY",
+                "accent": "#f97316",
+                "stats": {
+                      "strength": 82,
+                      "speed": 86,
+                      "intelligence": 99,
+                      "combat": 78,
+                      "energy": 90,
+                      "durability": 88
+                }
+          },
+          {
+                "id": "mk85",
+                "label": "2019 · MK LXXXV",
+                "stamp": "NANOTECH INFINITY CONDUIT",
+                "accent": "#38bdf8",
+                "stats": {
+                      "strength": 88,
+                      "speed": 92,
+                      "intelligence": 100,
+                      "combat": 84,
+                      "energy": 98,
+                      "durability": 94
+                }
+          }
+    ],
     stats: { strength: 86, speed: 90, intelligence: 100, combat: 82, energy: 96 },
     gear: [
       {
@@ -143,7 +211,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/iron-man-mark-lxxxv-nanotech-armor.jpg?v=3',
         description:
           'Liquid-metal gold-titanium nanoparticle armor housed in a detachable chest RT unit, capable of instantaneous weapon formation and self-repair.',
-        specs: 'Output: 8.2 GJ/s | Flight Ceiling: Orbital',
+        specs: "NANOTECH · 400% REACTOR LINK",
       },
       {
         name: 'New-Element Arc Reactor',
@@ -152,7 +220,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/iron-man-new-element-arc-reactor.jpg?v=3',
         description:
           'Clean-fusion palladium-free energy core synthesized from Howard Stark’s blueprint, delivering limitless repulsor power.',
-        specs: 'Core Temp: 3,400 K | Stability: Nominal',
+        specs: "NEW ELEMENT · CLEAN FUSION CORE",
       },
       {
         name: 'F.R.I.D.A.Y. Tactical HUD',
@@ -161,7 +229,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/iron-man-f-r-i-d-a-y-tactical-hud.jpg?v=3',
         description:
           'Successor to J.A.R.V.I.S., executing real-time multi-target ballistics, biometric analysis, and fight-pattern prediction.',
-        specs: 'Response Latency: 0.4ms | Targeting: 64 Locks',
+        specs: "F.R.I.D.A.Y. · SATELLITE TARGETING",
       },
     ],
     speechConfig: { pitch: 0.95, rate: 1.0 },
@@ -191,26 +259,16 @@ export const HEROES_DATA = [
       glow: 'rgba(14, 165, 233, 0.65)',
       bgTint: 'rgba(14, 165, 233, 0.16)',
     },
-    firstAppearance: 'Thor (2011)',
-    affiliation: 'Avengers / Asgard',
-    status: 'Active — Off-World',
+    firstAppearance: "Thor (2011)",
+    affiliation: "Asgard · Avengers",
+    primaryBase: "New Asgard",
+    status: "Off-World",
     threatLevel: 'ASGARDIAN GOD-TIER',
     quote: 'Bring me Thanos!',
     signatureTitle: 'BRING ME THANOS!',
     signatureSubtitle: 'BIFROST CONVERGENCE // ODINFORCE LIGHTNING',
     signatureDurationMs: 2800,
-    bio: 'Crown Prince of Asgard and the God of Thunder. Awakening his true innate storm powers during Ragnarok and forging the kingly axe Stormbreaker in the heart of a dying star, Thor commands atmospheric cataclysms and the Bifrost Bridge.',
-    tactical: {
-      tier: 'COSMIC',
-      role: 'Tank',
-      weakness: 'Impulsive overcommitment and psychic/illusion manipulation',
-    },
-    powers: [
-      { name: 'Odinforce Electrokinesis', detail: 'Summons sky-splitting lightning storms directly without a weapon.' },
-      { name: 'Asgardian God Durability', detail: 'Withstood the full sustained heat of Nidavellir’s dying neutron star.' },
-      { name: 'Bifrost Dimensional Travel', detail: 'Summons the Rainbow Bridge across the Nine Realms via Stormbreaker.' },
-      { name: '1,500+ Years Combat Mastery', detail: 'Veteran warrior across realms and cosmic armadas.' },
-    ],
+    bio: "Asgardian thunder god channeling Bifrost energy through Stormbreaker.",
     timeline: [
       { year: '2011', film: 'Thor', event: 'Worthy of Mjolnir', detail: 'Reclaimed his hammer in New Mexico after sacrificing himself.', youtubeId: 'erpH3I7Ce2A', thumbnail: '/images/timeline/thor-0.jpg?v=1' },
       { year: '2017', film: 'Ragnarok', event: 'Awakened Thunder', detail: 'Unlocked innate lightning on the Bifrost Bridge against Hela.', youtubeId: '-mHaq88BAV4', thumbnail: '/images/timeline/thor-1.jpg?v=1' },
@@ -219,6 +277,50 @@ export const HEROES_DATA = [
     ],
     allies: ['iron-man', 'captain-america', 'hulk', 'star-lord', 'loki'],
     rivals: ['Hela', 'Thanos', 'Gorr the God Butcher', 'Loki'],
+    eras: [
+          {
+                "id": "mjolnir",
+                "label": "2011 · MJOLNIR",
+                "stamp": "ODIN WORTHINESS ENCHANTMENT ACTIVE",
+                "accent": "#60a5fa",
+                "stats": {
+                      "strength": 95,
+                      "speed": 82,
+                      "intelligence": 72,
+                      "combat": 92,
+                      "energy": 88,
+                      "durability": 95
+                }
+          },
+          {
+                "id": "rag",
+                "label": "2017 · RAGNAROK",
+                "stamp": "INNATE STORM POWER AWAKENED",
+                "accent": "#38bdf8",
+                "stats": {
+                      "strength": 97,
+                      "speed": 86,
+                      "intelligence": 74,
+                      "combat": 95,
+                      "energy": 96,
+                      "durability": 97
+                }
+          },
+          {
+                "id": "sb",
+                "label": "2018 · STORMBREAKER",
+                "stamp": "URU AXE · BIFROST SUMMON",
+                "accent": "#0ea5e9",
+                "stats": {
+                      "strength": 100,
+                      "speed": 90,
+                      "intelligence": 76,
+                      "combat": 96,
+                      "energy": 99,
+                      "durability": 98
+                }
+          }
+    ],
     stats: { strength: 99, speed: 88, intelligence: 74, combat: 95, energy: 98 },
     gear: [
       {
@@ -228,7 +330,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/thor-stormbreaker.jpg?v=3',
         description:
           'Enchanted battleaxe forged at Nidavellir capable of summoning the Bifrost and cleaving through a full Infinity Gauntlet beam.',
-        specs: 'Alloy: Dwarven Uru | Bifrost Link: Active',
+        specs: "NIDAVELLIR URU · BIFROST SUMMON",
       },
       {
         name: 'Mjolnir',
@@ -237,7 +339,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/thor-mjolnir.jpg?v=3',
         description:
           'Iconic Uru hammer bound by Odin’s worthiness enchantment, channeling and focusing Thor’s lightning across realms.',
-        specs: 'Worthiness Lock: Engaged | Return Velocity: Mach 4',
+        specs: "ODIN ENCHANTMENT · LIGHTNING CONDUIT",
       },
       {
         name: 'Asgardian Storm Plate',
@@ -246,7 +348,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/thor-asgardian-storm-plate.jpg?v=3',
         description:
           'Conductive Asgardian war armor that manifests via lightning transformation and withstands neutron star radiation.',
-        specs: 'Thermal Shielding: Stellar | Cape: Crimson',
+        specs: "ASGARDIAN STEEL · STORM PLATE",
       },
     ],
     speechConfig: { pitch: 0.78, rate: 0.92 },
@@ -276,26 +378,16 @@ export const HEROES_DATA = [
       glow: 'rgba(37, 99, 235, 0.6)',
       bgTint: 'rgba(37, 99, 235, 0.16)',
     },
-    firstAppearance: 'Captain America: The First Avenger (2011)',
-    affiliation: 'Avengers / S.H.I.E.L.D.',
-    status: 'Retired — Passed Mantle',
+    firstAppearance: "First Avenger (2011)",
+    affiliation: "Avengers · S.H.I.E.L.D.",
+    primaryBase: "Brooklyn · Compound",
+    status: "Retired",
     threatLevel: 'APEX SUPER-SOLDIER',
     quote: 'Avengers... Assemble.',
     signatureTitle: 'AVENGERS... ASSEMBLE',
     signatureSubtitle: 'VIBRANIUM SHIELD RICOCHET TRAJECTORY',
     signatureDurationMs: 2650,
-    bio: 'Enhanced to the peak of human potential by Dr. Erskine’s Super-Soldier Serum in 1943. Frozen in Arctic ice for nearly seventy years, Steve Rogers became the tactical heart and unbreakable moral compass of the Avengers.',
-    tactical: {
-      tier: 'ALPHA',
-      role: 'Strategist',
-      weakness: 'Lacks ranged energy projection or flight without external gear',
-    },
-    powers: [
-      { name: 'Super-Soldier Serum', detail: 'Peak human strength, stamina, healing, and bullet-time reflexes.' },
-      { name: 'Worthy of Mjolnir', detail: 'Proven worthy to wield Asgardian thunder during Battle of Earth.' },
-      { name: 'Geometric Ricochet Mastery', detail: 'Calculates multi-bounce shield angles mid-combat instantaneously.' },
-      { name: 'Supreme Field Commander', detail: 'Unites fractured heroes under impossible odds.' },
-    ],
+    bio: "Super-soldier tactician anchoring the Avengers with Vibranium precision.",
     timeline: [
       { year: '1945', film: 'First Avenger', event: 'Valkyrie Crash', detail: 'Sacrificed himself in the Arctic to stop Red Skull’s payload.', youtubeId: 'GOYBn11xb5I', thumbnail: '/images/timeline/captain-america-0.jpg?v=1' },
       { year: '2014', film: 'Winter Soldier', event: 'Fall of S.H.I.E.L.D.', detail: 'Exposed HYDRA’s Project Insight and saved Bucky Barnes.', youtubeId: 'XOWAe6m9PD0', thumbnail: '/images/timeline/captain-america-1.jpg?v=1' },
@@ -304,6 +396,50 @@ export const HEROES_DATA = [
     ],
     allies: ['winter-soldier', 'sam-wilson', 'black-widow', 'iron-man', 'thor'],
     rivals: ['Red Skull', 'Thanos', 'Alexander Pierce', 'Baron Zemo'],
+    eras: [
+          {
+                "id": "ww2",
+                "label": "1943 · WWII",
+                "stamp": "SSR HOWLING COMMANDO LEAD",
+                "accent": "#3b82f6",
+                "stats": {
+                      "strength": 80,
+                      "speed": 78,
+                      "intelligence": 78,
+                      "combat": 88,
+                      "energy": 40,
+                      "durability": 84
+                }
+          },
+          {
+                "id": "strike",
+                "label": "2014 · STRIKE",
+                "stamp": "STEALTH RECON · SHIELD OPS",
+                "accent": "#64748b",
+                "stats": {
+                      "strength": 82,
+                      "speed": 82,
+                      "intelligence": 84,
+                      "combat": 98,
+                      "energy": 45,
+                      "durability": 86
+                }
+          },
+          {
+                "id": "worthy",
+                "label": "2019 · WORTHY",
+                "stamp": "VIBRANIUM SHIELD + MJOLNIR",
+                "accent": "#2563eb",
+                "stats": {
+                      "strength": 92,
+                      "speed": 86,
+                      "intelligence": 86,
+                      "combat": 99,
+                      "energy": 88,
+                      "durability": 92
+                }
+          }
+    ],
     stats: { strength: 82, speed: 80, intelligence: 82, combat: 98, energy: 45 },
     gear: [
       {
@@ -313,7 +449,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/captain-america-proto-adamantium-vibranium-shield.jpg?v=3',
         description:
           'Virtually indestructible disc crafted by Howard Stark that absorbs kinetic shock and rebounds off surfaces with pinpoint geometric precision.',
-        specs: 'Diameter: 30 in | Kinetic Attenuation: 100%',
+        specs: "VIBRANIUM · ZERO KINETIC RECOIL",
       },
       {
         name: 'Scale-Mail Tactical Uniform',
@@ -322,7 +458,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/captain-america-scale-mail-tactical-uniform.jpg?v=3',
         description:
           'Kevlar-Nomex weave reinforced with ballistic scale plating and magnetic gauntlet tethers for instant shield retrieval.',
-        specs: 'Ballistic Rating: Level IV | Mobility: Max',
+        specs: "SCALE-MAIL · BALLISTIC WEAVE",
       },
       {
         name: 'Compass & Peggy Portrait',
@@ -331,7 +467,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/captain-america-compass-peggy-portrait.jpg?v=3',
         description:
           'WWII brass compass housing a photograph of Peggy Carter—an anchor through time and war.',
-        specs: 'Bearing: True North | Timeline: 1945–2023',
+        specs: "SSR COMPASS · FIELD RELIC",
       },
     ],
     speechConfig: { pitch: 0.9, rate: 0.95 },
@@ -361,26 +497,16 @@ export const HEROES_DATA = [
       glow: 'rgba(220, 38, 38, 0.6)',
       bgTint: 'rgba(220, 38, 38, 0.16)',
     },
-    firstAppearance: 'Captain America: Civil War (2016)',
-    affiliation: 'Avengers (Honorary) / Queens',
-    status: 'Active — Identity Redacted',
+    firstAppearance: "Civil War (2016)",
+    affiliation: "Queens · Avengers",
+    primaryBase: "Queens, NYC",
+    status: "Redacted",
     threatLevel: 'BETA-PLUS / SPIDER-SENSE',
     quote: "Mr. Stark? I don't feel so good.",
     signatureTitle: 'SPIDER-SENSE: MAXIMUM',
     signatureSubtitle: 'DUAL WEB-SHOOTER INTERCEPT // PETER TINGLE',
     signatureDurationMs: 2600,
-    bio: 'Bitten by a genetically altered spider, Queens prodigy Peter Parker balances extraordinary agility, precognitive Spider-Sense, and tensile strength enough to catch a swinging hammer—all while protecting the neighborhood.',
-    tactical: {
-      tier: 'ALPHA',
-      role: 'Striker',
-      weakness: 'Youthful impulsiveness and finite web-fluid cartridges',
-    },
-    powers: [
-      { name: 'Precognitive Spider-Sense', detail: 'Instinctively detects unseen ambushes, illusions, and drones.' },
-      { name: 'Proportional Arachnid Strength', detail: 'Capable of catching Cull Obsidian’s hammer and holding a ferry.' },
-      { name: 'Acrobatic Web-Swinging', detail: 'Hyper-agile aerial traversal across urban skylines.' },
-      { name: 'Applied Chemistry Prodigy', detail: 'Synthesized high-tensile web fluid in a high-school lab.' },
-    ],
+    bio: "Queens prodigy swinging with Stark nanotech and danger intuition.",
     timeline: [
       { year: '2016', film: 'Civil War', event: 'Leipzig Airport Clash', detail: 'Recruited by Tony Stark and disarmed Captain America.', youtubeId: 'GV9AEEIeHrQ', thumbnail: '/images/timeline/spider-man-0.jpg?v=1' },
       { year: '2017', film: 'Homecoming', event: 'Vulture Defeat', detail: 'Stopped Adrian Toomes from hijacking the Stark cargo plane.', youtubeId: '_MIIyul_9fk', thumbnail: '/images/timeline/spider-man-1.jpg?v=1' },
@@ -389,6 +515,50 @@ export const HEROES_DATA = [
     ],
     allies: ['iron-man', 'doctor-strange', 'daredevil', 'deadpool'],
     rivals: ['Green Goblin', 'Mysterio', 'Vulture', 'Doc Ock'],
+    eras: [
+          {
+                "id": "hc",
+                "label": "2017 · STARK SUIT",
+                "stamp": "KAREN AI · 576 WEB MODES",
+                "accent": "#ef4444",
+                "stats": {
+                      "strength": 76,
+                      "speed": 90,
+                      "intelligence": 92,
+                      "combat": 78,
+                      "energy": 48,
+                      "durability": 80
+                }
+          },
+          {
+                "id": "iron",
+                "label": "2018 · IRON SPIDER",
+                "stamp": "NANOTECH WALDOES DEPLOYED",
+                "accent": "#dc2626",
+                "stats": {
+                      "strength": 84,
+                      "speed": 94,
+                      "intelligence": 94,
+                      "combat": 84,
+                      "energy": 64,
+                      "durability": 90
+                }
+          },
+          {
+                "id": "nwh",
+                "label": "2021 · FINAL SWING",
+                "stamp": "CLASSIC FABRIC · UNRECORDED",
+                "accent": "#b91c1c",
+                "stats": {
+                      "strength": 82,
+                      "speed": 93,
+                      "intelligence": 96,
+                      "combat": 90,
+                      "energy": 46,
+                      "durability": 84
+                }
+          }
+    ],
     stats: { strength: 80, speed: 92, intelligence: 94, combat: 84, energy: 52 },
     gear: [
       {
@@ -398,7 +568,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/spider-man-dual-web-shooters.jpg?v=3',
         description:
           'Custom pressurized wrist mechanisms firing synthetic shear-thinning web fluid with 576 possible nozzle combinations.',
-        specs: 'Tensile Strength: 120 lbs/mm² | Dissolve: 2 hrs',
+        specs: "SYNTHETIC SILK · 300 PSI TENSILE",
       },
       {
         name: 'Iron Spider Nanotech Suit',
@@ -407,7 +577,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/spider-man-iron-spider-nanotech-suit.jpg?v=3',
         description:
           'High-altitude pressurized armor featuring four articulated golden waldoes and Instant-Kill combat protocol.',
-        specs: 'Waldoes: 4 Articulated | HUD: Karen AI',
+        specs: "IRON SPIDER · ARTICULATED WALDOES",
       },
       {
         name: 'E.D.I.T.H. Tactical Glasses',
@@ -416,7 +586,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/spider-man-e-d-i-t-h-tactical-glasses.jpg?v=3',
         description:
           'Augmented reality eyewear connected to Stark Industries global orbital defense satellite network.',
-        specs: 'Clearance: Omega | Drone Fleet: Orbital',
+        specs: "E.D.I.T.H. · ORBITAL DRONE LINK",
       },
     ],
     speechConfig: { pitch: 1.15, rate: 1.08 },
@@ -446,26 +616,16 @@ export const HEROES_DATA = [
       glow: 'rgba(245, 158, 11, 0.6)',
       bgTint: 'rgba(245, 158, 11, 0.14)',
     },
-    firstAppearance: 'Doctor Strange (2016)',
-    affiliation: 'Masters of the Mystic Arts',
-    status: 'Active — Multiversal Watch',
+    firstAppearance: "Doctor Strange (2016)",
+    affiliation: "Masters Mystic Arts",
+    primaryBase: "Bleecker Sanctum",
+    status: "Active",
     threatLevel: 'SORCERER SUPREME TIER',
     quote: "We're in the endgame now.",
     signatureTitle: 'ELDRITCH SLING PORTAL',
     signatureSubtitle: 'DIMENSIONAL GATEWAY // 14,000,605 FUTURES',
     signatureDurationMs: 2750,
-    bio: 'Once a world-renowned neurosurgeon, Stephen Strange mastered the Mystic Arts at Kamar-Taj after a career-ending crash. Guardian of the New York Sanctum, he bends spacetime, conjures Eldritch Mandalas, and defends reality across the Multiverse.',
-    tactical: {
-      tier: 'OMEGA',
-      role: 'Mystic',
-      weakness: 'Physical glass-cannon durability if spellcasting hands are restrained',
-    },
-    powers: [
-      { name: 'Eldritch Mandala Conjuration', detail: 'Shapes dimensional energy into shields, whips, and Crimson Bands.' },
-      { name: 'Mirror Dimension Control', detail: 'Folds reality geometry to trap threats away from civilians.' },
-      { name: 'Astral Projection', detail: 'Separates soul from body for reconnaissance and psychic battle.' },
-      { name: 'Photographic Eidetic Memory', detail: 'Mastered centuries of Kamar-Taj grimoires in months.' },
-    ],
+    bio: "Master of Mystic Arts defending Earth across fractured dimensions.",
     timeline: [
       { year: '2016', film: 'Doctor Strange', event: 'Dormammu Bargain', detail: 'Trapped the Dread Dormammu in an infinite time loop.', youtubeId: 'DCrFkaZL254', thumbnail: '/images/timeline/doctor-strange-0.jpg?v=1' },
       { year: '2018', film: 'Infinity War', event: '14,000,605 Futures', detail: 'Foresaw the single timeline where the Avengers win.', youtubeId: 'ZCPN9SfdH7c', thumbnail: '/images/timeline/doctor-strange-1.jpg?v=1' },
@@ -474,6 +634,50 @@ export const HEROES_DATA = [
     ],
     allies: ['iron-man', 'spider-man', 'shang-chi', 'scarlet-witch', 'thor'],
     rivals: ['Dormammu', 'Scarlet Witch', 'Kaecilius', 'Baron Mordo'],
+    eras: [
+          {
+                "id": "kt",
+                "label": "2016 · KAMAR-TAJ",
+                "stamp": "EYE OF AGAMOTTO TIME LOOP",
+                "accent": "#f59e0b",
+                "stats": {
+                      "strength": 50,
+                      "speed": 74,
+                      "intelligence": 95,
+                      "combat": 74,
+                      "energy": 92,
+                      "durability": 68
+                }
+          },
+          {
+                "id": "iw",
+                "label": "2018 · TITAN",
+                "stamp": "14 MILLION TIMELINE SCANS",
+                "accent": "#d97706",
+                "stats": {
+                      "strength": 52,
+                      "speed": 78,
+                      "intelligence": 98,
+                      "combat": 82,
+                      "energy": 98,
+                      "durability": 74
+                }
+          },
+          {
+                "id": "mom",
+                "label": "2022 · MULTIVERSE",
+                "stamp": "ASTRAL INCURSION RESPONSE",
+                "accent": "#fbbf24",
+                "stats": {
+                      "strength": 54,
+                      "speed": 80,
+                      "intelligence": 98,
+                      "combat": 84,
+                      "energy": 100,
+                      "durability": 76
+                }
+          }
+    ],
     stats: { strength: 52, speed: 78, intelligence: 96, combat: 80, energy: 98 },
     gear: [
       {
@@ -483,7 +687,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/doctor-strange-sling-ring.jpg?v=3',
         description:
           'Two-fingered enchanted brass ring enabling instantaneous dimensional gateways across continents, planets, and realities.',
-        specs: 'Range: Multiversal | Focus: Mental Anchor',
+        specs: "SLING RING · MULTIVERSAL APERTURE",
       },
       {
         name: 'Cloak of Levitation',
@@ -492,7 +696,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/doctor-strange-cloak-of-levitation.jpg?v=3',
         description:
           'Ancient red mystic cloak with independent sentience that grants flight, shields Strange from ambush, and fights autonomously.',
-        specs: 'Autonomy: Sentient | Flight: Unassisted',
+        specs: "RELIC CLOAK · AUTONOMOUS FLIGHT",
       },
       {
         name: 'Eye of Agamotto',
@@ -501,7 +705,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/doctor-strange-eye-of-agamotto.jpg?v=3',
         description:
           'Mystic containment amulet crafted by the first Sorcerer Supreme to harness and safeguard the Time Stone.',
-        specs: 'Temporal Loop: Capable | Containment: Seal',
+        specs: "AGAMOTTO · TEMPORAL CONTAINMENT",
       },
     ],
     speechConfig: { pitch: 0.86, rate: 0.95 },
@@ -531,26 +735,16 @@ export const HEROES_DATA = [
       glow: 'rgba(225, 29, 72, 0.65)',
       bgTint: 'rgba(225, 29, 72, 0.16)',
     },
-    firstAppearance: 'Captain America: The Winter Soldier (2014)',
-    affiliation: 'Avengers (Former) / Mystic Nexus',
-    status: 'Presumed Fallen — Wundagore',
+    firstAppearance: "Winter Soldier (2014)",
+    affiliation: "Mystic Nexus",
+    primaryBase: "Mount Wundagore",
+    status: "Presumed KIA",
     threatLevel: 'NEXUS BEING // REALITY-WARP',
     quote: 'This is me being reasonable.',
     signatureTitle: 'CHAOS HEX REALITY',
     signatureSubtitle: 'PROBABILITY DISTORTION // DARKHOLD RESONANCE',
     signatureDurationMs: 2750,
-    bio: 'Born with latent Chaos Magic amplified by the Mind Stone, Wanda Maximoff is the mythical Scarlet Witch—a Nexus Being capable of spontaneous creation, mind manipulation, and rewriting the fabric of reality itself.',
-    tactical: {
-      tier: 'OMEGA',
-      role: 'Mystic',
-      weakness: 'Emotional instability and Darkhold corruption vulnerability',
-    },
-    powers: [
-      { name: 'Spontaneous Reality Warping', detail: 'Rewrote Westview’s atomic reality inside an autonomous Hex.' },
-      { name: 'Chaos Magic Telekinesis', detail: 'Shattered Thanos’ Uru blade and overpowered an Infinity Stone.' },
-      { name: 'Astral Dreamwalking', detail: 'Projected consciousness into multiversal variants via the Darkhold.' },
-      { name: 'Psionic Mind Control', detail: 'Induces fear visions and neural incapacitation at scale.' },
-    ],
+    bio: "Reality-rewriting nexus mage channeling unbridled Chthonian chaos magic.",
     timeline: [
       { year: '2015', film: 'Age of Ultron', event: 'Sokovia Awakening', detail: 'Joined the Avengers and obliterated Ultron’s core.', youtubeId: 'ffwJQ2LoABE', thumbnail: '/images/timeline/scarlet-witch-0.jpg?v=1' },
       { year: '2019', film: 'Endgame', event: 'Thanos Ambush', detail: 'Nearly crushed Thanos solo in vengeance for Vision.', youtubeId: 'Z-RMCM0NxaY', thumbnail: '/images/timeline/scarlet-witch-1.jpg?v=1' },
@@ -559,6 +753,50 @@ export const HEROES_DATA = [
     ],
     allies: ['vision', 'captain-america', 'hawkeye', 'black-widow'],
     rivals: ['Agatha Harkness', 'Thanos', 'Doctor Strange', 'Illuminati'],
+    eras: [
+          {
+                "id": "aou",
+                "label": "2015 · SOKOVIA",
+                "stamp": "TELEKINETIC HEX AWAKENING",
+                "accent": "#f43f5e",
+                "stats": {
+                      "strength": 54,
+                      "speed": 74,
+                      "intelligence": 78,
+                      "combat": 70,
+                      "energy": 88,
+                      "durability": 64
+                }
+          },
+          {
+                "id": "wv",
+                "label": "2021 · WESTVIEW",
+                "stamp": "SPONTANEOUS HEX CREATION",
+                "accent": "#e11d48",
+                "stats": {
+                      "strength": 58,
+                      "speed": 78,
+                      "intelligence": 82,
+                      "combat": 76,
+                      "energy": 98,
+                      "durability": 72
+                }
+          },
+          {
+                "id": "sw",
+                "label": "2022 · SCARLET WITCH",
+                "stamp": "DARKHOLD REALITY OVERRIDE",
+                "accent": "#be123c",
+                "stats": {
+                      "strength": 62,
+                      "speed": 82,
+                      "intelligence": 88,
+                      "combat": 84,
+                      "energy": 100,
+                      "durability": 82
+                }
+          }
+    ],
     stats: { strength: 58, speed: 78, intelligence: 82, combat: 76, energy: 100 },
     gear: [
       {
@@ -568,7 +806,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/scarlet-witch-chaos-magic-hex-bolts.jpg?v=3',
         description:
           'Crimson probability-altering energy waves capable of shattering Vibranium, erecting town-wide reality hexes, and warping matter.',
-        specs: 'Class: Spontaneous Creation | Radius: Miles',
+        specs: "CHAOS MAGIC · REALITY PROBABILITY",
       },
       {
         name: 'Crown of the Scarlet Witch',
@@ -577,7 +815,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/scarlet-witch-crown-of-the-scarlet-witch.jpg?v=3',
         description:
           'Ethereal crimson headpiece materialized upon ascending to full Chaos Magic mastery over the Darkhold.',
-        specs: 'Affinity: Chthon Prophecy | Output: Unlimited',
+        specs: "SCARLET CROWN · NEXUS AMPLIFIER",
       },
       {
         name: 'Mind-Warp Telekinesis',
@@ -586,7 +824,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/scarlet-witch-mind-warp-telekinesis.jpg?v=3',
         description:
           'Fine-grained telekinetic and telepathic control able to suspend multi-ton structures and induce nightmare visions.',
-        specs: 'Lift Limit: >10,000 Tons | Neural Reach: Global',
+        specs: "TELEKINESIS · MOLECULAR CONTROL",
       },
     ],
     speechConfig: { pitch: 1.02, rate: 0.92 },
@@ -616,26 +854,16 @@ export const HEROES_DATA = [
       glow: 'rgba(34, 197, 94, 0.6)',
       bgTint: 'rgba(34, 197, 94, 0.16)',
     },
-    firstAppearance: 'The Incredible Hulk (2008)',
-    affiliation: 'Avengers',
-    status: 'Active — Smart Hulk Form',
+    firstAppearance: "Incredible Hulk (2008)",
+    affiliation: "Avengers",
+    primaryBase: "Mexico Lab · Sakaar",
+    status: "Active",
     threatLevel: 'SEISMIC GAMMA TITAN',
     quote: 'Hulk... Smash!',
     signatureTitle: 'HULK SMASH!',
     signatureSubtitle: 'GAMMA SEISMIC IMPACT // MAGNITUDE 9.4',
     signatureDurationMs: 2700,
-    bio: 'Nuclear physicist Bruce Banner absorbed catastrophic gamma radiation while replicating the Super-Soldier Serum. Combining unmatched brute strength that scales with rage and seven PhDs in merged Smart Hulk form, he even survived snapping the Infinity Gauntlet.',
-    tactical: {
-      tier: 'OMEGA',
-      role: 'Tank',
-      weakness: 'Vulnerable to mystic astral separation and extreme sedative aerosols',
-    },
-    powers: [
-      { name: 'Limitless Rage-Scaled Strength', detail: 'One-punched a Chitauri Leviathan and staggered Surtur.' },
-      { name: 'Seven PhDs Genius', detail: 'World authority on gamma radiation, bio-genetics, and quantum mechanics.' },
-      { name: 'Gamma Radiation Immunity', detail: 'Endured the full gamma surge of all six Infinity Stones.' },
-      { name: 'Sonic Thunderclap', detail: 'Generates concussive shockwaves powerful enough to shatter steel.' },
-    ],
+    bio: "Gamma-mutated powerhouse merging boundless strength with Banner's intellect.",
     timeline: [
       { year: '2012', film: 'The Avengers', event: 'Leviathan Punch', detail: '"I’m always angry" — halted the Chitauri invasion in New York.', youtubeId: '-2TAcsBM0Io', thumbnail: '/images/timeline/hulk-0.jpg?v=1' },
       { year: '2015', film: 'Ragnarok', event: 'Sakaar Champion', detail: 'Reigned two years as the Grandmaster’s undefeated gladiator.', youtubeId: 'PRTyArPzE1w', thumbnail: '/images/timeline/hulk-1.jpg?v=1' },
@@ -644,6 +872,50 @@ export const HEROES_DATA = [
     ],
     allies: ['iron-man', 'thor', 'black-widow', 'captain-america'],
     rivals: ['Abomination', 'Thanos', 'Fenris Wolf', 'Red Hulk'],
+    eras: [
+          {
+                "id": "sav",
+                "label": "2012 · SAVAGE",
+                "stamp": "UNCHECKED GAMMA RAGE SURGE",
+                "accent": "#22c55e",
+                "stats": {
+                      "strength": 100,
+                      "speed": 80,
+                      "intelligence": 48,
+                      "combat": 84,
+                      "energy": 70,
+                      "durability": 99
+                }
+          },
+          {
+                "id": "sak",
+                "label": "2017 · GLADIATOR",
+                "stamp": "SAKAAR ARENA CHAMPION",
+                "accent": "#16a34a",
+                "stats": {
+                      "strength": 100,
+                      "speed": 82,
+                      "intelligence": 58,
+                      "combat": 90,
+                      "energy": 72,
+                      "durability": 99
+                }
+          },
+          {
+                "id": "smart",
+                "label": "2019 · SMART HULK",
+                "stamp": "NANO GAUNTLET REVERSE SNAP",
+                "accent": "#4ade80",
+                "stats": {
+                      "strength": 96,
+                      "speed": 76,
+                      "intelligence": 98,
+                      "combat": 86,
+                      "energy": 76,
+                      "durability": 98
+                }
+          }
+    ],
     stats: { strength: 100, speed: 78, intelligence: 96, combat: 86, energy: 74 },
     gear: [
       {
@@ -653,7 +925,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/hulk-gamma-infused-physiology.jpg?v=3',
         description:
           'Cellular gamma saturation granting near-instantaneous tissue regeneration, limitless strength scaling, and cosmic radiation resistance.',
-        specs: 'Peak Force: Unbounded | Regen: Cellular',
+        specs: "GAMMA CELLS · UNLIMITED SCALING",
       },
       {
         name: 'Stark Nano-Gauntlet Interface',
@@ -662,7 +934,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/hulk-stark-nano-gauntlet-interface.jpg?v=3',
         description:
           'Nanotech housing engineered with Tony Stark and Rocket to channel all six Infinity Stones and restore half of all life.',
-        specs: 'Gamma Absorbed: 10^18 Joules | Snap: Executed',
+        specs: "NANO GAUNTLET · RADIATION SHIELD",
       },
       {
         name: 'Inhibitor & Lab Suit',
@@ -671,7 +943,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/hulk-inhibitor-lab-suit.jpg?v=3',
         description:
           'Unstable-molecule stretch containment weave designed to accommodate rapid biomass expansion without tearing.',
-        specs: 'Elasticity: 450% | Lab Integration: Active',
+        specs: "INHIBITOR SUIT · STRETCH POLYMER",
       },
     ],
     speechConfig: { pitch: 0.68, rate: 0.88 },
@@ -701,26 +973,16 @@ export const HEROES_DATA = [
       glow: 'rgba(185, 28, 28, 0.6)',
       bgTint: 'rgba(185, 28, 28, 0.16)',
     },
-    firstAppearance: 'Iron Man 2 (2010)',
-    affiliation: 'Avengers / S.H.I.E.L.D.',
-    status: 'KIA — Vormir Sacrifice',
+    firstAppearance: "Iron Man 2 (2010)",
+    affiliation: "Avengers · S.H.I.E.L.D.",
+    primaryBase: "Mobile Safehouses",
+    status: "KIA · Vormir",
     threatLevel: 'MASTER ESPIONAGE / STRIKE',
     quote: 'I adore you.',
     signatureTitle: "WIDOW'S BITE",
     signatureSubtitle: 'HIGH-VOLTAGE ELECTRO-SHOCK DISCHARGE',
     signatureDurationMs: 2550,
-    bio: 'Trained from childhood in the covert Soviet Red Room before defecting to S.H.I.E.L.D., Natasha Romanoff is the deadliest spy, martial artist, and tactician on Earth—holding the Avengers together when all hope seemed lost.',
-    tactical: {
-      tier: 'ALPHA',
-      role: 'Strategist',
-      weakness: 'Unenhanced human durability against cosmic-level brute force',
-    },
-    powers: [
-      { name: 'Red Room Combat Mastery', detail: 'Expert in Krav Maga, Sambo, Aikido, and acrobatic takedowns.' },
-      { name: 'Master Interrogation & Spycraft', detail: 'Outmaneuvered Loki into revealing his Helicarrier plan.' },
-      { name: 'Elite Ballistic Marksmanship', detail: 'Pinpoint accuracy with dual pistols and grappling gear.' },
-      { name: 'Unbreakable Resolve', detail: 'Led Avengers global operations through the five-year Blip.' },
-    ],
+    bio: "Master espionage operative armed with Widow's Bite electrostatic precision.",
     timeline: [
       { year: '2012', film: 'The Avengers', event: 'Chitauri Scepter Close', detail: 'Closed the Stark Tower portal using Selvig’s device.', youtubeId: 'LVv9VZJOcUI', thumbnail: '/images/timeline/black-widow-0.jpg?v=1' },
       { year: '2014', film: 'Winter Soldier', event: 'S.H.I.E.L.D. Leak', detail: 'Dumped HYDRA intelligence onto the global network.', youtubeId: 'BcVNAxBJrPY', thumbnail: '/images/timeline/black-widow-1.jpg?v=1' },
@@ -729,6 +991,50 @@ export const HEROES_DATA = [
     ],
     allies: ['hawkeye', 'captain-america', 'hulk', 'black-panther', 'iron-man'],
     rivals: ['General Dreykov', 'Taskmaster', 'Proxima Midnight', 'Thanos'],
+    eras: [
+          {
+                "id": "shield",
+                "label": "2012 · AVENGERS",
+                "stamp": "CHITAURI INTERCEPT CLEARANCE",
+                "accent": "#dc2626",
+                "stats": {
+                      "strength": 60,
+                      "speed": 82,
+                      "intelligence": 88,
+                      "combat": 97,
+                      "energy": 58,
+                      "durability": 68
+                }
+          },
+          {
+                "id": "ws",
+                "label": "2014 · WINTER",
+                "stamp": "SHIELD LEAK DECRYPTION",
+                "accent": "#b91c1c",
+                "stats": {
+                      "strength": 62,
+                      "speed": 82,
+                      "intelligence": 90,
+                      "combat": 98,
+                      "energy": 64,
+                      "durability": 70
+                }
+          },
+          {
+                "id": "bw",
+                "label": "2021 · RED ROOM",
+                "stamp": "SKY FORTRESS DISMANTLED",
+                "accent": "#991b1b",
+                "stats": {
+                      "strength": 64,
+                      "speed": 84,
+                      "intelligence": 90,
+                      "combat": 99,
+                      "energy": 68,
+                      "durability": 72
+                }
+          }
+    ],
     stats: { strength: 62, speed: 82, intelligence: 88, combat: 99, energy: 64 },
     gear: [
       {
@@ -738,7 +1044,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/black-widow-widows-bite-gauntlets.jpg?v=3',
         description:
           'Wrist-mounted electrostatic dischargers delivering 30,000-volt taser darts capable of shorting out Ultron drones and vibranium joints.',
-        specs: 'Discharge: 30,000 V | Reload: Rapid Cartridge',
+        specs: "WIDOW'S BITE · 30KV DISCHARGE",
       },
       {
         name: 'Dual Shock Batons',
@@ -747,7 +1053,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/black-widow-dual-shock-batons.jpg?v=3',
         description:
           'Collapsible electrified combat staves that combine into a single bo-staff for close-quarters Chitauri and Outrider engagements.',
-        specs: 'Core: Titanium-Carbon | Arc Tip: Active',
+        specs: "SHOCK BATONS · HIGH-VOLT PARRY",
       },
       {
         name: 'Stealth Infiltration Suit',
@@ -756,7 +1062,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/black-widow-stealth-infiltration-suit.jpg?v=3',
         description:
           'Ballistic-weave tactical bodysuit equipped with grappling micro-lines, smoke capsules, and Photostatic Veil compatibility.',
-        specs: 'Signature: Hourglass | Mobility: Unrivaled',
+        specs: "STEALTH WEAVE · PHOTOSTATIC VEIL",
       },
     ],
     speechConfig: { pitch: 1.06, rate: 0.96 },
@@ -786,26 +1092,16 @@ export const HEROES_DATA = [
       glow: 'rgba(244, 63, 94, 0.6)',
       bgTint: 'rgba(244, 63, 94, 0.15)',
     },
-    firstAppearance: 'Ant-Man (2015)',
-    affiliation: 'Avengers / Pym Technologies',
-    status: 'Active — San Francisco',
+    firstAppearance: "Ant-Man (2015)",
+    affiliation: "Avengers · Pym Tech",
+    primaryBase: "San Francisco",
+    status: "Active",
     threatLevel: 'QUANTUM SCALE-SHIFTER',
     quote: "No, I'm serious, man. I'm not going back. I got a daughter to take care of.",
     signatureTitle: 'PYM PARTICLE SHIFT',
     signatureSubtitle: 'SUB-ATOMIC SHRINK -> GIANT-MAN EXPANSION',
     signatureDurationMs: 2650,
-    bio: 'Master thief turned unlikely Avenger after Hank Pym entrusted him with the Ant-Man suit. Scott Lang alters atomic spacing at will—shrinking to infiltrate subatomic Quantum Realms or towering 65 feet tall as Giant-Man.',
-    tactical: {
-      tier: 'ALPHA',
-      role: 'Tank',
-      weakness: 'Giant-Man state induces severe metabolic fatigue and huge target profile',
-    },
-    powers: [
-      { name: 'Sub-Atomic Size Manipulation', detail: 'Retains full 200-lb kinetic punch force at insect scale.' },
-      { name: 'Colossal Giant-Man Form', detail: 'Crushed Cull Obsidian and ripped through Leviathans at 65 ft.' },
-      { name: 'Quantum Realm Survival', detail: 'Escaped the Quantum Realm and unlocked the Time Heist.' },
-      { name: 'Electrical Engineering Master', detail: 'Infiltrates high-security vaults and Stark hardware.' },
-    ],
+    bio: "Quantum-realm infiltrator scaling effortlessly between ant-size and Giant-Man.",
     timeline: [
       { year: '2015', film: 'Ant-Man', event: 'Cross Technologies Heist', detail: 'Defeated Yellowjacket by going subatomic.', youtubeId: 'ErWEaNhagwk', thumbnail: '/images/timeline/ant-man-0.jpg?v=1' },
       { year: '2016', film: 'Civil War', event: 'First Giant-Man Debut', detail: 'Grew 65 feet tall at Leipzig Airport to cover Cap’s escape.', youtubeId: 'UqJqSmjPTiw', thumbnail: '/images/timeline/ant-man-1.jpg?v=1' },
@@ -814,6 +1110,50 @@ export const HEROES_DATA = [
     ],
     allies: ['captain-america', 'sam-wilson', 'iron-man', 'hulk'],
     rivals: ['Kang the Conqueror', 'Yellowjacket', 'Ghost', 'M.O.D.O.K.'],
+    eras: [
+          {
+                "id": "heist",
+                "label": "2015 · HEIST",
+                "stamp": "PYM REGULATOR INITIALIZED",
+                "accent": "#f43f5e",
+                "stats": {
+                      "strength": 70,
+                      "speed": 74,
+                      "intelligence": 80,
+                      "combat": 74,
+                      "energy": 55,
+                      "durability": 74
+                }
+          },
+          {
+                "id": "giant",
+                "label": "2016 · GIANT-MAN",
+                "stamp": "65-FOOT MASS DENSITY SURGE",
+                "accent": "#e11d48",
+                "stats": {
+                      "strength": 92,
+                      "speed": 72,
+                      "intelligence": 82,
+                      "combat": 76,
+                      "energy": 62,
+                      "durability": 88
+                }
+          },
+          {
+                "id": "qt",
+                "label": "2023 · QUANTUM",
+                "stamp": "TIME HEIST VORTEX NAVIGATOR",
+                "accent": "#fb7185",
+                "stats": {
+                      "strength": 88,
+                      "speed": 78,
+                      "intelligence": 84,
+                      "combat": 80,
+                      "energy": 70,
+                      "durability": 86
+                }
+          }
+    ],
     stats: { strength: 86, speed: 78, intelligence: 82, combat: 76, energy: 66 },
     gear: [
       {
@@ -823,7 +1163,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/ant-man-pym-particle-regulator-suit.jpg?v=3',
         description:
           'Pressurized suit with red/blue Pym Particle vials regulating inter-atomic distance from sub-millimeter size to colossus scale.',
-        specs: 'Scale Range: 0.5mm – 65ft | Mass: Conserved',
+        specs: "PYM REGULATOR · SUBATOMIC SCALE",
       },
       {
         name: 'EMP Ant-Control Helmet',
@@ -832,7 +1172,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/ant-man-emp-ant-control-helmet.jpg?v=3',
         description:
           'Cybernetic headgear transmitting olfactory and electromagnetic signals to command swarms of carpenter, fire, and crazy ants.',
-        specs: 'Swarm Radius: 1.2 km | Optics: Quantum HUD',
+        specs: "EMP HELMET · FORMICIDAE LINK",
       },
       {
         name: 'Pym Shrink / Grow Discs',
@@ -841,7 +1181,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/ant-man-pym-shrink-grow-discs.jpg?v=3',
         description:
           'Red and blue throwing discs capable of instantly shrinking buildings to pocket-size or enlarging toy trucks into battering rams.',
-        specs: 'Blue: Enlarge | Red: Reduce',
+        specs: "PYM DISCS · INSTANT MASS SHIFT",
       },
     ],
     speechConfig: { pitch: 1.0, rate: 1.06 },
@@ -871,26 +1211,16 @@ export const HEROES_DATA = [
       glow: 'rgba(234, 179, 8, 0.65)',
       bgTint: 'rgba(234, 179, 8, 0.14)',
     },
-    firstAppearance: 'Captain Marvel (2019)',
-    affiliation: 'Avengers / Starforce (Former)',
-    status: 'Active — Deep Space',
+    firstAppearance: "Captain Marvel (2019)",
+    affiliation: "Avengers · S.A.B.E.R.",
+    primaryBase: "Deep Space",
+    status: "Active",
     threatLevel: 'COSMIC BINARY / PLANETARY',
     quote: 'Higher, further, faster, baby.',
     signatureTitle: 'BINARY PHOTON FLARE',
     signatureSubtitle: 'TESSERACT COSMIC OVERCHARGE // WARP SPEED',
     signatureDurationMs: 2700,
-    bio: 'Former U.S. Air Force pilot who absorbed the explosive core energy of a Tesseract-powered lightspeed engine. Unleashing her Binary form, Carol Danvers flies faster than light and single-handedly tears through cosmic dreadnoughts.',
-    tactical: {
-      tier: 'COSMIC',
-      role: 'Striker',
-      weakness: 'Power Stone direct strikes and prolonged energy-draining quantum bands',
-    },
-    powers: [
-      { name: 'Binary Cosmic Overdrive', detail: 'Shrugs off Thanos’ headbutt and flies straight through Sanctuary II.' },
-      { name: 'Faster-Than-Light Flight', detail: 'Crosses interstellar distances without jump-point assist.' },
-      { name: 'Photon Energy Absorption', detail: 'Absorbs incoming energy blasts to amplify physical force.' },
-      { name: 'Starforce & USAF Pilot', detail: 'Elite aerospace tactician and Kree-trained hand-to-hand fighter.' },
-    ],
+    bio: "Photon-powered cosmic guardian defending deep-space star sectors at Mach-plus.",
     timeline: [
       { year: '1995', film: 'Captain Marvel', event: 'Binary Unleashed', detail: 'Removed the Kree inhibitor and drove off Ronan’s fleet.', youtubeId: 'P5NXCdNDiD4', thumbnail: '/images/timeline/captain-marvel-0.jpg?v=1' },
       { year: '2019', film: 'Endgame', event: 'Sanctuary II Destruction', detail: 'Annihilated Thanos’ flagship single-handedly.', youtubeId: 'SMK7QiobVnI', thumbnail: '/images/timeline/captain-marvel-1.jpg?v=1' },
@@ -898,6 +1228,50 @@ export const HEROES_DATA = [
     ],
     allies: ['thor', 'iron-man', 'captain-america', 'black-widow'],
     rivals: ['Yon-Rogg', 'Supreme Intelligence', 'Dar-Benn', 'Thanos'],
+    eras: [
+          {
+                "id": "kree",
+                "label": "1995 · STARFORCE",
+                "stamp": "KREE INHIBITOR REMOVED",
+                "accent": "#3b82f6",
+                "stats": {
+                      "strength": 92,
+                      "speed": 94,
+                      "intelligence": 80,
+                      "combat": 90,
+                      "energy": 94,
+                      "durability": 94
+                }
+          },
+          {
+                "id": "eg",
+                "label": "2023 · BINARY",
+                "stamp": "SANCTUARY II ORBITAL BREACH",
+                "accent": "#eab308",
+                "stats": {
+                      "strength": 98,
+                      "speed": 100,
+                      "intelligence": 82,
+                      "combat": 92,
+                      "energy": 100,
+                      "durability": 98
+                }
+          },
+          {
+                "id": "mar",
+                "label": "2023 · COSMIC",
+                "stamp": "HALA SUN RE-IGNITED",
+                "accent": "#facc15",
+                "stats": {
+                      "strength": 99,
+                      "speed": 100,
+                      "intelligence": 84,
+                      "combat": 92,
+                      "energy": 100,
+                      "durability": 99
+                }
+          }
+    ],
     stats: { strength: 97, speed: 100, intelligence: 82, combat: 90, energy: 100 },
     gear: [
       {
@@ -907,7 +1281,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/captain-marvel-binary-photon-absorption.jpg?v=3',
         description:
           'Cellular absorption of cosmic radiation and kinetic beams, fueling devastating photon blasts and incandescent Binary flight.',
-        specs: 'Flight Speed: Faster-Than-Light | Core: Binary',
+        specs: "TESSERACT CORE · PHOTON ABSORPTION",
       },
       {
         name: 'Kree-Modified Tactical Suit',
@@ -916,7 +1290,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/captain-marvel-kree-modified-tactical-suit.jpg?v=3',
         description:
           'Color-customizable vacuum-sealed space combat armor with retractable helmet breathing apparatus for deep-space battles.',
-        specs: 'Atmosphere: Vacuum Ready | Crest: Hala Star',
+        specs: "KREE SUIT · HYPER-SPACE SEAL",
       },
       {
         name: 'Quantum-Tuned Pager',
@@ -925,7 +1299,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/captain-marvel-quantum-tuned-pager.jpg?v=3',
         description:
           'Upgraded 1995 Motorola transceiver modified by Danvers to signal across multiple galaxies in extreme emergencies.',
-        specs: 'Range: Intergalactic | Signal: Code Red',
+        specs: "FURY PAGER · QUANTUM RELAY",
       },
     ],
     speechConfig: { pitch: 1.04, rate: 0.98 },
@@ -955,26 +1329,16 @@ export const HEROES_DATA = [
       glow: 'rgba(217, 70, 239, 0.6)',
       bgTint: 'rgba(217, 70, 239, 0.15)',
     },
-    firstAppearance: 'Guardians of the Galaxy (2014)',
-    affiliation: 'Guardians of the Galaxy / Ravagers',
-    status: 'Active — Knowhere / Earth',
+    firstAppearance: "Guardians (2014)",
+    affiliation: "Guardians",
+    primaryBase: "Knowhere · Milano",
+    status: "Active",
     threatLevel: 'COSMIC OUTLAW / CELESTIAL',
     quote: "You shoot my guy and I'll blast him. Let's go!",
     signatureTitle: 'AWESOME MIX OVERDRIVE',
     signatureSubtitle: 'WALKMAN SYNC // QUAD BLASTER BARRAGE',
     signatureDurationMs: 2650,
-    bio: 'Abducted from Missouri in 1988 and raised by Yondu’s Ravagers, half-Celestial outlaw Peter Quill leads the Guardians of the Galaxy with quick improvisation, jet boots, dual Quad Blasters, and his beloved Sony Walkman.',
-    tactical: {
-      tier: 'ALPHA',
-      role: 'Strategist',
-      weakness: 'Unpredictable emotional outbursts under personal provocation',
-    },
-    powers: [
-      { name: 'Dormant Celestial Resilience', detail: 'Survived grasping the raw Power Stone on Xandar.' },
-      { name: 'Master Ravager Tactician', detail: 'Devised the Titan ambush plan against Thanos.' },
-      { name: 'Zero-G Gunslinger', detail: 'Marksman accuracy with twin Quad Blasters while jet-booting.' },
-      { name: 'Starship Ace Pilot', detail: 'Piloted the Milano, Benatar, and Bowie through asteroid storms.' },
-    ],
+    bio: "Outlaw cosmic captain commanding the Guardians with quad plasma blasters.",
     timeline: [
       { year: '2014', film: 'Guardians Vol. 1', event: 'Battle of Xandar', detail: 'Distracted Ronan with a dance-off and shared the Power Stone.', youtubeId: 'rLM-bmdTuy0', thumbnail: '/images/timeline/star-lord-0.jpg?v=1' },
       { year: '2017', film: 'Guardians Vol. 2', event: 'Ego Destruction', detail: 'Sacrificed Celestial immortality to save the galaxy from Ego.', youtubeId: 'NuWC6-ZfaZE', thumbnail: '/images/timeline/star-lord-1.jpg?v=1' },
@@ -983,6 +1347,50 @@ export const HEROES_DATA = [
     ],
     allies: ['thor', 'iron-man', 'spider-man', 'doctor-strange'],
     rivals: ['Ronan the Accuser', 'Ego the Living Planet', 'High Evolutionary'],
+    eras: [
+          {
+                "id": "morag",
+                "label": "2014 · MILANO",
+                "stamp": "POWER STONE CONTAINMENT",
+                "accent": "#d946ef",
+                "stats": {
+                      "strength": 66,
+                      "speed": 76,
+                      "intelligence": 76,
+                      "combat": 80,
+                      "energy": 74,
+                      "durability": 72
+                }
+          },
+          {
+                "id": "ego",
+                "label": "2017 · CELESTIAL",
+                "stamp": "ETERNITY SPARK CHANNELED",
+                "accent": "#ec4899",
+                "stats": {
+                      "strength": 78,
+                      "speed": 82,
+                      "intelligence": 78,
+                      "combat": 82,
+                      "energy": 90,
+                      "durability": 82
+                }
+          },
+          {
+                "id": "v3",
+                "label": "2023 · KNOWHERE",
+                "stamp": "LEGENDARY STAR-LORD EARTHBOUND",
+                "accent": "#e879f9",
+                "stats": {
+                      "strength": 68,
+                      "speed": 78,
+                      "intelligence": 82,
+                      "combat": 85,
+                      "energy": 78,
+                      "durability": 74
+                }
+          }
+    ],
     stats: { strength: 68, speed: 78, intelligence: 78, combat: 82, energy: 78 },
     gear: [
       {
@@ -992,7 +1400,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/star-lord-dual-quad-blasters.jpg?v=3',
         description:
           'Twin multi-barrel energy pistols firing either lethal plasma bolts or non-lethal high-voltage stun arcs.',
-        specs: 'Barrels: 4x2 | Modes: Plasma / Stun',
+        specs: "QUAD BLASTERS · PLASMA + LETHAL",
       },
       {
         name: 'Star-Lord Retractable Helmet',
@@ -1001,7 +1409,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/star-lord-star-lord-retractable-helmet.jpg?v=3',
         description:
           'Ear-piece deployed nanotech mask providing thermal HUD optics, universal translator, and vacuum oxygen supply.',
-        specs: 'Deploy: 0.2s | Vacuum Seal: 100%',
+        specs: "AERO-HELMET · VACUUM OXYGEN",
       },
       {
         name: 'Sony Walkman TPS-L2 & Jet Boots',
@@ -1010,7 +1418,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/star-lord-sony-walkman-tps-l2-jet-boots.jpg?v=3',
         description:
           'Classic 1979 cassette player spinning Awesome Mix Vol. 1 & 2, paired with ankle thrusters for zero-G acrobatics.',
-        specs: 'Audio: Analog Stereo | Thrust: Vector Jet',
+        specs: "TPS-L2 DECK · AWESOME MIX",
       },
     ],
     speechConfig: { pitch: 0.98, rate: 1.03 },
@@ -1041,26 +1449,16 @@ export const HEROES_DATA = [
       glow: 'rgba(126, 34, 206, 0.6)',
       bgTint: 'rgba(126, 34, 206, 0.16)',
     },
-    firstAppearance: 'Thor (2011)',
-    affiliation: 'Avengers / S.H.I.E.L.D.',
-    status: 'Active — Mentor to Kate Bishop',
+    firstAppearance: "Thor (2011)",
+    affiliation: "Avengers · S.H.I.E.L.D.",
+    primaryBase: "Iowa Homestead",
+    status: "Active",
     threatLevel: 'ALPHA MARKSMAN / RONIN',
     quote: "All right, we're all clear here.",
     signatureTitle: 'BULLSEYE VOLLEY',
     signatureSubtitle: 'TARGET LOCK // TRICK ARROW PRECISION',
     signatureDurationMs: 2600,
-    bio: 'S.H.I.E.L.D.’s premier marksman and founding Avenger who never misses a shot. Whether firing Stark-upgraded trick arrows from skyscrapers or wielding the Ronin katana in Tokyo, Clint Barton anchors the team’s humanity.',
-    tactical: {
-      tier: 'ALPHA',
-      role: 'Striker',
-      weakness: 'Unarmored human durability when forced into prolonged close melee',
-    },
-    powers: [
-      { name: 'Infallible Marksmanship', detail: 'Shoots moving Chitauri skiffs without looking; 18 holes-in-one.' },
-      { name: 'Ronin Swordsmanship', detail: 'Deadly silent blade mastery honed during the five-year Blip.' },
-      { name: 'Tactical Overwatch', detail: 'Reads battlefield geometry from elevated vantage points.' },
-      { name: 'Trick-Arrow Engineering', detail: 'Deploys Pym, EMP, grappling, explosive, and sonic arrowheads.' },
-    ],
+    bio: "Unerring S.H.I.E.L.D. marksman turning impossible trajectories into precision strikes.",
     timeline: [
       { year: '2012', film: 'The Avengers', event: 'Battle of New York', detail: 'Held Chrysler Building perch calling Chitauri patterns.', youtubeId: 'DaG__ebOS-c', thumbnail: '/images/timeline/hawkeye-0.jpg?v=1' },
       { year: '2015', film: 'Age of Ultron', event: 'Sokovia Pep Talk', detail: 'Inspired Scarlet Witch to step out as an Avenger.', youtubeId: 'zWLwP9pEWB8', thumbnail: '/images/timeline/hawkeye-1.jpg?v=1' },
@@ -1069,6 +1467,50 @@ export const HEROES_DATA = [
     ],
     allies: ['black-widow', 'scarlet-witch', 'captain-america', 'ant-man'],
     rivals: ['Kingpin', 'Yelena Belova', 'Ultron', 'Loki'],
+    eras: [
+          {
+                "id": "ny",
+                "label": "2012 · AVENGERS",
+                "stamp": "OVERWATCH ZERO-MISS RECORD",
+                "accent": "#9333ea",
+                "stats": {
+                      "strength": 64,
+                      "speed": 76,
+                      "intelligence": 82,
+                      "combat": 92,
+                      "energy": 56,
+                      "durability": 70
+                }
+          },
+          {
+                "id": "ronin",
+                "label": "2019 · RONIN",
+                "stamp": "TOKYO UNDERWORLD PURGE",
+                "accent": "#7e22ce",
+                "stats": {
+                      "strength": 66,
+                      "speed": 80,
+                      "intelligence": 84,
+                      "combat": 96,
+                      "energy": 45,
+                      "durability": 72
+                }
+          },
+          {
+                "id": "nyc",
+                "label": "2021 · MENTOR",
+                "stamp": "PYM & TRICK ARROW ARSENAL",
+                "accent": "#a855f7",
+                "stats": {
+                      "strength": 64,
+                      "speed": 78,
+                      "intelligence": 86,
+                      "combat": 94,
+                      "energy": 64,
+                      "durability": 72
+                }
+          }
+    ],
     stats: { strength: 64, speed: 78, intelligence: 84, combat: 94, energy: 58 },
     gear: [
       {
@@ -1078,7 +1520,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/hawkeye-recurve-bow-trick-arrows.jpg?v=3',
         description:
           'Collapsible tactical recurve bow paired with a motorized quiver cycling explosive, Pym-particle, acid, and EMP arrowheads.',
-        specs: 'Draw Weight: 250 lbs | Quiver: 32 Trick Tips',
+        specs: "RECURVE BOW · 250 LB DRAW",
       },
       {
         name: 'Ronin Katana',
@@ -1087,7 +1529,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/hawkeye-ronin-katana.jpg?v=3',
         description:
           'Retractable high-carbon steel blade carried during Barton’s vigilante years dismantling global crime syndicates.',
-        specs: 'Blade: Folded Steel | Scabbard: Back-Mounted',
+        specs: "RONIN BLADE · CARBON FOLDED",
       },
       {
         name: 'Stark Tactical Quiver & Visor',
@@ -1096,7 +1538,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/hawkeye-stark-tactical-quiver-visor.jpg?v=3',
         description:
           'Wind-telemetry ocular gear and motorized arrowhead selector engineered for instantaneous mid-air selection.',
-        specs: 'Selector: Thumb-Wheel | Range: 400m+',
+        specs: "STARK QUIVER · AUTO-TIP SELECT",
       },
     ],
     speechConfig: { pitch: 0.94, rate: 1.0 },
@@ -1126,26 +1568,16 @@ export const HEROES_DATA = [
       glow: 'rgba(217, 119, 6, 0.65)',
       bgTint: 'rgba(217, 119, 6, 0.16)',
     },
-    firstAppearance: 'Shang-Chi and the Legend of the Ten Rings (2021)',
-    affiliation: 'Ta Lo / Avengers',
-    status: 'Active — Beacon Investigated',
+    firstAppearance: "Shang-Chi (2021)",
+    affiliation: "Ta Lo · Avengers",
+    primaryBase: "San Francisco",
+    status: "Active",
     threatLevel: 'OMEGA / TEN RINGS WIELDER',
     quote: 'Are you here to help the people holding your own mother captive?',
     signatureTitle: 'TEN RINGS CONVERGENCE',
     signatureSubtitle: 'TA LO DRAGON AURA // KINETIC RING IMPACT',
     signatureDurationMs: 2700,
-    bio: 'Trained from age seven by the ruthless Wenwu before forging his own path in San Francisco, Shang-Chi mastered the gentle flowing martial arts of Ta Lo and inherited the mystical Ten Rings—ancient cosmic weaponry emitting a mysterious beacon.',
-    tactical: {
-      tier: 'OMEGA',
-      role: 'Striker',
-      weakness: 'Soul-draining entities can bypass non-mystic defenses without dragon scale',
-    },
-    powers: [
-      { name: 'Ta Lo Wind & Water Mastery', detail: 'Redirects kinetic force smoothly to disarm overwhelming foes.' },
-      { name: 'Telekinetic Ten Rings Control', detail: 'Launches, orbits, and shields with the ten golden rings at range.' },
-      { name: 'Grandmaster Martial Arts', detail: 'Top-tier MCU hand-to-hand prodigy trained in hard and soft styles.' },
-      { name: 'Great Protector Resonance', detail: 'Empowers dragon-scale armor and golden energy shockwaves.' },
-    ],
+    bio: "Grandmaster martial artist harnessing Ta Lo grace and the Ten Rings.",
     timeline: [
       { year: '2024', film: 'Shang-Chi', event: 'San Francisco Bus Fight', detail: 'Fought Razor Fist while protecting Katy and the pendant.', youtubeId: 'gxCtHmPOqtg', thumbnail: '/images/timeline/shang-chi-0.jpg?v=1' },
       { year: '2024', film: 'Shang-Chi', event: 'Macau Scaffolding Duel', detail: 'Battled Death Dealer across neon bamboo scaffolding.', youtubeId: 'FGhgKRztpdE', thumbnail: '/images/timeline/shang-chi-1.jpg?v=1' },
@@ -1154,6 +1586,50 @@ export const HEROES_DATA = [
     ],
     allies: ['doctor-strange', 'hulk', 'captain-marvel', 'thor'],
     rivals: ['Xu Wenwu', 'Dweller-in-Darkness', 'Razor Fist', 'Death Dealer'],
+    eras: [
+          {
+                "id": "bus",
+                "label": "2021 · BUS AMBUSH",
+                "stamp": "TEN RINGS ASSASSIN TRAINING",
+                "accent": "#ea580c",
+                "stats": {
+                      "strength": 74,
+                      "speed": 86,
+                      "intelligence": 78,
+                      "combat": 97,
+                      "energy": 42,
+                      "durability": 78
+                }
+          },
+          {
+                "id": "talo",
+                "label": "2021 · TA LO",
+                "stamp": "GREAT PROTECTOR DRAGON WEAVE",
+                "accent": "#d97706",
+                "stats": {
+                      "strength": 82,
+                      "speed": 90,
+                      "intelligence": 80,
+                      "combat": 99,
+                      "energy": 74,
+                      "durability": 86
+                }
+          },
+          {
+                "id": "rings",
+                "label": "2021 · TEN RINGS",
+                "stamp": "COSMIC BEACON HARMONICS",
+                "accent": "#f59e0b",
+                "stats": {
+                      "strength": 92,
+                      "speed": 92,
+                      "intelligence": 82,
+                      "combat": 99,
+                      "energy": 96,
+                      "durability": 92
+                }
+          }
+    ],
     stats: { strength: 88, speed: 90, intelligence: 80, combat: 99, energy: 92 },
     gear: [
       {
@@ -1163,7 +1639,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/shang-chi-the-ten-rings.jpg?v=3',
         description:
           'Ten near-indestructible forearm rings of unknown cosmic origin that grant longevity, orbital energy blasts, and explosive propulsion.',
-        specs: 'Origin: Unknown Cosmic | Aura: Golden-Amber',
+        specs: "TEN RINGS · KINETIC SHOCKWAVE",
       },
       {
         name: 'Dragon Scale Armor',
@@ -1172,7 +1648,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/shang-chi-dragon-scale-armor.jpg?v=3',
         description:
           'Crimson-and-white ceremonial armor woven from sheds of the Great Protector dragon, resilient against soul-eater claws.',
-        specs: 'Material: Dragon Scale | Soul-Shield: Active',
+        specs: "DRAGON SCALE · ENERGY DISPERSAL",
       },
       {
         name: 'Dragon-Scale Bo Staff',
@@ -1181,7 +1657,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/shang-chi-dragon-scale-bo-staff.jpg?v=3',
         description:
           'Lightweight Ta Lo combat staff carved from sacred wood and tipped with enchanted dragon scales.',
-        specs: 'Balance: Dual-End | Resonance: Mystic',
+        specs: "TA LO STAFF · SPIRIT CONDUIT",
       },
     ],
     speechConfig: { pitch: 0.98, rate: 0.98 },
@@ -1211,26 +1687,16 @@ export const HEROES_DATA = [
       glow: 'rgba(16, 185, 129, 0.6)',
       bgTint: 'rgba(16, 185, 129, 0.16)',
     },
-    firstAppearance: 'Thor (2011)',
-    affiliation: 'TVA / Multiversal Yggdrasil',
-    status: 'Active — God of Stories',
+    firstAppearance: "Thor (2011)",
+    affiliation: "TVA · Yggdrasil",
+    primaryBase: "End of Time",
+    status: "God of Stories",
     threatLevel: 'MULTIVERSAL / GOD OF STORIES',
     quote: 'I am Loki, of Asgard, and I am burdened with glorious purpose.',
     signatureTitle: 'GLORIOUS PURPOSE',
     signatureSubtitle: 'EMERALD ILLUSION SHATTER // TIMELINE BRANCHES',
     signatureDurationMs: 2700,
-    bio: 'Once the Asgardian God of Mischief who invaded New York, Loki Variant L1130 unraveled the Time Variance Authority, mastered time-slipping across centuries, and ascended as the God of Stories—physically weaving and sustaining the Multiverse tree.',
-    tactical: {
-      tier: 'OMEGA',
-      role: 'Mystic',
-      weakness: 'Over-elaborate deception plans and raw physical powerhouse grapples',
-    },
-    powers: [
-      { name: 'Time-Slipping Control', detail: 'Rewinds, freezes, and walks freely across timelines at will.' },
-      { name: 'Asgardian Illusion & Duplication', detail: 'Projects lifelike holographic decoys and disguises.' },
-      { name: 'Frost Giant Cryo-Physiology', detail: 'Enhanced strength and immunity to Jotunheim cold.' },
-      { name: 'Yggdrasil Sustenance', detail: 'Holds living multiverse branches together with bare hands.' },
-    ],
+    bio: "Asgardian trickster reborn as guardian of the living multiverse branches.",
     timeline: [
       { year: '2012', film: 'The Avengers', event: 'Invasion of New York', detail: 'Wielded the Mind Stone Scepter until captured at Stark Tower.', youtubeId: 'sgn8S3yFd0Q', thumbnail: '/images/timeline/loki-0.jpg?v=1' },
       { year: '2017', film: 'Ragnarok', event: 'Asgardian Rescue', detail: 'Arrived with the Statesman to evacuate the people of Asgard.', youtubeId: 'JwBah2Smyew', thumbnail: '/images/timeline/loki-1.jpg?v=1' },
@@ -1239,6 +1705,50 @@ export const HEROES_DATA = [
     ],
     allies: ['thor', 'doctor-strange', 'scarlet-witch', 'wolverine'],
     rivals: ['He Who Remains', 'Kang', 'Thanos', 'Ravonna Renslayer'],
+    eras: [
+          {
+                "id": "ny",
+                "label": "2012 · SCEPTER",
+                "stamp": "CHITAURI MIND STONE INVASION",
+                "accent": "#059669",
+                "stats": {
+                      "strength": 76,
+                      "speed": 78,
+                      "intelligence": 92,
+                      "combat": 82,
+                      "energy": 90,
+                      "durability": 84
+                }
+          },
+          {
+                "id": "tva",
+                "label": "2021 · VARIANT L1130",
+                "stamp": "TEMPORAL TIME-SLIPPING ACTIVE",
+                "accent": "#10b981",
+                "stats": {
+                      "strength": 74,
+                      "speed": 80,
+                      "intelligence": 95,
+                      "combat": 84,
+                      "energy": 88,
+                      "durability": 82
+                }
+          },
+          {
+                "id": "god",
+                "label": "2023 · GOD OF STORIES",
+                "stamp": "LIVING MULTIVERSE ANCHOR",
+                "accent": "#34d399",
+                "stats": {
+                      "strength": 82,
+                      "speed": 84,
+                      "intelligence": 98,
+                      "combat": 86,
+                      "energy": 99,
+                      "durability": 94
+                }
+          }
+    ],
     stats: { strength: 76, speed: 80, intelligence: 94, combat: 84, energy: 94 },
     gear: [
       {
@@ -1248,7 +1758,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/loki-laevateinn-dual-daggers.jpg?v=3',
         description:
           'Twin enchanted Uru-forged throwing and melee daggers conjured instantaneously from emerald pockets of space.',
-        specs: 'Conjuration: Instant | Edge: Enchanted',
+        specs: "LAEVATEINN · ASGARDIAN STEEL",
       },
       {
         name: 'Chitauri Mind Scepter',
@@ -1257,7 +1767,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/loki-chitauri-mind-scepter.jpg?v=3',
         description:
           'Gold staff housing the Mind Stone capable of firing concussive blue energy bolts and enslaving minds on contact.',
-        specs: 'Core: Mind Stone | Output: Concussive/Psychic',
+        specs: "CHITAURI SCEPTER · MIND MATRIX",
       },
       {
         name: 'TVA TemPad',
@@ -1266,7 +1776,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/loki-tva-tempad.jpg?v=3',
         description:
           'Time Variance Authority handheld pad opening Timedoors across any historical era or branching reality.',
-        specs: 'Access: All Branches | Mode: Timedoor',
+        specs: "TVA TEMPAD · TIMELINE DOOR",
       },
     ],
     speechConfig: { pitch: 0.9, rate: 0.95 },
@@ -1296,26 +1806,16 @@ export const HEROES_DATA = [
       glow: 'rgba(234, 179, 8, 0.6)',
       bgTint: 'rgba(234, 179, 8, 0.15)',
     },
-    firstAppearance: 'Avengers: Age of Ultron (2015)',
-    affiliation: 'Avengers',
-    status: 'Active — White Vision',
+    firstAppearance: "Age of Ultron (2015)",
+    affiliation: "Avengers",
+    primaryBase: "Upstate Compound",
+    status: "White Vision",
     threatLevel: 'OMEGA SYNTHEZOID / MIND STONE',
     quote: "They're doomed.",
     signatureTitle: 'MIND STONE SOLAR BEAM',
     signatureSubtitle: 'SYNTHEZOID PHASE SHIFT // DENSITY OVERRIDE',
     signatureDurationMs: 2650,
-    bio: 'Synthesized from Helen Cho’s Vibranium Cradle, J.A.R.V.I.S.’s neural matrix, Thor’s lightning, and the Mind Stone, Vision is a sentient synthezoid who can phase through solid steel, alter his density to diamond hardness, and fire searing solar beams.',
-    tactical: {
-      tier: 'OMEGA',
-      role: 'Mystic',
-      weakness: 'Corvus Glaive’s molecular-disrupting glaive inhibits phasing',
-    },
-    powers: [
-      { name: 'Molecular Density Shifting', detail: 'Becomes intangible like a ghost or denser than tungsten.' },
-      { name: 'Mind Stone Solar Beam', detail: 'Sustained golden beam able to melt Vibranium armor.' },
-      { name: 'Quantum Supercomputer Brain', detail: 'Locked Ultron out of global nuclear launch codes in seconds.' },
-      { name: 'Worthy of Mjolnir', detail: 'Casually lifted and handed Thor’s hammer upon awakening.' },
-    ],
+    bio: "Vibranium synthezoid balancing density shifting with Mind Stone solar beams.",
     timeline: [
       { year: '2015', film: 'Age of Ultron', event: 'Birth in Avengers Tower', detail: 'Purged Ultron from the internet and proved worthy of Mjolnir.', youtubeId: 'T8eYicCBy1E', thumbnail: '/images/timeline/vision-0.jpg?v=1' },
       { year: '2016', film: 'Civil War', event: 'Berlin Airport', detail: 'Fought alongside Iron Man’s faction at Leipzig Airport.', youtubeId: 'GV9AEEIeHrQ', thumbnail: '/images/timeline/vision-1.jpg?v=1' },
@@ -1324,6 +1824,50 @@ export const HEROES_DATA = [
     ],
     allies: ['scarlet-witch', 'iron-man', 'thor', 'captain-america'],
     rivals: ['Ultron', 'Corvus Glaive', 'Thanos'],
+    eras: [
+          {
+                "id": "aou",
+                "label": "2015 · BIRTH",
+                "stamp": "CRADLE SYNTHESIS COMPLETE",
+                "accent": "#eab308",
+                "stats": {
+                      "strength": 92,
+                      "speed": 86,
+                      "intelligence": 98,
+                      "combat": 82,
+                      "energy": 98,
+                      "durability": 94
+                }
+          },
+          {
+                "id": "cw",
+                "label": "2016 · ACCORDS",
+                "stamp": "DENSITY PHASE & OVERWATCH",
+                "accent": "#ca8a04",
+                "stats": {
+                      "strength": 92,
+                      "speed": 86,
+                      "intelligence": 99,
+                      "combat": 84,
+                      "energy": 96,
+                      "durability": 94
+                }
+          },
+          {
+                "id": "wv",
+                "label": "2021 · WHITE VISION",
+                "stamp": "MEMORIES UNLOCKED IN WESTVIEW",
+                "accent": "#e2e8f0",
+                "stats": {
+                      "strength": 92,
+                      "speed": 88,
+                      "intelligence": 99,
+                      "combat": 86,
+                      "energy": 92,
+                      "durability": 96
+                }
+          }
+    ],
     stats: { strength: 92, speed: 86, intelligence: 98, combat: 82, energy: 98 },
     gear: [
       {
@@ -1333,7 +1877,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/vision-mind-stone-solar-beam.jpg?v=3',
         description:
           'Focused golden-amber thermal energy beam channeled straight from the Mind Stone embedded in Vision’s forehead.',
-        specs: 'Output: Multi-Megawatt | Beam Temp: Stellar',
+        specs: "MIND STONE · SOLAR PLASMA BEAM",
       },
       {
         name: 'Synthezoid Vibranium Body',
@@ -1342,7 +1886,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/vision-synthezoid-vibranium-body.jpg?v=3',
         description:
           'Organic cellular tissue bonded to Vibranium atoms, permitting seamless cellular regeneration, flight, and phasing.',
-        specs: 'Alloy: Vibranium-Organic | Density: Variable',
+        specs: "VIBRANIUM BODY · PHASE SHIFT",
       },
       {
         name: 'Synthesized Phase Cape',
@@ -1351,7 +1895,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/vision-synthesized-phase-cape.jpg?v=3',
         description:
           'Woven-matter golden cape manifested instantaneously after observing Thor’s Asgardian mantle.',
-        specs: 'Material: Phased Polymer | Form: Dynamic',
+        specs: "SYNTH CAPE · AERO-STABILIZER",
       },
     ],
     speechConfig: { pitch: 0.92, rate: 0.94 },
@@ -1381,26 +1925,16 @@ export const HEROES_DATA = [
       glow: 'rgba(100, 116, 139, 0.65)',
       bgTint: 'rgba(100, 116, 139, 0.18)',
     },
-    firstAppearance: 'Captain America: The First Avenger (2011)',
-    affiliation: 'Avengers / Wakanda / Thunderbolts',
-    status: 'Active — White Wolf Cleared',
+    firstAppearance: "First Avenger (2011)",
+    affiliation: "Wakanda · Avengers",
+    primaryBase: "Brooklyn · Wakanda",
+    status: "Cleared",
     threatLevel: 'ALPHA SUPER-SOLDIER',
     quote: 'Tell us what you know about the super soldier serum.',
     signatureTitle: 'WHITE WOLF LOCK',
     signatureSubtitle: 'WAKANDAN VIBRANIUM ARM // TACTICAL SWEEP',
     signatureDurationMs: 2600,
-    bio: 'Steve Rogers’ lifelong best friend from Brooklyn, captured in 1945 and brainwashed by HYDRA into their lethal Winter Soldier. Freed of his programming by Shuri in Wakanda, Bucky now fights as the White Wolf with a Wakandan Vibranium arm.',
-    tactical: {
-      tier: 'ALPHA',
-      role: 'Striker',
-      weakness: 'Dora Milaje fail-safe release lock on his Wakandan cybernetic arm',
-    },
-    powers: [
-      { name: 'Super-Soldier Physiology', detail: 'Matches Steve Rogers in speed, endurance, and rooftop parkour.' },
-      { name: 'Cybernetic Vibranium Punch', detail: 'Shatters concrete, tears armored car doors, and catches shields.' },
-      { name: 'Master Assassin CQC', detail: 'Fluid knife-flipping close combat and military gunplay.' },
-      { name: 'Long-Range Sniper Mastery', detail: 'Pinpoint ballistic tracking across urban combat zones.' },
-    ],
+    bio: "Redeemed super-soldier wielding a Wakandan Vibranium cybernetic arm.",
     timeline: [
       { year: '2014', film: 'Winter Soldier', event: 'D.C. Highway Ambush', detail: 'Ambushed Cap and Black Widow before remembering Steve.', youtubeId: '2bWWBjKEiZA', thumbnail: '/images/timeline/winter-soldier-0.jpg?v=1' },
       { year: '2016', film: 'Civil War', event: 'Wakandan Sanctuary', detail: 'Entered cryo-sleep until Shuri purged his HYDRA triggers.', youtubeId: 'zZ3i35msNNg', thumbnail: '/images/timeline/winter-soldier-1.jpg?v=1' },
@@ -1409,6 +1943,50 @@ export const HEROES_DATA = [
     ],
     allies: ['captain-america', 'sam-wilson', 'black-panther', 'black-widow'],
     rivals: ['Baron Zemo', 'Iron Man (Civil War)', 'John Walker', 'Flag Smashers'],
+    eras: [
+          {
+                "id": "hydra",
+                "label": "2014 · ASSET",
+                "stamp": "D.C. HIGHWAY INTERCEPT",
+                "accent": "#ef4444",
+                "stats": {
+                      "strength": 84,
+                      "speed": 80,
+                      "intelligence": 74,
+                      "combat": 95,
+                      "energy": 45,
+                      "durability": 86
+                }
+          },
+          {
+                "id": "wolf",
+                "label": "2018 · WHITE WOLF",
+                "stamp": "TRIGGER PHRASES PURGED",
+                "accent": "#64748b",
+                "stats": {
+                      "strength": 86,
+                      "speed": 80,
+                      "intelligence": 78,
+                      "combat": 95,
+                      "energy": 48,
+                      "durability": 90
+                }
+          },
+          {
+                "id": "fatws",
+                "label": "2021 · BUCK",
+                "stamp": "WAKANDAN BLACK-GOLD PROSTHETIC",
+                "accent": "#94a3b8",
+                "stats": {
+                      "strength": 88,
+                      "speed": 82,
+                      "intelligence": 82,
+                      "combat": 96,
+                      "energy": 50,
+                      "durability": 92
+                }
+          }
+    ],
     stats: { strength: 86, speed: 80, intelligence: 78, combat: 95, energy: 48 },
     gear: [
       {
@@ -1418,7 +1996,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/winter-soldier-wakandan-vibranium-arm.jpg?v=3',
         description:
           'Black-and-gold Vibranium bionic arm crafted by Shuri to replace his HYDRA titanium prosthetic with unmatched strength.',
-        specs: 'Alloy: Wakandan Vibranium | Grip: Crush-Class',
+        specs: "WAKANDAN ARM · TITANIUM TORQUE",
       },
       {
         name: 'Tactical Marksman Rifle',
@@ -1427,7 +2005,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/winter-soldier-tactical-marksman-rifle.jpg?v=3',
         description:
           'Custom M249 SAW / tactical marksman carbine deployed during the Battle of Wakanda and Battle of Earth.',
-        specs: 'Caliber: 5.56mm NATO | Optic: Holographic',
+        specs: "MARKSMAN RIFLE · SUPPRESSED OPS",
       },
       {
         name: 'Gerber Combat Knife',
@@ -1436,7 +2014,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/winter-soldier-gerber-combat-knife.jpg?v=3',
         description:
           'Signature matte-black tactical dagger spun effortlessly mid-duel to deflect strikes at razor speed.',
-        specs: 'Steel: High-Carbon | Balance: Combat Flip',
+        specs: "GERBER DAGGER · CQC PARRY",
       },
     ],
     speechConfig: { pitch: 0.85, rate: 0.94 },
@@ -1466,26 +2044,16 @@ export const HEROES_DATA = [
       glow: 'rgba(37, 99, 235, 0.65)',
       bgTint: 'rgba(37, 99, 235, 0.16)',
     },
-    firstAppearance: 'Captain America: The Winter Soldier (2014)',
-    affiliation: 'Avengers / USAF Pararescue',
-    status: 'Active — Captain America',
+    firstAppearance: "Winter Soldier (2014)",
+    affiliation: "Avengers · USAF",
+    primaryBase: "New Orleans · DC",
+    status: "Captain America",
     threatLevel: 'APEX AERIAL / VIBRANIUM SHIELD',
     quote: "On your left.",
     signatureTitle: 'ON YOUR LEFT!',
     signatureSubtitle: 'EXO-7 VIBRANIUM WINGS // REDWING LOCK',
     signatureDurationMs: 2650,
-    bio: 'Former USAF Pararescue specialist who stood beside Steve Rogers from the Helicarriers to Wakanda. Armed with Wakandan-forged Vibranium EXO-7 wings, Redwing drones, and the iconic shield, Sam Wilson carries the Captain America mantle.',
-    tactical: {
-      tier: 'ALPHA',
-      role: 'Strategist',
-      weakness: 'Relies on Wakandan flight suit for superhuman impact protection',
-    },
-    powers: [
-      { name: 'Supersonic Aerial Maneuvering', detail: 'Outflew Quinjet missiles and Helicarrier cannon fire.' },
-      { name: 'Shield & Wing Combo Mastery', detail: 'Integrates aerial thruster momentum into shield ricochets.' },
-      { name: 'USAF Pararescue Tactics', detail: 'Crisis negotiation, field medicine, and aerial extraction.' },
-      { name: 'Autonomous Drone Warfare', detail: 'Synchronizes flight combat with dual Redwing recon units.' },
-    ],
+    bio: "Pararescue veteran soaring with Wakandan wings and the Vibranium shield.",
     timeline: [
       { year: '2014', film: 'Winter Soldier', event: 'On Your Left', detail: 'First met Steve Rogers in D.C. and destroyed Insight Helicarriers.', youtubeId: 'UPt_cJpOrfw', thumbnail: '/images/timeline/sam-wilson-0.jpg?v=1' },
       { year: '2018', film: 'Infinity War', event: 'Edinburgh & Wakanda', detail: 'Backed up Cap in Scotland and provided aerial fire in Wakanda.', youtubeId: 'rI0-Nb9g7XE', thumbnail: '/images/timeline/sam-wilson-1.jpg?v=1' },
@@ -1494,6 +2062,50 @@ export const HEROES_DATA = [
     ],
     allies: ['captain-america', 'winter-soldier', 'black-panther', 'ant-man'],
     rivals: ['Karli Morgenthau', 'Red Hulk', 'Crossbones', 'Thanos'],
+    eras: [
+          {
+                "id": "exo7",
+                "label": "2014 · FALCON",
+                "stamp": "TRISKELION AIRSPACE ASSAULT",
+                "accent": "#ef4444",
+                "stats": {
+                      "strength": 66,
+                      "speed": 90,
+                      "intelligence": 82,
+                      "combat": 86,
+                      "energy": 56,
+                      "durability": 72
+                }
+          },
+          {
+                "id": "iw",
+                "label": "2018 · REDWING",
+                "stamp": "DUAL-TURBINE RECON WINGSUIT",
+                "accent": "#64748b",
+                "stats": {
+                      "strength": 70,
+                      "speed": 92,
+                      "intelligence": 84,
+                      "combat": 88,
+                      "energy": 64,
+                      "durability": 78
+                }
+          },
+          {
+                "id": "cap",
+                "label": "2021 · CAPTAIN",
+                "stamp": "VIBRANIUM WINGS + SHIELD",
+                "accent": "#2563eb",
+                "stats": {
+                      "strength": 78,
+                      "speed": 96,
+                      "intelligence": 86,
+                      "combat": 92,
+                      "energy": 68,
+                      "durability": 88
+                }
+          }
+    ],
     stats: { strength: 76, speed: 94, intelligence: 84, combat: 90, energy: 64 },
     gear: [
       {
@@ -1503,7 +2115,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/sam-wilson-exo-7-vibranium-wings.jpg?v=3',
         description:
           'Custom Wakandan-engineered Vibranium flight harness capable of supersonic thrust, kinetic blast absorption, and defensive wing-cocooning.',
-        specs: 'Max Speed: Mach 2+ | Wing Shield: Vibranium',
+        specs: "EXO-7 WINGS · MACH 2+ THRUST",
       },
       {
         name: "Captain America's Shield",
@@ -1512,7 +2124,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/sam-wilson-captain-americas-shield.jpg?v=3',
         description:
           'Steve Rogers’ legendary star-spangled Vibranium shield mastered by Sam through relentless training.',
-        specs: 'Diameter: 30 in | Kinetic Attenuation: 100%',
+        specs: "VIBRANIUM SHIELD · AERIAL REBOUND",
       },
       {
         name: 'Redwing Drone',
@@ -1521,7 +2133,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/sam-wilson-redwing-drone.jpg?v=3',
         description:
           'Back-mounted autonomous reconnaissance and combat drone equipped with X-ray scanners, grappling cables, and micro-lasers.',
-        specs: 'Link: HUD Optical | Thrusters: Twin Micro-Jet',
+        specs: "REDWING DRONE · LIDAR TELEMETRY",
       },
     ],
     speechConfig: { pitch: 0.96, rate: 1.0 },
@@ -1551,26 +2163,16 @@ export const HEROES_DATA = [
       glow: 'rgba(153, 27, 27, 0.7)',
       bgTint: 'rgba(153, 27, 27, 0.18)',
     },
-    firstAppearance: 'Daredevil (2015) / Spider-Man: No Way Home (2021)',
-    affiliation: "Hell's Kitchen / Nelson & Murdock",
-    status: 'Active — Hell’s Kitchen',
+    firstAppearance: "Hell's Kitchen (2015)",
+    affiliation: "Nelson & Murdock",
+    primaryBase: "Hell's Kitchen",
+    status: "Active",
     threatLevel: 'STREET APEX / RADAR SENSE',
     quote: "This would be easier if you tell me what you've done.",
     signatureTitle: 'SONAR WORLD ON FIRE',
     signatureSubtitle: '360° RADAR PERCEPTION // DEVIL OF HELL’S KITCHEN',
     signatureDurationMs: 2700,
-    bio: 'Blinded as a boy by radioactive chemicals that hyper-amplified his remaining senses into a 360-degree sonar radar, defense attorney Matt Murdock fights injustice in the courtroom by day and stalks Hell’s Kitchen as Daredevil by night.',
-    tactical: {
-      tier: 'STREET',
-      role: 'Striker',
-      weakness: 'Extreme ultrasonic frequencies and deafening blasts disrupt his radar',
-    },
-    powers: [
-      { name: '360° Echolocation Radar Sense', detail: 'Sees a "world on fire" through walls, heartbeats, and gunpowder.' },
-      { name: 'Master Boxer & Stick Acrobats', detail: 'Trained by Stick in relentless close-quarters endurance.' },
-      { name: 'Human Lie Detector', detail: 'Monitors subtle pulse spikes and breathing shifts in real time.' },
-      { name: 'Elite Catch & Reflexes', detail: 'Caught a brick thrown through Peter Parker’s window mid-sentence.' },
-    ],
+    bio: "Blind Hell's Kitchen vigilante navigating combat via hyper-accurate radar sense.",
     timeline: [
       { year: '2015', film: 'Daredevil S1', event: 'Fisk Takedown', detail: 'Donned Melvin Potter’s red armor and imprisoned Kingpin.', youtubeId: 'lO61TCgbMas', thumbnail: '/images/timeline/daredevil-0.jpg?v=1' },
       { year: '2017', film: 'The Defenders', event: 'Midland Circle Stand', detail: 'Protected New York alongside Luke Cage, Jessica Jones, and Iron Fist.', youtubeId: 'd5yc8TEEMqA', thumbnail: '/images/timeline/daredevil-1.jpg?v=1' },
@@ -1579,6 +2181,50 @@ export const HEROES_DATA = [
     ],
     allies: ['spider-man', 'captain-america', 'black-widow'],
     rivals: ['Kingpin', 'Bullseye', 'The Hand', 'Punisher'],
+    eras: [
+          {
+                "id": "mask",
+                "label": "2015 · BLACK MASK",
+                "stamp": "CORRIDOR BRAWL SURVIVAL",
+                "accent": "#7f1d1d",
+                "stats": {
+                      "strength": 64,
+                      "speed": 82,
+                      "intelligence": 86,
+                      "combat": 94,
+                      "energy": 36,
+                      "durability": 76
+                }
+          },
+          {
+                "id": "devil",
+                "label": "2016 · DEVIL ARMOR",
+                "stamp": "MELVIN POTTER BALLISTIC WEAVE",
+                "accent": "#991b1b",
+                "stats": {
+                      "strength": 66,
+                      "speed": 84,
+                      "intelligence": 88,
+                      "combat": 97,
+                      "energy": 40,
+                      "durability": 84
+                }
+          },
+          {
+                "id": "shehulk",
+                "label": "2022 · GOLD COWL",
+                "stamp": "WEST COAST RECON + ACROBATICS",
+                "accent": "#b91c1c",
+                "stats": {
+                      "strength": 68,
+                      "speed": 86,
+                      "intelligence": 88,
+                      "combat": 98,
+                      "energy": 42,
+                      "durability": 84
+                }
+          }
+    ],
     stats: { strength: 66, speed: 84, intelligence: 88, combat: 97, energy: 40 },
     gear: [
       {
@@ -1588,7 +2234,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/daredevil-billy-clubs-grappling-batons.jpg?v=3',
         description:
           'Convertible dual Eskrima fighting sticks housing a 30-foot steel grappling cable, nunchaku link, and extended bo-staff.',
-        specs: 'Cable: 30ft Braided Steel | Modes: Dual / Staff',
+        specs: "BILLY CLUBS · RICOCHET GRAPPLE",
       },
       {
         name: 'Armored Devil Suit',
@@ -1597,7 +2243,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/daredevil-armored-devil-suit.jpg?v=3',
         description:
           'Custom carbon-weave and titanium-plated crimson armor designed to deflect knives, gunfire, and heavy blunt trauma.',
-        specs: 'Torso: Carbon-Alloy | Horns: Reinforced',
+        specs: "DEVIL WEAVE · BLADE RESISTANT",
       },
       {
         name: 'Sonar Acoustic Cowl',
@@ -1606,7 +2252,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/daredevil-sonar-acoustic-cowl.jpg?v=3',
         description:
           'Open-ear acoustic helmet preserving his 360-degree auditory radar while protecting against head trauma.',
-        specs: 'Acoustic Gain: Unobstructed | Armor: Ballistic',
+        specs: "ACOUSTIC COWL · 360° SONAR",
       },
     ],
     speechConfig: { pitch: 0.88, rate: 0.94 },
@@ -1636,26 +2282,16 @@ export const HEROES_DATA = [
       glow: 'rgba(226, 232, 240, 0.55)',
       bgTint: 'rgba(226, 232, 240, 0.12)',
     },
-    firstAppearance: 'Moon Knight (2022)',
-    affiliation: 'Avatar of Khonshu',
-    status: 'Active — Midnight Vigilante',
+    firstAppearance: "Moon Knight (2022)",
+    affiliation: "Avatar of Khonshu",
+    primaryBase: "London · Cairo",
+    status: "Active",
     threatLevel: 'MYSTIC AVATAR / UNKILLABLE',
     quote: 'You okay? You have it? We need a car.',
     signatureTitle: 'FIST OF KHONSHU',
     signatureSubtitle: 'LUNAR ECLIPSE // CEREMONIAL WRAPS & CRESCENT BLADES',
     signatureDurationMs: 2700,
-    bio: 'Resurrected in an Egyptian tomb by the Moon God Khonshu, former mercenary Marc Spector shares his body with mild-mannered Steven Grant and ruthless Jake Lockley—summoning supernatural ceremonial armor that heals virtually any mortal wound.',
-    tactical: {
-      tier: 'OMEGA',
-      role: 'Tank',
-      weakness: 'Internal identity fractures between Marc, Steven, and Jake',
-    },
-    powers: [
-      { name: 'Khonshu Healing Factor', detail: 'Armor regenerates fatal spear impalements in seconds.' },
-      { name: 'Astral Sky Manipulation', detail: 'Turned back the Egyptian night sky 2,000 years with Khonshu.' },
-      { name: 'Summoned Ceremonial Armor', detail: 'Materializes instantly around Marc or morphs into Mr. Knight.' },
-      { name: 'Mercenary & Egyptology Synergy', detail: 'Combines spec-ops brutality with Steven’s ancient lore.' },
-    ],
+    bio: "Khonshu's nocturnal avatar switching between ceremonial armor and Mr. Knight.",
     timeline: [
       { year: '2025', film: 'Moon Knight E1', event: 'Museum Jackal Fight', detail: 'Steven relinquished control as Marc summoned the armor.', youtubeId: 'dtbFczHwfWM', thumbnail: '/images/timeline/moon-knight-0.jpg?v=1' },
       { year: '2025', film: 'Moon Knight E3', event: 'Cairo Sky Rewind', detail: 'Manipulated the stars to pinpoint Ammit’s tomb coordinates.', youtubeId: 'XDk9jjZxx70', thumbnail: '/images/timeline/moon-knight-1.jpg?v=1' },
@@ -1663,6 +2299,50 @@ export const HEROES_DATA = [
     ],
     allies: ['doctor-strange', 'scarlet-witch', 'shang-chi', 'daredevil'],
     rivals: ['Arthur Harrow', 'Ammit', 'Anton Mogart'],
+    eras: [
+          {
+                "id": "steven",
+                "label": "MR. KNIGHT",
+                "stamp": "CEREMONIAL SUIT · TRUNCHEONS",
+                "accent": "#cbd5e1",
+                "stats": {
+                      "strength": 80,
+                      "speed": 82,
+                      "intelligence": 86,
+                      "combat": 86,
+                      "energy": 70,
+                      "durability": 86
+                }
+          },
+          {
+                "id": "marc",
+                "label": "MARC SPECTOR",
+                "stamp": "KHONSHU CRESCENT ARMOR",
+                "accent": "#e2e8f0",
+                "stats": {
+                      "strength": 86,
+                      "speed": 84,
+                      "intelligence": 80,
+                      "combat": 94,
+                      "energy": 78,
+                      "durability": 92
+                }
+          },
+          {
+                "id": "jake",
+                "label": "JAKE LOCKLEY",
+                "stamp": "BLACKOUT LETHAL PROTOCOL",
+                "accent": "#94a3b8",
+                "stats": {
+                      "strength": 88,
+                      "speed": 86,
+                      "intelligence": 78,
+                      "combat": 97,
+                      "energy": 80,
+                      "durability": 94
+                }
+          }
+    ],
     stats: { strength: 86, speed: 84, intelligence: 80, combat: 92, energy: 78 },
     gear: [
       {
@@ -1672,7 +2352,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/moon-knight-crescent-darts.jpg?v=3',
         description:
           'Infinite crescent-shaped silver blades drawn directly from the moon emblem on his chestplate.',
-        specs: 'Supply: Infinite Summon | Edge: Mystic Silver',
+        specs: "CRESCENT DARTS · LUNAR RETURN",
       },
       {
         name: 'Khonshu Ceremonial Armor',
@@ -1681,7 +2361,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/moon-knight-khonshu-ceremonial-armor.jpg?v=3',
         description:
           'Ancient Egyptian mummy-wrap armor granting superhuman strength, gliding crescent cape, and lethal wound regeneration.',
-        specs: 'Summon: Instant | Regen: Mystic-Tier',
+        specs: "KHONSHU SHROUD · SELF-HEALING",
       },
       {
         name: "Mr. Knight's Truncheons",
@@ -1690,7 +2370,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/moon-knight-mr-knights-truncheons.jpg?v=3',
         description:
           'Pair of glowing Egyptian ceremonial truncheons manifested whenever Steven Grant takes the wheel.',
-        specs: 'Mode: Dual Melee | Glow: Lunar White',
+        specs: "TRUNCHEONS · DUAL IMPACT",
       },
     ],
     speechConfig: { pitch: 0.9, rate: 0.96 },
@@ -1720,26 +2400,16 @@ export const HEROES_DATA = [
       glow: 'rgba(202, 138, 4, 0.65)',
       bgTint: 'rgba(202, 138, 4, 0.16)',
     },
-    firstAppearance: 'Deadpool & Wolverine (2024) [MCU]',
-    affiliation: 'X-Men / TVA Multiverse',
-    status: 'Active — Earth-10005',
+    firstAppearance: "Deadpool & Wolv. (2024)",
+    affiliation: "X-Men · TVA",
+    primaryBase: "Earth-10005",
+    status: "Active",
     threatLevel: 'OMEGA HEALING / ADAMANTIUM',
     quote: "Let's f***ing go.",
     signatureTitle: 'SNIKT // BERSERKER SLASH',
     signatureSubtitle: 'INDESTRUCTIBLE ADAMANTIUM CLAWS // HEALING FACTOR',
     signatureDurationMs: 2650,
-    bio: 'Centuries-old mutant warrior whose entire skeleton and retractable bone claws were bonded with indestructible Adamantium. Pulled across the Multiverse by Deadpool to save Earth-10005, Logan finally donned his classic yellow-and-blue cowl.',
-    tactical: {
-      tier: 'OMEGA',
-      role: 'Tank',
-      weakness: 'Extreme magnetism (Magneto) and Adamantium-piercing blades',
-    },
-    powers: [
-      { name: 'Mutant Healing Factor', detail: 'Regenerates lethal slashes, gunshots, and antimatter blasts.' },
-      { name: 'Indestructible Adamantium Skeleton', detail: 'Withstands heavy blunt impact and slices Vibranium-tier alloys.' },
-      { name: '200+ Years Combat Instinct', detail: 'Fought in world wars before mastering samurai and feral brawling.' },
-      { name: 'Animalistic Scent Tracking', detail: 'Detects ambushes and emotional states miles away.' },
-    ],
+    bio: "Regenerating mutant survivor carving through multiversal threats with Adamantium claws.",
     timeline: [
       { year: '2024', film: 'Deadpool & Wolverine', event: 'Void Brawl', detail: 'Clashed relentlessly with Wade Wilson across the Void.', youtubeId: '7RaOqpmS4-s', thumbnail: '/images/timeline/wolverine-0.jpg?v=1' },
       { year: '2024', film: 'Deadpool & Wolverine', event: 'Classic Yellow Cowl', detail: 'Pulled down the iconic cowl against the Deadpool Corps.', youtubeId: 'mmwJsJANSxk', thumbnail: '/images/timeline/wolverine-1.jpg?v=1' },
@@ -1747,6 +2417,50 @@ export const HEROES_DATA = [
     ],
     allies: ['deadpool', 'loki', 'hulk', 'captain-america'],
     rivals: ['Cassandra Nova', 'Sabretooth', 'Magneto', 'Hulk (Brawl)'],
+    eras: [
+          {
+                "id": "wx",
+                "label": "WEAPON X",
+                "stamp": "ADAMANTIUM SKELETON BONDED",
+                "accent": "#eab308",
+                "stats": {
+                      "strength": 88,
+                      "speed": 84,
+                      "intelligence": 72,
+                      "combat": 96,
+                      "energy": 40,
+                      "durability": 98
+                }
+          },
+          {
+                "id": "worst",
+                "label": "THE ANCHOR",
+                "stamp": "HARDENED VOID SURVIVOR",
+                "accent": "#ca8a04",
+                "stats": {
+                      "strength": 88,
+                      "speed": 84,
+                      "intelligence": 76,
+                      "combat": 98,
+                      "energy": 45,
+                      "durability": 99
+                }
+          },
+          {
+                "id": "cowl",
+                "label": "YELLOW COWL",
+                "stamp": "FULL X-MEN MANTLE RESTORED",
+                "accent": "#facc15",
+                "stats": {
+                      "strength": 90,
+                      "speed": 86,
+                      "intelligence": 78,
+                      "combat": 99,
+                      "energy": 48,
+                      "durability": 99
+                }
+          }
+    ],
     stats: { strength: 88, speed: 84, intelligence: 76, combat: 98, energy: 45 },
     gear: [
       {
@@ -1756,7 +2470,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/wolverine-adamantium-claws.jpg?v=3',
         description:
           'Six foot-long razor-sharp indestructible Adamantium blades housed in his forearms, erupting with an iconic *SNIKT*.',
-        specs: 'Alloy: Pure Adamantium | Hardness: Unbreakable',
+        specs: "ADAMANTIUM CLAWS · INDESTRUCTIBLE",
       },
       {
         name: 'Mutant Healing Factor',
@@ -1765,7 +2479,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/wolverine-mutant-healing-factor.jpg?v=3',
         description:
           'Accelerated cellular regeneration repairing massive trauma, toxins, and radiation in moments.',
-        specs: 'Lifespan: 200+ Yrs | Recovery: Seconds',
+        specs: "MUTANT FACTOR · INSTANT REGEN",
       },
       {
         name: 'Classic Yellow & Blue Cowl Suit',
@@ -1774,7 +2488,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/wolverine-classic-yellow-blue-cowl-suit.jpg?v=3',
         description:
           'Reinforced yellow-and-blue X-Men tactical suit topped with his signature winged black cowl.',
-        specs: 'Squad: X-Men | Status: Redeemed',
+        specs: "YELLOW-BLUE SUIT · X-MEN ARMOR",
       },
     ],
     speechConfig: { pitch: 0.78, rate: 0.92 },
@@ -1804,26 +2518,16 @@ export const HEROES_DATA = [
       glow: 'rgba(220, 38, 38, 0.65)',
       bgTint: 'rgba(220, 38, 38, 0.16)',
     },
-    firstAppearance: 'Deadpool & Wolverine (2024) [MCU]',
-    affiliation: 'X-Force / TVA Multiverse',
-    status: 'Active — Marvel Jesus',
+    firstAppearance: "Deadpool & Wolv. (2024)",
+    affiliation: "X-Force · TVA",
+    primaryBase: "NYC · Void",
+    status: "Active",
     threatLevel: '4TH-WALL / IMMORTAL MERC',
     quote: 'Maximum effort.',
     signatureTitle: 'MAXIMUM EFFORT!',
     signatureSubtitle: '4TH-WALL BREACH // DUAL ADAMANTIUM KATANAS',
     signatureDurationMs: 2650,
-    bio: 'Former Special Forces mercenary granted near-immortal regeneration by Weapon X—and full awareness that he’s inside a comic book movie. Armed with twin Adamantium katanas, gold-plated Desert Eagles, and zero filter, Deadpool saved his universe.',
-    tactical: {
-      tier: 'OMEGA',
-      role: 'Striker',
-      weakness: 'Suppressor collars negate healing; constant fourth-wall tangents',
-    },
-    powers: [
-      { name: 'Immortality-Tier Regeneration', detail: 'Regrows severed limbs and recovers from total incineration.' },
-      { name: 'Fourth-Wall Meta Awareness', detail: 'Directly addresses the audience, script, and TVA timelines.' },
-      { name: 'Acrobatic Katana & Gun-Fu', detail: 'Slices bullets mid-air and dual-wields high-caliber pistols.' },
-      { name: 'Telepathic Immunity', detail: 'Unpredictable scrambled mind resists psychic manipulation.' },
-    ],
+    bio: "Unkillable fourth-wall mercenary armed with Adamantium katanas and chaos.",
     timeline: [
       { year: '2024', film: 'Deadpool & Wolverine', event: 'TVA Recruitment', detail: 'Rejected Earth-616 Avengers tryout before Paradox’s ambush.', youtubeId: 'liFCRJOqQpM', thumbnail: '/images/timeline/deadpool-0.jpg?v=1' },
       { year: '2024', film: 'Deadpool & Wolverine', event: 'Bye Bye Bye Intro', detail: 'Fought TVA Minutemen using Logan’s Adamantium skeleton.', youtubeId: 'VHAK-gU9gi0', thumbnail: '/images/timeline/deadpool-1.jpg?v=1' },
@@ -1831,6 +2535,50 @@ export const HEROES_DATA = [
     ],
     allies: ['wolverine', 'spider-man', 'loki', 'thor'],
     rivals: ['Cassandra Nova', 'Mr. Paradox', 'Ajax', 'Cable (Former)'],
+    eras: [
+          {
+                "id": "merc",
+                "label": "2016 · MERC",
+                "stamp": "TWELVE BULLETS MAX EFFORT",
+                "accent": "#ef4444",
+                "stats": {
+                      "strength": 76,
+                      "speed": 84,
+                      "intelligence": 78,
+                      "combat": 92,
+                      "energy": 40,
+                      "durability": 96
+                }
+          },
+          {
+                "id": "xforce",
+                "label": "2018 · X-FORCE",
+                "stamp": "CABLE TIME-SLIDE DEVICE",
+                "accent": "#dc2626",
+                "stats": {
+                      "strength": 78,
+                      "speed": 86,
+                      "intelligence": 80,
+                      "combat": 94,
+                      "energy": 48,
+                      "durability": 97
+                }
+          },
+          {
+                "id": "tva",
+                "label": "2024 · MARVEL JESUS",
+                "stamp": "ADAMANTIUM KATANAS + TEMPAD",
+                "accent": "#b91c1c",
+                "stats": {
+                      "strength": 80,
+                      "speed": 86,
+                      "intelligence": 82,
+                      "combat": 96,
+                      "energy": 50,
+                      "durability": 98
+                }
+          }
+    ],
     stats: { strength: 78, speed: 86, intelligence: 80, combat: 94, energy: 45 },
     gear: [
       {
@@ -1840,7 +2588,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/deadpool-twin-adamantium-katanas.jpg?v=3',
         description:
           'Custom twin gold-hilted Adamantium katanas (Bea & Arthur) capable of clashing toe-to-toe with Wolverine’s claws.',
-        specs: 'Alloy: Adamantium | Pair: Twin Cross-Draw',
+        specs: "ADAMANTIUM KATANAS · VOID FORGED",
       },
       {
         name: 'Dual Desert Eagles',
@@ -1849,7 +2597,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/deadpool-dual-desert-eagles.jpg?v=3',
         description:
           'Twin .50-caliber gold-plated Desert Eagle pistols with "Maximum Effort" engraving and reckless reload flair.',
-        specs: 'Caliber: .50 AE | Finish: Gold-Plated',
+        specs: "DESERT EAGLES · .50 AE GOLD",
       },
       {
         name: 'TVA TemPad & Red Suit',
@@ -1858,7 +2606,7 @@ export const HEROES_DATA = [
         image: '/images/weapons/deadpool-tva-tempad-red-suit.jpg?v=3',
         description:
           'Stolen TVA TemPad paired with his blood-red tactical suit (chosen specifically so bad guys can’t see him bleed).',
-        specs: 'Portal: Multiversal | Suit: Self-Explanatory',
+        specs: "TVA TEMPAD · TIMELINE DOOR",
       },
     ],
     speechConfig: { pitch: 1.04, rate: 1.08 },

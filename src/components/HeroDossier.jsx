@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowLeft,
@@ -7,7 +7,6 @@ import {
   Play,
   Square,
   Sparkles,
-  Film,
   Maximize2,
   X,
   Pause,
@@ -18,6 +17,31 @@ import { HologramInspector } from './HologramInspector';
 import { HeroTacticalModule } from './HeroTacticalModule';
 import { soundEngine } from '../utils/soundEngine';
 
+const RADAR_AXES = [
+  { key: 'strength', label: 'STR' },
+  { key: 'speed', label: 'SPD' },
+  { key: 'intelligence', label: 'INT' },
+  { key: 'combat', label: 'CMB' },
+  { key: 'energy', label: 'ENG' },
+  { key: 'durability', label: 'DUR' },
+];
+
+function computeHexVertex(index, valuePct, radius, cx, cy) {
+  const angle = (index / 6) * Math.PI * 2 - Math.PI / 2;
+  const r = (Math.max(8, valuePct) / 100) * radius;
+  return {
+    x: cx + Math.cos(angle) * r,
+    y: cy + Math.sin(angle) * r,
+  };
+}
+
+function buildHexPoints(stats, radius = 92, cx = 140, cy = 140) {
+  return RADAR_AXES.map(({ key }, i) => {
+    const pt = computeHexVertex(i, stats?.[key] ?? 75, radius, cx, cy);
+    return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+  }).join(' ');
+}
+
 function GearSvgIcon({ type, primary, accent }) {
   switch (type) {
     case 'shield':
@@ -27,54 +51,6 @@ function GearSvgIcon({ type, primary, accent }) {
           <circle cx="32" cy="32" r="19" fill="#f8fafc" />
           <circle cx="32" cy="32" r="13" fill="#dc2626" />
           <circle cx="32" cy="32" r="8" fill="#1d4ed8" />
-          <polygon points="32,25 34,30 39,30 35,33 36,38 32,35 28,38 29,33 25,30 30,30" fill="#fff" />
-        </svg>
-      );
-    case 'reactor':
-      return (
-        <svg viewBox="0 0 64 64" className="w-10 h-10">
-          <polygon points="32,8 52,22 44,50 20,50 12,22" fill="none" stroke={primary} strokeWidth="3" />
-          <circle cx="32" cy="31" r="10" fill={accent} />
-          <circle cx="32" cy="31" r="15" fill="none" stroke={primary} strokeWidth="2" strokeDasharray="4 3" />
-        </svg>
-      );
-    case 'axe':
-    case 'hammer':
-      return (
-        <svg viewBox="0 0 64 64" className="w-10 h-10">
-          <line x1="32" y1="14" x2="32" y2="56" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
-          <rect x="14" y="12" width="36" height="18" rx="4" fill="#cbd5e1" stroke={primary} strokeWidth="2.5" />
-          <polyline points="20,20 32,24 44,18" fill="none" stroke={accent} strokeWidth="2" />
-        </svg>
-      );
-    case 'portal':
-    case 'eye':
-      return (
-        <svg viewBox="0 0 64 64" className="w-10 h-10">
-          <circle cx="32" cy="32" r="22" fill="none" stroke={primary} strokeWidth="3" strokeDasharray="6 4" />
-          <path d="M12 32 Q32 14 52 32 Q32 50 12 32 Z" fill="none" stroke={accent} strokeWidth="2.2" />
-          <circle cx="32" cy="32" r="6" fill="#22c55e" />
-        </svg>
-      );
-    case 'web':
-    case 'spider':
-      return (
-        <svg viewBox="0 0 64 64" className="w-10 h-10">
-          <circle cx="32" cy="32" r="22" fill="none" stroke={primary} strokeWidth="2" />
-          <circle cx="32" cy="32" r="12" fill="none" stroke={accent} strokeWidth="1.5" />
-          <line x1="10" y1="32" x2="54" y2="32" stroke={primary} strokeWidth="1.5" />
-          <line x1="32" y1="10" x2="32" y2="54" stroke={primary} strokeWidth="1.5" />
-          <line x1="16" y1="16" x2="48" y2="48" stroke={primary} strokeWidth="1.5" />
-          <line x1="48" y1="16" x2="16" y2="48" stroke={primary} strokeWidth="1.5" />
-        </svg>
-      );
-    case 'cassette':
-      return (
-        <svg viewBox="0 0 64 64" className="w-10 h-10">
-          <rect x="8" y="16" width="48" height="32" rx="4" fill="#1e1b4b" stroke={primary} strokeWidth="2.5" />
-          <circle cx="22" cy="32" r="6" fill="none" stroke={accent} strokeWidth="2.5" />
-          <circle cx="42" cy="32" r="6" fill="none" stroke={accent} strokeWidth="2.5" />
-          <rect x="24" y="40" width="16" height="4" fill={primary} />
         </svg>
       );
     default:
@@ -103,7 +79,7 @@ function WeaponImage({ item, primary, accent, className = 'w-full h-full object-
   }
 
   return (
-    <div className="w-full h-full flex items-center justify-center bg-slate-950/90">
+    <div className="w-full h-full flex items-center justify-center bg-black">
       <GearSvgIcon type={item.icon} primary={primary} accent={accent} />
     </div>
   );
@@ -113,10 +89,7 @@ function QuoteAudioVisualizer({ isPlaying, primary, secondary }) {
   const [bars, setBars] = useState(() => Array(14).fill(18));
 
   useEffect(() => {
-    if (!isPlaying) {
-      return;
-    }
-
+    if (!isPlaying) return;
     let animId;
     const freqData = new Uint8Array(32);
 
@@ -130,7 +103,6 @@ function QuoteAudioVisualizer({ isPlaying, primary, secondary }) {
         }
         setBars(next);
       } else {
-        // Gentle fallback ripple if audio is still starting
         const t = performance.now() * 0.01;
         setBars(
           Array.from({ length: 14 }, (_, i) =>
@@ -142,25 +114,22 @@ function QuoteAudioVisualizer({ isPlaying, primary, secondary }) {
     };
 
     animId = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(animId);
-    };
+    return () => cancelAnimationFrame(animId);
   }, [isPlaying]);
 
   return (
     <div
-      className="flex items-end gap-[3px] h-9 px-2.5 py-1.5 rounded-xl bg-black/45 border border-white/10"
+      className="flex items-end gap-[3px] h-9 px-2.5 py-1.5 bg-black/50 border border-white/10"
       aria-hidden="true"
     >
       {bars.map((pct, i) => (
         <span
           key={i}
-          className="w-1 rounded-full transition-[height] duration-75"
+          className="w-px transition-[height] duration-75"
           style={{
             height: `${isPlaying ? pct : 18 + (i % 3) * 8}%`,
             background: `linear-gradient(to top, ${primary}, ${secondary})`,
             opacity: isPlaying ? 0.95 : 0.35,
-            boxShadow: isPlaying ? `0 0 8px ${primary}` : 'none',
           }}
         />
       ))}
@@ -168,24 +137,15 @@ function QuoteAudioVisualizer({ isPlaying, primary, secondary }) {
   );
 }
 
-const STAT_LABELS = [
-  { key: 'strength', label: 'Strength' },
-  { key: 'speed', label: 'Speed' },
-  { key: 'intelligence', label: 'Intelligence' },
-  { key: 'combat', label: 'Combat' },
-  { key: 'energy', label: 'Energy Projection' },
-];
-
 const SLIDE_INTERVAL_MS = 5000;
 
-function HeroGalleryShowcase({ hero, parallax }) {
+function HeroGalleryShowcase({ hero, parallax, activeAccent }) {
   const images =
     hero.gallery && hero.gallery.length > 0 ? hero.gallery : [hero.portraitUrl];
   const [activeIdx, setActiveIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [failedMap, setFailedMap] = useState({});
 
-  const { primary } = hero.theme;
   const safeIdx = activeIdx % images.length;
   const currentSrc = images[safeIdx];
 
@@ -203,13 +163,11 @@ function HeroGalleryShowcase({ hero, parallax }) {
 
   return (
     <div className="lg:col-span-5 flex flex-col gap-3">
-      {/* Sharp Editorial 16:10 HD Showcase Frame */}
       <div
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
         className="group relative aspect-[16/10] w-full border border-white/15 overflow-hidden bg-black"
       >
-        {/* Subtle Parallax Layer + 5s Auto-Crossfade + Ken Burns Slow-Zoom */}
         <motion.div
           animate={{
             x: parallax.x * -0.35,
@@ -251,7 +209,6 @@ function HeroGalleryShowcase({ hero, parallax }) {
           </AnimatePresence>
         </motion.div>
 
-        {/* Subtle Edge Fade into Black */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -260,7 +217,6 @@ function HeroGalleryShowcase({ hero, parallax }) {
           }}
         />
 
-        {/* Top Corner Minimal Archival Counter */}
         <div className="absolute top-3 left-3.5 right-3.5 z-10 flex items-center justify-between gap-2 text-[10px] font-mono-hud tracking-[0.22em] pointer-events-none">
           <span className="px-2 py-0.5 bg-black/80 border border-white/10 text-neutral-300">
             {hero.code} · {String(safeIdx + 1).padStart(2, '0')}/
@@ -277,7 +233,6 @@ function HeroGalleryShowcase({ hero, parallax }) {
           </span>
         </div>
 
-        {/* Manual Prev / Next Arrows on Hover */}
         {images.length > 1 && (
           <>
             <button
@@ -305,7 +260,6 @@ function HeroGalleryShowcase({ hero, parallax }) {
           </>
         )}
 
-        {/* Bottom Minimal Dot Indicators */}
         {images.length > 1 && (
           <div className="absolute bottom-3 left-3.5 right-3.5 z-10 flex items-center justify-between gap-2">
             <span className="font-mono-hud text-[9px] tracking-[0.26em] uppercase text-neutral-300 bg-black/75 px-2 py-0.5 border border-white/10">
@@ -326,7 +280,7 @@ function HeroGalleryShowcase({ hero, parallax }) {
                     className="h-1 transition-all cursor-pointer"
                     style={{
                       width: isActive ? 16 : 6,
-                      backgroundColor: isActive ? primary : 'rgba(255,255,255,0.28)',
+                      backgroundColor: isActive ? activeAccent : 'rgba(255,255,255,0.28)',
                     }}
                   />
                 );
@@ -335,7 +289,6 @@ function HeroGalleryShowcase({ hero, parallax }) {
           </div>
         )}
 
-        {/* 5-Second Auto-Cycle Progress Hairline */}
         {images.length > 1 && (
           <div className="absolute inset-x-0 bottom-0 h-[2px] bg-white/10 z-20 overflow-hidden">
             <motion.div
@@ -349,14 +302,13 @@ function HeroGalleryShowcase({ hero, parallax }) {
               className="h-full w-full"
               style={{
                 transformOrigin: 'left',
-                backgroundColor: primary,
+                backgroundColor: activeAccent,
               }}
             />
           </div>
         )}
       </div>
 
-      {/* Sharp Thumbnail Strip */}
       {images.length > 1 && (
         <div className="grid grid-cols-4 gap-2">
           {images.map((src, idx) => {
@@ -372,7 +324,7 @@ function HeroGalleryShowcase({ hero, parallax }) {
                 aria-label={`Select photo ${idx + 1}`}
                 className="group relative aspect-video overflow-hidden border transition-all cursor-pointer bg-black"
                 style={{
-                  borderColor: isActive ? primary : 'rgba(255,255,255,0.12)',
+                  borderColor: isActive ? activeAccent : 'rgba(255,255,255,0.12)',
                   opacity: isActive ? 1 : 0.5,
                 }}
               >
@@ -395,12 +347,6 @@ function HeroGalleryShowcase({ hero, parallax }) {
           })}
         </div>
       )}
-
-      {/* Minimal Archival Status Hairline */}
-      <div className="border-y border-white/10 py-2.5 flex items-center justify-between text-[10px] font-mono-hud tracking-[0.2em] text-neutral-400">
-        <span>OPTICAL ARCHIVE · 16:10 HD</span>
-        <span className="text-white">{hero.status}</span>
-      </div>
     </div>
   );
 }
@@ -415,8 +361,23 @@ export function HeroDossier({
   fxOnSwitch,
   onToggleFxOnSwitch,
 }) {
+  const eras = useMemo(() => {
+    if (hero.eras && hero.eras.length > 0) return hero.eras;
+    return [
+      {
+        id: 'default',
+        label: 'MCU STANDARD',
+        stamp: 'ARCHIVE TELEMETRY LOCKED',
+        accent: hero.theme.primary,
+        stats: { ...hero.stats, durability: 85 },
+      },
+    ];
+  }, [hero]);
+
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [eraIdx, setEraIdx] = useState(Math.max(0, eras.length - 1));
+  const [signalPulseNonce, setSignalPulseNonce] = useState(0);
   const [selectedGearIdx, setSelectedGearIdx] = useState(0);
   const [inspectedGearIdx, setInspectedGearIdx] = useState(null);
 
@@ -444,6 +405,15 @@ export function HeroDossier({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [inspectedGearIdx, hero.gear.length]);
 
+  const activeEra = eras[eraIdx % eras.length] || eras[0];
+  const { primary, secondary, accent } = hero.theme;
+  const activeAccent = activeEra?.accent || primary;
+
+  const radarPointsStr = useMemo(
+    () => buildHexPoints(activeEra.stats, 88, 140, 140),
+    [activeEra]
+  );
+
   const handleMouseMove = (e) => {
     const x = (e.clientX / window.innerWidth - 0.5) * 24;
     const y = (e.clientY / window.innerHeight - 0.5) * 24;
@@ -460,7 +430,11 @@ export function HeroDossier({
     }
   };
 
-  const { primary, secondary, accent } = hero.theme;
+  const handleTestSignal = () => {
+    soundEngine.playDiagnosticScan?.();
+    setSignalPulseNonce((n) => n + 1);
+  };
+
   const { scrollY } = useScroll();
   const bgParallaxY = useTransform(scrollY, [0, 1800], [0, -140]);
   const watermarkY = useTransform(scrollY, [0, 1800], [0, 110]);
@@ -478,10 +452,7 @@ export function HeroDossier({
     >
       {/* Fixed Cinema-Grade Scroll-Parallax Dossier Backdrop */}
       <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden bg-black">
-        <motion.div
-          style={{ y: bgParallaxY }}
-          className="absolute inset-0 scale-110"
-        >
+        <motion.div style={{ y: bgParallaxY }} className="absolute inset-0 scale-110">
           <img
             src={backdropStill}
             alt=""
@@ -496,7 +467,6 @@ export function HeroDossier({
           />
         </motion.div>
 
-        {/* Huge Faint Typographic Watermark */}
         <motion.div
           style={{ y: watermarkY }}
           className="absolute inset-x-0 top-[14%] flex justify-center overflow-hidden"
@@ -508,26 +478,10 @@ export function HeroDossier({
             {hero.alias}
           </div>
         </motion.div>
-
-        {/* Faint Vertical Exhibition Light Shafts */}
-        <div
-          className="absolute top-0 left-[22%] w-40 h-full opacity-[0.04]"
-          style={{
-            background:
-              'linear-gradient(to bottom, transparent, rgba(255,255,255,0.8) 35%, transparent)',
-          }}
-        />
-        <div
-          className="absolute top-0 right-[24%] w-56 h-full opacity-[0.03]"
-          style={{
-            background:
-              'linear-gradient(to bottom, transparent, rgba(255,255,255,0.8) 45%, transparent)',
-          }}
-        />
       </div>
 
       {/* Top Dossier Navigation Hairline */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-8 pb-4 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-7 pb-4 border-b border-white/10">
         <button
           type="button"
           onClick={() => {
@@ -549,7 +503,7 @@ export function HeroDossier({
             }}
             className="flex items-center gap-1.5 text-neutral-300 hover:text-white transition-colors cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5" style={{ color: primary }} />
+            <Sparkles className="w-3.5 h-3.5" style={{ color: activeAccent }} />
             <span>REPLAY SEQUENCE</span>
           </button>
 
@@ -591,46 +545,186 @@ export function HeroDossier({
         </div>
       </div>
 
-      {/* Main Spotlight + Editorial Identity Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start mb-12">
-        {/* Left: Crisp 16:10 5-Second Auto-Cycling HD Gallery */}
-        <HeroGalleryShowcase key={hero.id} hero={hero} parallax={parallax} />
+      {/* Main Spotlight + Interactive Era Radar Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start mb-8">
+        <HeroGalleryShowcase
+          key={hero.id}
+          hero={hero}
+          parallax={parallax}
+          activeAccent={activeAccent}
+        />
 
-        {/* Right: Editorial Bio, Quote Transmission & Power Grid */}
-        <div className="lg:col-span-7 flex flex-col gap-8">
-          {/* Open Editorial Header & Bio */}
-          <div className="relative pl-5 border-l-2" style={{ borderColor: primary }}>
-            <div className="flex flex-wrap items-center gap-3 font-mono-hud text-[10px] tracking-[0.26em] text-neutral-400 uppercase mb-3">
-              <span>{hero.affiliation}</span>
-              <span className="text-neutral-600">·</span>
-              <span className="flex items-center gap-1.5">
-                <Film className="w-3 h-3" />
-                {hero.firstAppearance}
-              </span>
-            </div>
-
+        {/* Right: Crisp Identity Tagline, Era Switcher + Live Morphing Hex Radar, Voice Trigger */}
+        <div className="lg:col-span-7 flex flex-col gap-6">
+          {/* Open Identity Header + Single Crisp Tagline */}
+          <div
+            className="relative pl-5 border-l-2 transition-colors duration-300"
+            style={{ borderColor: activeAccent }}
+          >
             <h1
-              className="font-display font-black uppercase text-white leading-[0.95] tracking-[0.06em]"
-              style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.8rem)' }}
+              className="font-display font-extrabold uppercase text-white leading-[0.95] tracking-[0.08em]"
+              style={{ fontSize: 'clamp(2.2rem, 4.4vw, 3.6rem)' }}
             >
               {hero.alias}
             </h1>
-            <p className="font-display text-xs sm:text-sm font-medium tracking-[0.28em] text-neutral-400 uppercase mt-2 mb-5">
+            <p className="font-display text-xs sm:text-sm font-medium tracking-[0.26em] text-neutral-400 uppercase mt-2">
               {hero.realName}
             </p>
-
-            <p className="text-sm sm:text-base text-neutral-300 leading-relaxed max-w-2xl">
+            <p className="font-body text-sm sm:text-base text-neutral-300 mt-3 max-w-xl">
               {hero.bio}
             </p>
           </div>
 
-          {/* Open Quote Transmission */}
-          <div className="py-5 border-y border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {/* Interactive Era Switcher + Morphing Hexagonal Power Radar */}
+          <div className="border border-white/10 bg-[#040406] p-5 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div className="md:col-span-6 flex flex-col gap-4">
+              <div className="flex items-center justify-between">
+                <span className="font-mono-hud text-[10px] tracking-[0.26em] text-neutral-500 uppercase">
+                  ERA TELEMETRY SWITCH
+                </span>
+                <button
+                  type="button"
+                  onClick={handleTestSignal}
+                  className="px-2.5 py-1 border border-white/15 hover:border-white/50 font-mono-hud text-[9px] tracking-[0.22em] text-neutral-300 hover:text-white uppercase transition-colors cursor-pointer"
+                >
+                  TEST SIGNAL
+                </button>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                {eras.map((era, idx) => {
+                  const isActive = idx === eraIdx % eras.length;
+                  return (
+                    <button
+                      key={era.id}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setEraIdx(idx);
+                      }}
+                      className={`relative text-left px-3.5 py-2.5 border transition-colors cursor-pointer flex items-center justify-between ${
+                        isActive
+                          ? 'bg-white/[0.06] border-white/40 text-white'
+                          : 'bg-black/50 border-white/10 text-neutral-400 hover:text-white'
+                      }`}
+                    >
+                      <span className="font-display text-xs font-semibold tracking-[0.14em] uppercase">
+                        {era.label}
+                      </span>
+                      {isActive && (
+                        <span
+                          className="w-2 h-2 rounded-full"
+                          style={{ backgroundColor: activeAccent }}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                className="pl-3 py-1 border-l-2 font-mono-hud text-[10px] tracking-[0.22em] text-neutral-200 uppercase"
+                style={{ borderColor: activeAccent }}
+              >
+                {activeEra.stamp}
+              </div>
+            </div>
+
+            {/* Minimalist Monochrome SVG Hexagonal Power Radar */}
+            <div className="md:col-span-6 flex items-center justify-center relative">
+              <svg viewBox="0 0 280 280" className="w-60 h-60 sm:w-64 sm:h-64 overflow-visible">
+                {/* Concentric Hex Rings */}
+                {[33, 66, 100].map((pct) => (
+                  <polygon
+                    key={pct}
+                    points={RADAR_AXES.map((_, i) => {
+                      const pt = computeHexVertex(i, pct, 88, 140, 140);
+                      return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+                    }).join(' ')}
+                    fill="none"
+                    stroke="rgba(255,255,255,0.09)"
+                    strokeWidth="1"
+                  />
+                ))}
+
+                {/* Radial Axes */}
+                {RADAR_AXES.map((axis, i) => {
+                  const outer = computeHexVertex(i, 100, 88, 140, 140);
+                  const lbl = computeHexVertex(i, 122, 88, 140, 140);
+                  const val = activeEra.stats?.[axis.key] ?? 0;
+                  return (
+                    <g key={axis.key}>
+                      <line
+                        x1="140"
+                        y1="140"
+                        x2={outer.x}
+                        y2={outer.y}
+                        stroke="rgba(255,255,255,0.09)"
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={lbl.x}
+                        y={lbl.y}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                        className="fill-neutral-400 font-mono-hud text-[9px] tracking-[0.14em]"
+                      >
+                        {axis.label} {val}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Optical Test Signal Flash Ring */}
+                {signalPulseNonce > 0 && (
+                  <motion.circle
+                    key={signalPulseNonce}
+                    cx="140"
+                    cy="140"
+                    initial={{ r: 10, opacity: 0.9 }}
+                    animate={{ r: 106, opacity: 0 }}
+                    transition={{ duration: 0.75, ease: 'easeOut' }}
+                    fill="none"
+                    stroke={activeAccent}
+                    strokeWidth="1.5"
+                  />
+                )}
+
+                {/* Morphing Hexagonal Data Polygon */}
+                <motion.polygon
+                  animate={{ points: radarPointsStr }}
+                  transition={{ type: 'spring', stiffness: 170, damping: 24 }}
+                  fill="rgba(255,255,255,0.12)"
+                  stroke="#ffffff"
+                  strokeWidth="1.5"
+                />
+
+                {/* Vertex Nodes */}
+                {RADAR_AXES.map(({ key }, i) => {
+                  const pt = computeHexVertex(i, activeEra.stats?.[key] ?? 0, 88, 140, 140);
+                  return (
+                    <motion.circle
+                      key={key}
+                      animate={{ cx: pt.x, cy: pt.y }}
+                      transition={{ type: 'spring', stiffness: 170, damping: 24 }}
+                      r="3"
+                      fill={activeAccent}
+                      stroke="#ffffff"
+                      strokeWidth="1"
+                    />
+                  );
+                })}
+              </svg>
+            </div>
+          </div>
+
+          {/* Open Quote Transmission + Visualizer */}
+          <div className="py-4 border-y border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="font-mono-hud text-[9px] tracking-[0.28em] text-neutral-500 uppercase mb-1">
-                ICONIC MCU TRANSMISSION
+                VOICE TRANSMISSION
               </p>
-              <blockquote className="font-display text-lg sm:text-xl font-bold text-white leading-snug">
+              <blockquote className="font-display text-base sm:text-lg font-semibold text-white leading-snug">
                 “{hero.quote}”
               </blockquote>
             </div>
@@ -638,24 +732,24 @@ export function HeroDossier({
             <div className="flex items-center gap-3 shrink-0">
               <QuoteAudioVisualizer
                 isPlaying={isSpeaking}
-                primary={primary}
+                primary={activeAccent}
                 secondary={secondary}
               />
 
               <button
                 type="button"
                 onClick={handleToggleQuote}
-                className="flex items-center gap-2 px-4 py-2.5 border font-mono-hud text-[10px] tracking-[0.24em] uppercase transition-colors cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2 border font-mono-hud text-[10px] tracking-[0.24em] uppercase transition-colors cursor-pointer"
                 style={{
-                  borderColor: isSpeaking ? primary : 'rgba(255,255,255,0.25)',
-                  backgroundColor: isSpeaking ? primary : 'transparent',
+                  borderColor: isSpeaking ? activeAccent : 'rgba(255,255,255,0.25)',
+                  backgroundColor: isSpeaking ? activeAccent : 'transparent',
                   color: isSpeaking ? '#000000' : '#ffffff',
                 }}
               >
                 {isSpeaking ? (
                   <>
                     <Square className="w-3 h-3 fill-current" />
-                    <span>STOP VOICE</span>
+                    <span>STOP</span>
                   </>
                 ) : (
                   <>
@@ -666,51 +760,57 @@ export function HeroDossier({
               </button>
             </div>
           </div>
-
-          {/* Editorial Power Grid Telemetry */}
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="font-mono-hud text-[11px] tracking-[0.28em] text-neutral-300 uppercase">
-                POWER GRID TELEMETRY
-              </h2>
-              <span className="font-mono-hud text-[10px] tracking-[0.2em] text-neutral-500">
-                S.H.I.E.L.D. SCALE 0–100
-              </span>
-            </div>
-
-            <div className="space-y-3.5">
-              {STAT_LABELS.map((stat, idx) => {
-                const value = hero.stats[stat.key];
-                return (
-                  <div key={stat.key}>
-                    <div className="flex items-center justify-between text-[11px] font-mono-hud mb-1.5">
-                      <span className="text-neutral-400 uppercase tracking-[0.2em]">
-                        {stat.label}
-                      </span>
-                      <span className="text-white font-bold">{value}</span>
-                    </div>
-                    <div className="h-[3px] w-full bg-white/10 overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${value}%` }}
-                        transition={{
-                          duration: 0.85,
-                          delay: 0.12 + idx * 0.08,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                        className="h-full"
-                        style={{ backgroundColor: primary }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
         </div>
       </div>
 
-      {/* Weapons & Signature Gear — Open Editorial Gallery */}
+      {/* Compact Field Snapshot Bar (4 single-value micro-tags) */}
+      <section className="grid grid-cols-2 sm:grid-cols-4 border-y border-white/10 divide-y sm:divide-y-0 sm:divide-x divide-white/10 mb-10">
+        {[
+          { label: 'FIRST APPEARANCE', value: hero.firstAppearance },
+          { label: 'AFFILIATION', value: hero.affiliation },
+          { label: 'PRIMARY BASE', value: hero.primaryBase || hero.category },
+          { label: 'STATUS', value: hero.status },
+        ].map((item) => (
+          <div key={item.label} className="py-3.5 px-4">
+            <div className="font-mono-hud text-[9px] tracking-[0.26em] text-neutral-500 uppercase">
+              {item.label}
+            </div>
+            <div className="font-display text-xs sm:text-sm font-semibold tracking-[0.06em] text-white mt-1 truncate">
+              {item.value}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* Minimal Visual Appearances Strip (YEAR · FILM only) */}
+      {hero.timeline && hero.timeline.length > 0 && (
+        <section className="mb-12">
+          <div className="font-mono-hud text-[10px] tracking-[0.28em] text-neutral-500 uppercase mb-3">
+            KEY MCU APPEARANCES
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {hero.timeline.map((ev, idx) => (
+              <div
+                key={`${ev.year}-${ev.film}-${idx}`}
+                className="px-3.5 py-2 border border-white/10 bg-white/[0.02] flex items-center gap-2.5"
+              >
+                <span
+                  className="font-mono-hud text-[10px] tracking-[0.2em]"
+                  style={{ color: activeAccent }}
+                >
+                  {ev.year}
+                </span>
+                <span className="text-neutral-600">·</span>
+                <span className="font-display text-[11px] font-semibold tracking-[0.12em] uppercase text-neutral-200">
+                  {ev.film}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Weapons & Signature Gear — Visual Image + Name + 1 Tight Stat Line Only */}
       <section className="border-t border-white/10 pt-10">
         <div className="flex flex-wrap items-end justify-between gap-2 pb-4 border-b border-white/10 mb-6">
           <div>
@@ -720,13 +820,13 @@ export function HeroDossier({
             <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[0.08em] text-white uppercase mt-1 flex items-center gap-3">
               <span
                 className="w-4 h-[2px] inline-block"
-                style={{ backgroundColor: primary }}
+                style={{ backgroundColor: activeAccent }}
               />
               WEAPONS &amp; SIGNATURE GEAR
             </h2>
           </div>
           <span className="font-mono-hud text-[10px] tracking-[0.22em] text-neutral-500 uppercase">
-            SELECT MODULE TO INSPECT
+            SELECT TO INSPECT
           </span>
         </div>
 
@@ -746,13 +846,13 @@ export function HeroDossier({
                 }}
                 className="group text-left border transition-colors duration-300 cursor-pointer relative flex flex-col bg-[#040406]"
                 style={{
-                  borderColor: isActive ? primary : 'rgba(255,255,255,0.1)',
+                  borderColor: isActive ? activeAccent : 'rgba(255,255,255,0.1)',
                 }}
               >
                 <div className="relative aspect-video w-full overflow-hidden bg-black">
                   <WeaponImage
                     item={item}
-                    primary={primary}
+                    primary={activeAccent}
                     accent={accent}
                     className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                   />
@@ -772,17 +872,11 @@ export function HeroDossier({
                   </span>
                 </div>
 
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-display text-base font-bold text-white mb-2">
-                      {item.name}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed mb-4">
-                      {item.description}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-white/10 font-mono-hud text-[10px] tracking-wider text-neutral-400">
+                <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                  <h3 className="font-display text-base font-bold tracking-[0.04em] text-white">
+                    {item.name}
+                  </h3>
+                  <div className="pt-2.5 border-t border-white/10 font-mono-hud text-[10px] tracking-[0.18em] text-neutral-400 uppercase">
                     {item.specs}
                   </div>
                 </div>
@@ -792,110 +886,20 @@ export function HeroDossier({
         </div>
       </section>
 
-      {/* Editorial Luxury: S.H.I.E.L.D. Tactical Assessment + Core Superpowers */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 border-t border-white/10 pt-10 mt-14">
-        {/* S.H.I.E.L.D. Tactical Assessment (Open Editorial Column) */}
-        {hero.tactical && (
-          <section className="lg:col-span-5 flex flex-col justify-between gap-6">
-            <div>
-              <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase">
-                THREAT EVALUATION
-              </p>
-              <h2 className="font-display text-xl font-bold tracking-[0.06em] text-white uppercase mt-1 mb-6 flex items-center gap-3">
-                <span
-                  className="w-4 h-[2px] inline-block"
-                  style={{ backgroundColor: primary }}
-                />
-                S.H.I.E.L.D. ASSESSMENT
-              </h2>
-
-              <div className="grid grid-cols-2 border-y border-white/10 divide-x divide-white/10 mb-6">
-                <div className="py-4 pr-4">
-                  <div className="font-mono-hud text-[9px] tracking-[0.26em] text-neutral-500 uppercase mb-1.5">
-                    THREAT TIER
-                  </div>
-                  <div className="font-display text-base font-black tracking-[0.12em] text-white">
-                    {hero.tactical.tier}
-                  </div>
-                </div>
-                <div className="py-4 pl-5">
-                  <div className="font-mono-hud text-[9px] tracking-[0.26em] text-neutral-500 uppercase mb-1.5">
-                    COMBAT ROLE
-                  </div>
-                  <div className="font-display text-base font-bold text-neutral-200">
-                    {hero.tactical.role}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Understated Vulnerability Note with Thin Left Accent Stripe Only */}
-            <div className="pl-4 py-1 border-l-2 border-rose-500/75">
-              <div className="font-mono-hud text-[9px] tracking-[0.26em] text-rose-400 uppercase mb-1">
-                KNOWN VULNERABILITY / WEAKNESS
-              </div>
-              <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-                {hero.tactical.weakness}
-              </p>
-            </div>
-          </section>
-        )}
-
-        {/* Core Superpowers & Combat Feats (Clean Hairline Rows) */}
-        {hero.powers && (
-          <section className="lg:col-span-7">
-            <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase">
-              ENHANCED CAPABILITIES
-            </p>
-            <h2 className="font-display text-xl font-bold tracking-[0.06em] text-white uppercase mt-1 mb-6 flex items-center gap-3">
-              <span
-                className="w-4 h-[2px] inline-block"
-                style={{ backgroundColor: primary }}
-              />
-              CORE SUPERPOWERS &amp; COMBAT FEATS
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 border-t border-white/10 pt-5">
-              {hero.powers.map((pw) => (
-                <div
-                  key={pw.name}
-                  className="pb-5 border-b border-white/10"
-                >
-                  <div className="font-mono-hud text-[10px] tracking-[0.24em] uppercase text-white mb-1.5 flex items-center gap-2">
-                    <span
-                      className="w-1.5 h-1.5 inline-block"
-                      style={{ backgroundColor: primary }}
-                    />
-                    {pw.name}
-                  </div>
-                  <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                    {pw.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
-
       {/* Armory 3D Weapon Projection */}
       <HologramInspector key={`holo-${hero.id}`} hero={hero} />
 
       {/* Hero-Specific Interactive Tactical Console */}
       <HeroTacticalModule key={`tac-${hero.id}`} hero={hero} onSelectHero={onSelectHero} />
 
-      {/* Allies & Arch-Rivals — Clean Editorial Network */}
+      {/* Compact Allies Portrait Chips & Rivals Chips */}
       {(hero.allies || hero.rivals) && (
         <section className="border-t border-white/10 pt-10 mt-14">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
             <div>
-              <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase">
-                ROSTER NETWORK
+              <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase mb-4">
+                ALLIED OPERATIVES
               </p>
-              <h2 className="font-display text-lg font-bold tracking-[0.08em] text-white uppercase mt-1 mb-5">
-                TRUSTED ALLIES (CLICK TO JUMP)
-              </h2>
-
               <div className="flex flex-wrap gap-2.5">
                 {(hero.allies || []).map((allyId) => {
                   const ally = HEROES_DATA.find((h) => h.id === allyId);
@@ -916,7 +920,7 @@ export function HeroDossier({
                           className="w-full h-full object-cover object-top"
                         />
                       </div>
-                      <span className="font-mono-hud text-[11px] tracking-wider uppercase text-neutral-300 group-hover:text-white">
+                      <span className="font-display text-[11px] font-semibold tracking-[0.08em] uppercase text-neutral-300 group-hover:text-white">
                         {ally.alias}
                       </span>
                     </button>
@@ -926,18 +930,14 @@ export function HeroDossier({
             </div>
 
             <div>
-              <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase">
-                HOSTILE ENTITIES
+              <p className="font-mono-hud text-[10px] tracking-[0.32em] text-neutral-500 uppercase mb-4">
+                KNOWN ADVERSARIES
               </p>
-              <h2 className="font-display text-lg font-bold tracking-[0.08em] text-white uppercase mt-1 mb-5">
-                ARCH-RIVALS &amp; THREATS
-              </h2>
-
               <div className="flex flex-wrap gap-2.5">
                 {(hero.rivals || []).map((rival) => (
                   <span
                     key={rival}
-                    className="px-3.5 py-2 border-l-2 border-rose-500/70 bg-white/[0.02] font-mono-hud text-[11px] tracking-[0.18em] uppercase text-neutral-300"
+                    className="px-3.5 py-2 border-l-2 border-rose-500/70 bg-white/[0.02] font-display text-[11px] font-semibold tracking-[0.12em] uppercase text-neutral-300"
                   >
                     {rival}
                   </span>
@@ -969,7 +969,7 @@ export function HeroDossier({
             >
               <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-black">
                 <span className="font-mono-hud text-[10px] tracking-[0.26em] uppercase text-neutral-300">
-                  {hero.alias} · ARMORY TELEMETRY
+                  {hero.alias} · ARMORY PLATE
                 </span>
                 <button
                   type="button"
@@ -987,7 +987,7 @@ export function HeroDossier({
               <div className="relative aspect-video w-full max-h-[380px] bg-black overflow-hidden mx-auto">
                 <WeaponImage
                   item={hero.gear[inspectedGearIdx]}
-                  primary={primary}
+                  primary={activeAccent}
                   accent={accent}
                   className="w-full h-full object-cover object-center"
                 />
@@ -1004,16 +1004,16 @@ export function HeroDossier({
               </div>
 
               <div className="p-6 sm:p-8 bg-[#050507]">
-                <h3 className="font-display text-2xl sm:text-3xl font-black text-white uppercase mb-2">
+                <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-white uppercase mb-3">
                   {hero.gear[inspectedGearIdx].name}
                 </h3>
-                <p className="text-sm sm:text-base text-neutral-300 leading-relaxed mb-5">
-                  {hero.gear[inspectedGearIdx].description}
-                </p>
 
-                <div className="p-4 border-l-2 bg-white/[0.02] font-mono-hud text-xs mb-6" style={{ borderColor: primary }}>
+                <div
+                  className="p-4 border-l-2 bg-white/[0.02] font-mono-hud text-xs mb-6"
+                  style={{ borderColor: activeAccent }}
+                >
                   <div className="text-[9px] tracking-[0.25em] text-neutral-500 uppercase mb-1">
-                    SPECIFICATIONS &amp; TELEMETRY
+                    SPECIFICATION
                   </div>
                   <div className="text-white">
                     {hero.gear[inspectedGearIdx].specs}

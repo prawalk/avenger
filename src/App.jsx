@@ -11,7 +11,7 @@ import { SignatureAnimation } from './components/SignatureAnimation';
 import { HeroDossier } from './components/HeroDossier';
 import { CompareHeroesModal } from './components/CompareHeroesModal';
 import { GlobalIntelModal } from './components/GlobalIntelModal';
-import { VoiceQuizModal } from './components/VoiceQuizModal';
+import { ShieldInfiltrationModal, CLEARANCE_STORAGE_KEY } from './components/ShieldInfiltrationModal';
 
 export function App() {
   const [showIntro, setShowIntro] = useState(true);
@@ -20,7 +20,15 @@ export function App() {
   const [isRosterOpen, setIsRosterOpen] = useState(false);
   const [showCompare, setShowCompare] = useState(false);
   const [showIntel, setShowIntel] = useState(false);
-  const [showQuiz, setShowQuiz] = useState(false);
+  const [showInfiltrate, setShowInfiltrate] = useState(false);
+  const [hasOmegaClearance, setHasOmegaClearance] = useState(() => {
+    try {
+      localStorage.removeItem('mcu_voice_quiz_highscore');
+      return localStorage.getItem(CLEARANCE_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
 
   // Featured hero index on the full-viewport IMAX poster stage
   const [stageIndex, setStageIndex] = useState(0);
@@ -91,8 +99,8 @@ export function App() {
 
   const activeSection = showIntel
     ? 'intel'
-    : showQuiz
-      ? 'quiz'
+    : showInfiltrate
+      ? 'infiltrate'
       : showCompare
         ? 'compare'
         : isRosterOpen
@@ -100,7 +108,7 @@ export function App() {
           : '';
 
   const isStageInteractive =
-    !activeState && !isRosterOpen && !showCompare && !showIntel && !showQuiz && !showIntro;
+    !activeState && !isRosterOpen && !showCompare && !showIntel && !showInfiltrate && !showIntro;
 
   return (
     <div className="min-h-screen relative bg-black text-neutral-100 flex flex-col">
@@ -162,9 +170,18 @@ export function App() {
         )}
       </AnimatePresence>
 
-      {/* Voice Quiz Real-Dialogue Mini-Game Modal */}
+      {/* S.H.I.E.L.D. Infiltration & Project Insight Terminal Modal */}
       <AnimatePresence>
-        {showQuiz && <VoiceQuizModal onClose={() => setShowQuiz(false)} />}
+        {showInfiltrate && (
+          <ShieldInfiltrationModal
+            onClose={() => setShowInfiltrate(false)}
+            onUnlockClearance={() => setHasOmegaClearance(true)}
+            onOpenHero={(hero) => {
+              setShowInfiltrate(false);
+              handleSelectHero(hero, true);
+            }}
+          />
+        )}
       </AnimatePresence>
 
       {/* Minimalist IMAX Top Navigation Bar */}
@@ -177,7 +194,8 @@ export function App() {
         onOpenRoster={() => setIsRosterOpen(true)}
         onOpenCompare={() => setShowCompare(true)}
         onOpenIntel={() => setShowIntel(true)}
-        onOpenQuiz={() => setShowQuiz(true)}
+        onOpenInfiltrate={() => setShowInfiltrate(true)}
+        hasOmegaClearance={hasOmegaClearance}
         activeSection={activeSection}
         onGoHome={() => {
           soundEngine.stopAllEffects();

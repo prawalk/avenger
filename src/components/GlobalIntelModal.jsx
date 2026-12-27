@@ -443,6 +443,14 @@ export function GlobalIntelModal({ onClose, onSelectHero }) {
     }).addTo(map);
   }, [incident]);
 
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   const toggleRedaction = (key) => {
     if (!revealedMap[key]) {
       soundEngine.playDecrypt?.();
