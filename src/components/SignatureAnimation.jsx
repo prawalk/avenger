@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { INTERACTIVE_ASSETS } from '../data/interactiveAssets';
 import { HeroPortrait } from './HeroArtwork';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -390,14 +389,6 @@ export function SignatureAnimation({ hero, onComplete }) {
               hero={hero}
               className="w-full h-full object-cover object-center brightness-90 contrast-110"
             />
-            {hero.id === 'loki' && INTERACTIVE_ASSETS['loki-yggdrasil'] && (
-              <img
-                src={INTERACTIVE_ASSETS['loki-yggdrasil']}
-                alt=""
-                aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover object-center mix-blend-screen opacity-55"
-              />
-            )}
           </motion.div>
 
           {/* Realistic Edge Vignette */}

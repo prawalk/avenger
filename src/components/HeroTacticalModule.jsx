@@ -1,196 +1,39 @@
-import React, { lazy, Suspense } from 'react';
+import React, { Suspense } from 'react';
+import { SIMULATION_REGISTRY } from '../simulations';
 
-// All 22 MCU Hero Interactive Modules (WebGL GLSL + 3-Pass Bloom + Soft Sprites)
-const LokiModule = lazy(() =>
-  import('./interactive/heroes/LokiModule').then((m) => ({ default: m.LokiModule }))
-);
-const IronManModule = lazy(() =>
-  import('./interactive/heroes/IronManModule').then((m) => ({ default: m.IronManModule }))
-);
-const BlackPantherModule = lazy(() =>
-  import('./interactive/heroes/BlackPantherModule').then((m) => ({ default: m.BlackPantherModule }))
-);
-const DoctorStrangeModule = lazy(() =>
-  import('./interactive/heroes/DoctorStrangeModule').then((m) => ({ default: m.DoctorStrangeModule }))
-);
-const ScarletWitchModule = lazy(() =>
-  import('./interactive/heroes/ScarletWitchModule').then((m) => ({ default: m.ScarletWitchModule }))
-);
-const ThorModule = lazy(() =>
-  import('./interactive/heroes/ThorModule').then((m) => ({ default: m.ThorModule }))
-);
-const CaptainAmericaModule = lazy(() =>
-  import('./interactive/heroes/CaptainAmericaModule').then((m) => ({ default: m.CaptainAmericaModule }))
-);
-const HulkModule = lazy(() =>
-  import('./interactive/heroes/HulkModule').then((m) => ({ default: m.HulkModule }))
-);
-const WolverineModule = lazy(() =>
-  import('./interactive/heroes/WolverineModule').then((m) => ({ default: m.WolverineModule }))
-);
-const DaredevilModule = lazy(() =>
-  import('./interactive/heroes/DaredevilModule').then((m) => ({ default: m.DaredevilModule }))
-);
-const MoonKnightModule = lazy(() =>
-  import('./interactive/heroes/MoonKnightModule').then((m) => ({ default: m.MoonKnightModule }))
-);
-const HawkeyeModule = lazy(() =>
-  import('./interactive/heroes/HawkeyeModule').then((m) => ({ default: m.HawkeyeModule }))
-);
-const BlackWidowModule = lazy(() =>
-  import('./interactive/heroes/BlackWidowModule').then((m) => ({ default: m.BlackWidowModule }))
-);
-const ShangChiModule = lazy(() =>
-  import('./interactive/heroes/ShangChiModule').then((m) => ({ default: m.ShangChiModule }))
-);
-const CaptainMarvelModule = lazy(() =>
-  import('./interactive/heroes/CaptainMarvelModule').then((m) => ({ default: m.CaptainMarvelModule }))
-);
-const VisionModule = lazy(() =>
-  import('./interactive/heroes/VisionModule').then((m) => ({ default: m.VisionModule }))
-);
-const SpiderManModule = lazy(() =>
-  import('./interactive/heroes/SpiderManModule').then((m) => ({ default: m.SpiderManModule }))
-);
-const AntManModule = lazy(() =>
-  import('./interactive/heroes/AntManModule').then((m) => ({ default: m.AntManModule }))
-);
-const WinterSoldierModule = lazy(() =>
-  import('./interactive/heroes/WinterSoldierModule').then((m) => ({ default: m.WinterSoldierModule }))
-);
-const SamWilsonModule = lazy(() =>
-  import('./interactive/heroes/SamWilsonModule').then((m) => ({ default: m.SamWilsonModule }))
-);
-const StarLordModule = lazy(() =>
-  import('./interactive/heroes/StarLordModule').then((m) => ({ default: m.StarLordModule }))
-);
-const DeadpoolModule = lazy(() =>
-  import('./interactive/heroes/DeadpoolModule').then((m) => ({ default: m.DeadpoolModule }))
-);
-
-const CONSOLE_META = {
-  'spider-man': {
-    eyebrow: 'KAREN AI · NEW YORK CITY',
-    title: 'NYC SPIDEY TRACKER & SILK WEB-SHOOTER',
-  },
-  'iron-man': {
-    eyebrow: 'F.R.I.D.A.Y. · MARK LXXXV GLSL',
-    title: 'OPTICAL SOBEL X-RAY CUTAWAY PEEL',
-  },
-  thor: {
-    eyebrow: 'ASGARDIAN ENCHANTMENT · MJOLNIR',
-    title: 'STORM LIGHTNING & WORTHINESS LAB',
-  },
-  'black-panther': {
-    eyebrow: 'SHURI LAB · VIBRANIUM SHADER',
-    title: 'KINETIC REFRACTION MESH & DISCHARGE',
-  },
-  'captain-america': {
-    eyebrow: 'VIBRANIUM BALLISTICS · SHIELD OPS',
-    title: 'ANISOTROPIC SHIELD RICOCHET RANGE',
-  },
-  'doctor-strange': {
-    eyebrow: 'KAMAR-TAJ · GLSL PORTAL',
-    title: 'SLING RING APERTURE & EMBER SWIRL',
-  },
-  'scarlet-witch': {
-    eyebrow: 'WESTVIEW ANOMALY · CHAOS HEX',
-    title: 'RGB HEX PROBABILITY FIELD & ERA MORPH',
-  },
-  hulk: {
-    eyebrow: 'GAMMA CORE · VORONOI FRACTURE',
-    title: 'SHATTERED VAULT & BIO-PULSE RECOVERY',
-  },
-  loki: {
-    eyebrow: 'GOD OF STORIES · MULTIVERSE',
-    title: 'YGGDRASIL — TREE OF STORIES',
-  },
-  'ant-man': {
-    eyebrow: 'PYM PARTICLES · OPTICAL ZOOM',
-    title: 'INFINITE DIVE SCALE & BOKEH CHAMBER',
-  },
-  vision: {
-    eyebrow: 'MIND STONE · PHASE MATRIX',
-    title: 'OPTICAL FLARE & CHROMATIC PHASE SHIFT',
-  },
-  hawkeye: {
-    eyebrow: 'STARK QUIVER · ROOFTOP RANGE',
-    title: 'TRICK-ARROW OPTICAL IMPACT LAB',
-  },
-  'black-widow': {
-    eyebrow: 'RED ROOM · VOLUMETRIC OPTICS',
-    title: 'DUST-SCATTERED LASER CORRIDOR',
-  },
-  'winter-soldier': {
-    eyebrow: 'WAKANDAN CALIBRATION · TITANIUM',
-    title: 'MACHINED BRUSHED-STEEL CIPHER RINGS',
-  },
-  'sam-wilson': {
-    eyebrow: 'EXO-7 FALCON · SUPERSONIC',
-    title: 'AIRFLOW & PRANDTL-GLAUERT VAPOR CONE',
-  },
-  'shang-chi': {
-    eyebrow: 'TA LO · TEN RINGS',
-    title: '3D-FORESHORTENED RINGS & SILK RIBBONS',
-  },
-  'captain-marvel': {
-    eyebrow: 'KREE PHOTON CORE · BINARY',
-    title: 'COSMIC ACCRETION DISK & SUPERNOVA',
-  },
-  'star-lord': {
-    eyebrow: 'SONY TPS-L2 · MILANO CABIN',
-    title: 'TACTILE WALKMAN SYNTH & VU DECK',
-  },
-  daredevil: {
-    eyebrow: "HELL'S KITCHEN · ACOUSTIC GLSL",
-    title: 'SOBEL SONAR RELIGHT ROOFTOP',
-  },
-  'moon-knight': {
-    eyebrow: 'KHONSHU · LUNAR ARCHIVE',
-    title: 'NORMAL-MAPPED CELESTIAL MOONLIGHT',
-  },
-  wolverine: {
-    eyebrow: 'WEAPON X · ADAMANTIUM LAB',
-    title: 'BLACKBODY CLAW CARVING & HEALING',
-  },
-  deadpool: {
-    eyebrow: 'EARTH-10005 · FOURTH-WALL BREAK',
-    title: 'CYLINDRICAL PAGE PEEL & KATANA SLICER',
-  },
-};
-
-const MODULE_MAP = {
-  loki: LokiModule,
-  'iron-man': IronManModule,
-  'black-panther': BlackPantherModule,
-  'doctor-strange': DoctorStrangeModule,
-  'scarlet-witch': ScarletWitchModule,
-  'spider-man': SpiderManModule,
-  thor: ThorModule,
-  'captain-america': CaptainAmericaModule,
-  hulk: HulkModule,
-  'ant-man': AntManModule,
-  vision: VisionModule,
-  hawkeye: HawkeyeModule,
-  'black-widow': BlackWidowModule,
-  'winter-soldier': WinterSoldierModule,
-  'sam-wilson': SamWilsonModule,
-  'shang-chi': ShangChiModule,
-  'captain-marvel': CaptainMarvelModule,
-  'star-lord': StarLordModule,
-  daredevil: DaredevilModule,
-  'moon-knight': MoonKnightModule,
-  wolverine: WolverineModule,
-  deadpool: DeadpoolModule,
+const STAGE_META = {
+  'black-panther': { eyebrow: 'SHURI LAB · 3D WAVE PDE', title: 'VIBRANIUM KINETIC WAVE ARMOR' },
+  'iron-man': { eyebrow: 'F.R.I.D.A.Y. · ENGINEERING BAY', title: 'MARK LXXXV ARC REACTOR' },
+  thor: { eyebrow: 'NIDAVELLIR · URU PHYSICS', title: 'STORM & MJOLNIR WORTHINESS LAB' },
+  'captain-america': { eyebrow: 'VIBRANIUM BALLISTICS · 3D RANGE', title: 'SHIELD RICOCHET SIMULATOR' },
+  'spider-man': { eyebrow: 'KAREN AI · VERLET & NYC MAP', title: '3D WEB LAB & NYC TRACKER' },
+  'doctor-strange': { eyebrow: 'KAMAR-TAJ · STENCIL PORTAL', title: 'SLING RING & MIRROR DIMENSION' },
+  'scarlet-witch': { eyebrow: 'WESTVIEW · PROBABILITY LATTICE', title: 'CHAOS HEX REALITY BARRIER' },
+  hulk: { eyebrow: 'GAMMA CONTAINMENT · VORONOI', title: 'BULKHEAD FRACTURE & REACTOR' },
+  loki: { eyebrow: 'GOD OF STORIES · MULTIVERSE', title: 'YGGDRASIL — TREE OF STORIES' },
+  'ant-man': { eyebrow: 'PYM PARTICLES · LOGARITHMIC DIVE', title: 'GIANT TO QUANTUM SCALE DIVE' },
+  vision: { eyebrow: 'MIND STONE · MOLECULAR DENSITY', title: 'PHASE SHIFT & BALLISTIC CHAMBER' },
+  hawkeye: { eyebrow: 'STARK QUIVER · 3D BALLISTICS', title: 'TRICK-ARROW TEST BAY' },
+  'black-widow': { eyebrow: 'RED ROOM · VOLUMETRIC OPTICS', title: 'SCATTERED LASER CORRIDOR' },
+  'winter-soldier': { eyebrow: 'WAKANDAN CALIBRATION · TITANIUM', title: 'CIPHER DRUM & HYDRAULIC TORQUE' },
+  'sam-wilson': { eyebrow: 'EXO-7 FALCON · WIND TUNNEL', title: 'SUPERSONIC AIRFLOW & VAPOR CONE' },
+  'shang-chi': { eyebrow: 'TA LO · COUPLED SPRING PHYSICS', title: 'TEN RINGS RIGID-BODY SANDBOX' },
+  'captain-marvel': { eyebrow: 'KREE PHOTON CORE · GRAVITY WELL', title: 'BINARY ACCRETION & SUPERNOVA' },
+  'star-lord': { eyebrow: 'SONY TPS-L2 · 3D SYNTH DECK', title: 'WALKMAN HARDWARE & VU METERS' },
+  daredevil: { eyebrow: "HELL'S KITCHEN · 3D SONAR", title: 'ECHOLOCATION ROOFTOP ARENA' },
+  'moon-knight': { eyebrow: 'KHONSHU · LUNAR SHADOWS', title: 'MOON ARC & TEMPLE MONOLITHS' },
+  wolverine: { eyebrow: 'WEAPON X · THERMAL SHADER', title: 'ADAMANTIUM CLAW CARVING LAB' },
+  deadpool: { eyebrow: 'EARTH-10005 · FOURTH-WALL 3D', title: 'SPEC SLAB KATANA SLICER' },
 };
 
 export function HeroTacticalModule({ hero }) {
-  const meta = CONSOLE_META[hero.id] || {
+  const ActiveSim = SIMULATION_REGISTRY[hero.id];
+  if (!ActiveSim) return null;
+
+  const meta = STAGE_META[hero.id] || {
     eyebrow: 'MCU FEATURED ARCHIVE',
-    title: `${hero.alias.toUpperCase()} INTERACTIVE LAB`,
+    title: `${hero.alias.toUpperCase()} 3D SIMULATION`,
   };
-  const ActiveModule = MODULE_MAP[hero.id];
-  if (!ActiveModule) return null;
 
   return (
     <section className="border-t border-white/10 pt-10 mt-14">
@@ -208,18 +51,18 @@ export function HeroTacticalModule({ hero }) {
           </h2>
         </div>
         <span className="font-mono-hud text-[10px] tracking-[0.22em] text-neutral-500 uppercase">
-          INTERACTIVE STAGE · {hero.code}
+          3D WEBGL SIMULATION · {hero.code}
         </span>
       </div>
 
       <Suspense
         fallback={
-          <div className="aspect-[16/9] w-full border border-white/10 bg-[#040507] flex items-center justify-center font-mono-hud text-[10px] tracking-[0.26em] text-neutral-500 uppercase">
-            INITIALIZING WEBGL STAGE...
+          <div className="h-[500px] md:h-[580px] w-full border border-white/12 bg-[#040507] flex items-center justify-center font-mono-hud text-[10px] tracking-[0.28em] text-neutral-500 uppercase">
+            INITIALIZING 3D SIMULATION ENGINE...
           </div>
         }
       >
-        <ActiveModule hero={hero} />
+        <ActiveSim hero={hero} />
       </Suspense>
     </section>
   );
