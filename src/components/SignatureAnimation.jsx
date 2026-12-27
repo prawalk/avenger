@@ -94,7 +94,7 @@ export function SignatureAnimation({ hero, onComplete }) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [beginApertureReveal]);
 
-  // Synchronized dialogue audio playback (no <video>, no AI voice)
+  // Synchronized dialogue audio playback (no video playback, no AI voice)
   useEffect(() => {
     finishedRef.current = false;
     fallbackModeRef.current = false;
